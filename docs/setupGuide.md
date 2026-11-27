@@ -26,7 +26,37 @@ Tạo service từ `backend/`, đặt biến môi trường (Supabase, JWT secre
 Cài Android Studio hoặc command-line tools, chấp nhận license (`flutter doctor --android-licenses`) để chạy `flutter build apk --debug`.
 
 ## Chốt package id
-Chọn applicationId cuối cùng (dạng `com.xxx.sayremind`) trước khi tạo client OAuth và Play Console; đổi sau sẽ phải làm lại các bước đó.
+App đang dùng package id **tạm** `com.sayremind.sayremind`. Chọn applicationId cuối cùng (dạng `com.xxx.sayremind`) trước khi tạo client OAuth và app trên Play Console; đã lên Play Console thì không đổi được.
+
+Khi đổi: sửa `namespace` và `applicationId` trong `mobile/android/app/build.gradle.kts`, chuyển `MainActivity.kt` sang thư mục `mobile/android/app/src/main/kotlin/` đúng tên package mới và sửa dòng `package` trong file đó.
+
+## Chạy app mobile
+Địa chỉ backend truyền lúc build, kết thúc bằng `/api`. Không truyền thì dùng `http://10.0.2.2:5000/api` (backend trên máy tính, nhìn từ emulator).
+
+```bash
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
+```
+
+## Font Be Vietnam Pro
+App đang dùng font hệ thống. Để nhúng font thiết kế:
+1. Tải Be Vietnam Pro từ Google Fonts (giấy phép OFL), lấy 3 file Regular, SemiBold, Bold, bỏ vào `mobile/assets/fonts/` (kèm `OFL.txt`).
+2. Khai báo trong `mobile/pubspec.yaml`, dưới khóa `flutter:`:
+
+```yaml
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+```
+
+3. Trong `mobile/lib/theme/app_text.dart`, đổi `fontFamily` thành `'BeVietnamPro'`.
 
 ## Play Console
 Tạo tài khoản nhà phát triển, tạo app, tạo khóa upload (`key.properties`, `*.jks` giữ ngoài git).

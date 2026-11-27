@@ -1,0 +1,20 @@
+import 'package:sayremind/core/auth_storage/auth_storage.dart';
+
+class FakeAuthStorage implements AuthStorage {
+  FakeAuthStorage([this.tokens]);
+
+  AuthTokens? tokens;
+  int clearCount = 0;
+
+  @override
+  Future<AuthTokens?> read() async => tokens;
+
+  @override
+  Future<void> save(AuthTokens value) async => tokens = value;
+
+  @override
+  Future<void> clear() async {
+    clearCount++;
+    tokens = null;
+  }
+}
