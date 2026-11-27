@@ -5,6 +5,8 @@ Claude không tự tạo tài khoản, khóa API hay dịch vụ trả phí (CLA
 ## Supabase
 Tạo project, lấy URL và service role key (chỉ để ở biến môi trường backend), chạy các file trong `backend/scripts/migrations/` theo thứ tự số.
 
+**Trạng thái:** `001_init.sql` chưa chạy trên DB thật; chạy trong SQL Editor của Supabase, chạy 2 lần để chắc không lỗi.
+
 ## Google OAuth
 Tạo OAuth client loại Android (cần SHA-1 của khóa ký debug và release) và client loại Web (backend dùng để verify ID token).
 
