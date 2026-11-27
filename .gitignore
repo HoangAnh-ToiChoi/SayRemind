@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment / bí mật
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+google-services.json
+
+# Build / Flutter
+dist/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+mobile/android/local.properties
+mobile/android/.gradle/
+
+# Logs, OS, IDE
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/
+*.bak
+
+# Claude Code: harness dùng chung được commit; cấu hình cá nhân thì không
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/agents/
+!.claude/skills/
+.claude/settings.local.json
+.codegraph/
