@@ -1,15 +1,13 @@
-import { MAX_OCCURRENCES } from '~/constants/reminder.js';
+import { MAX_OCCURRENCES, REPEAT_TYPES, DAY_MS, DAYS_PER_WEEK, MONTHS_PER_YEAR } from '~/constants/reminder.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DAYS_PER_WEEK = 7;
-const MONTHS_PER_YEAR = 12;
+// Hợp đồng: `timezone` phải là tên IANA hợp lệ, đã được validate ở tầng zod (không bắt lỗi trong util này).
 const formatters = new Map();
+const FORMAT_OPTIONS = { hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' };
 
 // Tạo Intl.DateTimeFormat tốn kém nên giữ lại theo từng múi giờ
 function getFormatter(timezone) {
   if (!formatters.has(timezone)) {
-    const options = { timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' };
-    formatters.set(timezone, new Intl.DateTimeFormat('en-US', options));
+    formatters.set(timezone, new Intl.DateTimeFormat('en-US', { ...FORMAT_OPTIONS, timeZone: timezone }));
   }
   return formatters.get(timezone);
 }
@@ -17,7 +15,8 @@ function getFormatter(timezone) {
 // Instant UTC -> các thành phần giờ treo tường tại múi giờ đó
 function localParts(date, timezone) {
   const parts = {};
-  for (const { type, value } of getFormatter(timezone).formatToParts(date)) parts[type] = Number(value);
+  const pieces = getFormatter(timezone).formatToParts(date);
+  for (const { type, value } of pieces) parts[type] = Number(value);
   const { year, month, day, hour, minute, second } = parts;
   return { year, month, day, hour, minute, second };
 }
@@ -39,7 +38,8 @@ function offsetMs(date, timezone) {
 // candidate nào khớp nên lấy mốc muộn hơn = dời lên giờ hợp lệ kế tiếp (03:30).
 function localToUtc(parts, timezone) {
   const wall = wallMs(parts);
-  const offsets = [wall - DAY_MS, wall + DAY_MS].map(near => offsetMs(new Date(near), timezone));
+  const nears = [wall - DAY_MS, wall + DAY_MS];
+  const offsets = nears.map(near => offsetMs(new Date(near), timezone));
   const candidates = offsets.map(offset => wall - offset);
   const valid = candidates.filter(ms => wallMs(localParts(new Date(ms), timezone)) === wall);
   return new Date(valid.length ? Math.min(...valid) : Math.max(...candidates));
@@ -48,7 +48,8 @@ function localToUtc(parts, timezone) {
 // Ngày lịch của chu kỳ thứ k với daily/weekly: cộng ngày lịch (không cộng 24h) để giữ giờ địa phương
 function stepDate(base, repeat, k) {
   const step = repeat === 'weekly' ? DAYS_PER_WEEK : 1;
-  const date = new Date(Date.UTC(base.year, base.month - 1, base.day + k * step));
+  const day = base.day + k * step;
+  const date = new Date(Date.UTC(base.year, base.month - 1, day));
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
@@ -72,14 +73,28 @@ function buildBase(remindAt, timezone) {
 // Lần kêu thứ k (k = 0 là chính remindAt, trả nguyên để không lệch khi giờ mơ hồ)
 function occurrenceAt(base, repeat, k) {
   if (k === 0) return new Date(base.remindAt);
-  return localToUtc({ ...base, ...cycleDate(base, repeat, k) }, base.timezone);
+  const parts = { ...base, ...cycleDate(base, repeat, k) };
+  return localToUtc(parts, base.timezone);
+}
+
+// Số tháng lịch từ ngày gốc tới ngày địa phương của instant
+function monthsBetween(base, local) {
+  const years = local.year - base.year;
+  return years * MONTHS_PER_YEAR + local.month - base.month;
+}
+
+// Số ngày lịch từ ngày gốc tới ngày địa phương của instant
+function daysBetween(base, local) {
+  const baseDay = wallMs({ year: base.year, month: base.month, day: base.day });
+  const localDay = wallMs({ year: local.year, month: local.month, day: local.day });
+  return Math.floor((localDay - baseDay) / DAY_MS);
 }
 
 // Ước lượng số chu kỳ từ remindAt tới instant bằng phép chia, để khỏi lặp từng ngày khi máy tắt lâu
 function estimateCycles(base, repeat, instant) {
   const local = localParts(instant, base.timezone);
-  if (repeat === 'monthly') return (local.year - base.year) * MONTHS_PER_YEAR + local.month - base.month;
-  const days = Math.floor((wallMs(local) - wallMs({ ...base, hour: 0, minute: 0, second: 0 })) / DAY_MS);
+  if (repeat === 'monthly') return monthsBetween(base, local);
+  const days = daysBetween(base, local);
   return repeat === 'weekly' ? Math.floor(days / DAYS_PER_WEEK) : days;
 }
 
@@ -91,28 +106,55 @@ function firstIndexAfter(base, repeat, instant) {
   return k;
 }
 
-function nextOccurrence({ remindAt, repeat, after, timezone }) {
-  if (remindAt > after) return new Date(remindAt);
-  if (repeat === 'none') return null;
-  const base = buildBase(remindAt, timezone);
-  return occurrenceAt(base, repeat, firstIndexAfter(base, repeat, after));
+// Chuẩn hóa đầu vào: nhận Date hoặc chuỗi ISO, Date không hợp lệ thì ném lỗi rõ ràng
+function toDate(value, name) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error(`recurrence: ${name} không phải thời điểm hợp lệ`);
+  return date;
+}
+
+// Không lặng lẽ coi kiểu lặp lạ là daily
+function assertRepeat(repeat) {
+  if (!REPEAT_TYPES.includes(repeat)) throw new Error(`recurrence: repeat "${repeat}" không hợp lệ`);
+}
+
+function nextOccurrence(input) {
+  assertRepeat(input.repeat);
+  const remindAt = toDate(input.remindAt, 'remindAt');
+  const after = toDate(input.after, 'after');
+  if (remindAt > after) return remindAt;
+  if (input.repeat === 'none') return null;
+  const base = buildBase(remindAt, input.timezone);
+  return occurrenceAt(base, input.repeat, firstIndexAfter(base, input.repeat, after));
 }
 
 function singleBetween(remindAt, from, to) {
-  return remindAt >= from && remindAt < to ? [new Date(remindAt)] : [];
+  return remindAt >= from && remindAt < to ? [remindAt] : [];
 }
 
-function occurrencesBetween({ remindAt, repeat, from, to, timezone }) {
-  if (repeat === 'none') return singleBetween(remindAt, from, to);
-  const base = buildBase(remindAt, timezone);
-  // Khoảng [from, to) nên lần kêu đúng bằng from vẫn được tính: tìm lần > from - 1ms
-  let k = firstIndexAfter(base, repeat, new Date(from.getTime() - 1));
+// Gom các lần kêu từ chu kỳ k tới khi hết khoảng hoặc đủ giới hạn
+function collectFrom(base, repeat, startIndex, to) {
   const result = [];
-  for (let at = occurrenceAt(base, repeat, k); at < to && result.length < MAX_OCCURRENCES; at = occurrenceAt(base, repeat, k)) {
+  let k = startIndex;
+  let at = occurrenceAt(base, repeat, k);
+  while (at < to && result.length < MAX_OCCURRENCES) {
     result.push(at);
     k += 1;
+    at = occurrenceAt(base, repeat, k);
   }
   return result;
+}
+
+function occurrencesBetween(input) {
+  assertRepeat(input.repeat);
+  const remindAt = toDate(input.remindAt, 'remindAt');
+  const from = toDate(input.from, 'from');
+  const to = toDate(input.to, 'to');
+  if (input.repeat === 'none') return singleBetween(remindAt, from, to);
+  const base = buildBase(remindAt, input.timezone);
+  // Khoảng [from, to) nên lần kêu đúng bằng from vẫn được tính: tìm lần > from - 1ms
+  const start = firstIndexAfter(base, input.repeat, new Date(from.getTime() - 1));
+  return collectFrom(base, input.repeat, start, to);
 }
 
 export { nextOccurrence, occurrencesBetween };

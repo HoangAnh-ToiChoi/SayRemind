@@ -21,6 +21,30 @@ describe('nextOccurrence - bộ ca dùng chung', () => {
   }
 });
 
+describe('đầu vào sai / khác kiểu', () => {
+  const input = { remindAt: new Date('2027-03-01T01:00:00Z'), repeat: 'daily', after: new Date('2027-03-02T00:00:00Z'), timezone: VN };
+
+  it("repeat 'yearly' ném lỗi", () => {
+    assert.throws(() => nextOccurrence({ ...input, repeat: 'yearly' }), /repeat/);
+    assert.throws(() => occurrencesBetween({ ...input, repeat: 'yearly', from: input.after, to: input.after }), /repeat/);
+  });
+
+  it('remindAt và after là chuỗi ISO vẫn chạy đúng', () => {
+    const got = nextOccurrence({ ...input, remindAt: '2027-03-01T01:00:00Z', after: '2027-03-02T00:00:00Z' });
+    assert.equal(toIso(got), '2027-03-02T01:00:00Z');
+  });
+
+  it('occurrencesBetween nhận chuỗi ISO', () => {
+    const got = occurrencesBetween({ ...input, remindAt: '2027-03-01T01:00:00Z', from: '2027-03-01T00:00:00Z', to: '2027-03-03T00:00:00Z' });
+    assert.equal(got.length, 2);
+  });
+
+  it('Date không hợp lệ ném lỗi', () => {
+    assert.throws(() => nextOccurrence({ ...input, remindAt: new Date('abc') }), /remindAt/);
+    assert.throws(() => nextOccurrence({ ...input, after: 'không phải ngày' }), /after/);
+  });
+});
+
 describe('occurrencesBetween', () => {
   const base = { remindAt: new Date('2027-02-01T01:00:00Z'), timezone: VN };
 
