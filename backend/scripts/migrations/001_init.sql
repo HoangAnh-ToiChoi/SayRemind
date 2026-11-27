@@ -54,6 +54,7 @@ create index if not exists idx_user_sessions_expires_at on user_sessions (expire
 create or replace function set_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -106,3 +107,4 @@ end;
 $$;
 
 revoke execute on function increment_ai_usage(uuid, date, int) from public, anon, authenticated;
+grant execute on function increment_ai_usage(uuid, date, int) to service_role;
