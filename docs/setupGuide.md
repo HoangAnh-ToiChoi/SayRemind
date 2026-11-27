@@ -8,7 +8,11 @@ Tạo project, lấy URL và service role key (chỉ để ở biến môi trư�
 **Trạng thái:** `001_init.sql` chưa chạy trên DB thật; chạy trong SQL Editor của Supabase, chạy 2 lần để chắc không lỗi.
 
 ## Google OAuth
-Tạo OAuth client loại Android (cần SHA-1 của khóa ký debug và release) và client loại Web (backend dùng để verify ID token).
+Tạo 2 OAuth client trong Google Cloud Console:
+- **Web client ID**: dùng làm `serverClientId` của `google_sign_in` trên Android, để idToken có audience là client này.
+- **Android client**: nhập package name (applicationId đã chốt) và SHA-1 của khóa ký debug và release (thêm một client cho mỗi SHA-1).
+
+Backend: đặt `GOOGLE_CLIENT_IDS` = các client ID chấp nhận, cách nhau bằng dấu phẩy (tối thiểu Web client ID; thêm Android client ID nếu muốn chấp nhận cả hai). idToken có audience ngoài danh sách này bị từ chối 401 `GOOGLE_TOKEN_INVALID`.
 
 ## Gemini API key
 Tạo khóa ở Google AI Studio, đặt vào `GEMINI_API_KEY` của backend. Không commit khóa.
