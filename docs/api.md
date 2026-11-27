@@ -97,13 +97,14 @@ Ví dụ lỗi nghiệp vụ:
 | 500 | `INTERNAL_SERVER_ERROR` | số | Lỗi không nhận diện được (DB, thiếu cấu hình…) |
 | 400 | `VALIDATION_ERROR` | số | Body / query / params không qua zod |
 | 400 | `MALFORMED_JSON` | số | Body không phải JSON hợp lệ |
+| 413 | `PAYLOAD_TOO_LARGE` | số | Body vượt 1 MB |
 | 404 | `ROUTE_NOT_FOUND` | số | Không có route (`message`: `Endpoint not found`) |
 | 429 | `TOO_MANY_REQUESTS` | số | Vượt rate limit theo IP |
 | 409 | `DUPLICATE_ENTRY` | số | DB trùng khóa duy nhất (SQLSTATE 23505) |
 | 400 | `INVALID_REFERENCE` | số | DB sai khóa ngoại (23503), ví dụ ghi dữ liệu cho tài khoản đã xóa |
 | 400 | `INVALID_DATA_FORMAT` | số | DB sai định dạng dữ liệu (22P02) |
 
-**Lỗi có thể gặp ở mọi endpoint:** `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`. Request có body JSON thêm `MALFORMED_JSON`. Body quá 1 MB hiện trả **500** `INTERNAL_SERVER_ERROR` (không phải 413).
+**Lỗi có thể gặp ở mọi endpoint:** `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`. Request có body JSON thêm `MALFORMED_JSON` và `PAYLOAD_TOO_LARGE`.
 
 **Mọi endpoint cần auth** thêm 3 mã: `ACCESS_TOKEN_MISSING`, `ACCESS_TOKEN_EXPIRED`, `ACCESS_TOKEN_INVALID`. Các mục bên dưới gọi chung là "lỗi auth".
 

@@ -34,7 +34,7 @@ Nếu mọi câu đều báo `AI_UNAVAILABLE`, đọc dòng lý do đi kèm: kh�
 5. Đặt biến môi trường (bảng dưới) trong tab Variables, rồi deploy.
 6. Settings → Networking → Generate Domain; lấy URL HTTPS dán vào cấu hình app. Mở `https://<tên-miền>/api/health` phải thấy `{"success":true,"data":{"status":"ok"},"message":"OK"}`.
 
-**Lưu ý về `railway.json`:** file đang khai `builder: NIXPACKS`. Tài liệu Railway (https://docs.railway.com/reference/config-as-code, xem ngày 2026-11-28) chỉ liệt kê `RAILPACK` (mặc định) và `DOCKERFILE`, và ghi config-as-code đã bị đánh dấu ngừng dùng, chỉ hỗ trợ service cũ tới 2027-01-01. Chưa deploy thử. Nếu Railway báo lỗi builder hoặc bỏ qua file, cấu hình trong dashboard như bước 4.
+**Lưu ý về `railway.json`:** file khai `builder: RAILPACK`, **chưa deploy thử**. Tài liệu Railway (https://docs.railway.com/reference/config-as-code, xem ngày 2026-11-28) ghi giá trị hợp lệ là `RAILPACK` (mặc định) và `DOCKERFILE`; cũng ghi config-as-code đã bị đánh dấu ngừng dùng, chỉ hỗ trợ service cũ tới 2027-01-01. Nếu Railway báo lỗi hoặc bỏ qua file, cấu hình trong dashboard như bước 4.
 
 ### Biến môi trường
 
@@ -47,15 +47,14 @@ Ví dụ đều là giá trị giả. Không commit giá trị thật.
 | `JWT_SECRET` | Chuỗi ngẫu nhiên ký access token, tối thiểu 32 ký tự. Đổi khóa thì access token cũ hết dùng được | `thay-bang-chuoi-ngau-nhien-dai-it-nhat-32-ky-tu` | Có |
 | `GOOGLE_CLIENT_IDS` | Client ID Google được chấp nhận, cách nhau bằng dấu phẩy | `111-web.apps.googleusercontent.com,222-android.apps.googleusercontent.com` | Có |
 | `GEMINI_API_KEY` | Khóa Gemini, dùng cho `/api/ai/*` | `fake-gemini-key` | Có |
-| `RAILPACK_NODE_VERSION` | Chọn bản Node khi build bằng Railpack | `22` | Nên đặt |
-| `NIXPACKS_NODE_VERSION` | Như trên, khi service build bằng Nixpacks | `22` | Nên đặt nếu dùng Nixpacks |
+| `RAILPACK_NODE_VERSION` | Ép bản Node khi Railpack build; được ưu tiên hơn `engines` trong `package.json` | `22` | Không |
 | `NODE_ENV` | Môi trường chạy. Không đặt `test` trên server (tắt log) | `production` | Không |
 | `GEMINI_MODEL` | Model Gemini, mặc định `gemini-2.5-flash` | `gemini-2.5-flash` | Không |
 | `GOOGLE_GENAI_API_VERSION` | SDK Gemini tự đọc; chỉ đặt khi gặp lỗi nêu ở mục Gemini | `v1beta` | Không |
 | `CORS_ORIGINS` | Origin web được gọi API, cách nhau bằng dấu phẩy. App Android không cần | `https://web.example.com` | Không |
 | `PORT` | **Railway tự cấp, không tự đặt.** Server đọc biến này; chạy ở máy mình không có thì dùng 5000 | (không đặt) | Không |
 
-- Phải chạy Node 22 trở lên: `@supabase/supabase-js`, `google-auth-library`, `@google/genai` đều đòi `>=22`, trong khi `package.json` mới khai `>=20`.
+- Backend cần Node 22 trở lên (`@supabase/supabase-js`, `google-auth-library`, `@google/genai` đều đòi `>=22`). `package.json` đã khai `engines.node: ">=22"`, Railpack đọc trường này để chọn bản Node (https://railpack.com/languages/node). Chạy ở máy mình cũng dùng Node 22 trở lên.
 - Server không kiểm biến môi trường lúc khởi động và `/api/health` không đụng database: **healthcheck xanh vẫn có thể thiếu biến**. Thiếu biến chỉ lộ ra khi gọi API dùng tới nó. Sau khi deploy, thử đăng nhập, tải danh sách lịch và một lệnh AI.
 
 ### Thư mục `shared/`

@@ -10,8 +10,10 @@ const extractToken = req => {
 };
 
 const verifyAccess = token => {
+  // Lấy ngoài try: thiếu cấu hình phải ra 500, không được đổ lỗi cho token
+  const secret = getJwtSecret();
   try {
-    return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
+    return jwt.verify(token, secret, { algorithms: ['HS256'] });
   } catch (error) {
     if (error.name === 'TokenExpiredError') throw new AppError(authorization.ACCESS_TOKEN_EXPIRED);
     throw new AppError(authorization.ACCESS_TOKEN_INVALID);
