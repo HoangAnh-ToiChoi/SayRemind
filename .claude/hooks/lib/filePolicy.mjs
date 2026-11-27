@@ -9,8 +9,12 @@ export function fileDecision(relPath, { existsAtHead }) {
     return { action: 'deny', reason: 'File .env chứa khóa bí mật: người dùng tự sửa, Claude không đọc/ghi.' };
   }
 
-  if (relPath.startsWith('vendor/')) {
-    return { action: 'deny', reason: 'vendor/ là submodule của repo ngoài: không sửa tại chỗ, chép phần cần dùng sang .claude/ rồi chỉnh.' };
+  if (/(^|\/)(key\.properties|google-services\.json|[^/]+\.(jks|keystore))$/.test(relPath)) {
+    return { action: 'deny', reason: 'Khóa ký app / cấu hình Firebase là bí mật: người dùng tự quản lý, Claude không đọc/ghi và không commit.' };
+  }
+
+  if (relPath === 'mobile/analysis_options.yaml') {
+    return { action: 'ask', reason: 'Sửa luật phân tích Dart: thường nên sửa code cho qua analyze thay vì nới luật. Người dùng xác nhận?' };
   }
 
   if (LINT_CONFIG.test(relPath)) {
