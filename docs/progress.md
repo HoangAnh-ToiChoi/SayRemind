@@ -20,3 +20,22 @@
 - Flutter: `go_router` ghim ^17; `alarm` 5.15.0 (đọc lại source trước Task 13); `google_sign_in` 7.x; `flutter_local_notifications` 23.x. `/alarm/:id` miễn redirect đăng nhập, nên đăng xuất phải hủy báo thức (Task 13, 16).
 - Chốt ở Task 11: server trả `ACCESS_TOKEN_INVALID`/`MISSING` thì app phải đăng xuất, tránh kẹt trạng thái đăng nhập.
 - Chưa làm được trong đợt này: migration trên Supabase thật, `test:aiPrompts`, build APK (chưa có Android SDK), deploy Railway.
+
+## Làm tiếp sao cho không xung đột
+
+**Hai bản trên máy, cùng một repo GitHub:**
+
+| Bản | Ai dùng |
+|---|---|
+| Thư mục làm việc của phiên Claude (kèm worktree `wt-mobile` cho Flutter) | Claude viết code, commit, merge vào `dev`, push |
+| `D:\WorkSpace\SayRemind` | Người dùng xem và chạy thử; chỉ `git pull` |
+
+- Trước khi Claude làm tiếp: `git fetch`, rồi `git pull --ff-only` trên `dev`. Nếu GitHub có commit mới của người dùng thì lấy về trước khi tạo nhánh.
+- Người dùng muốn sửa code: tạo nhánh riêng, commit, push, rồi báo Claude. Không commit thẳng `dev`, không sửa `mobile/` khi Claude đang làm Flutter.
+- Worktree `wt-mobile` nằm trong thư mục tạm, có thể mất sau khi khởi động lại máy. Code đã push nên tạo lại được: `git worktree prune`, rồi `git worktree add <đường dẫn> feat/mobileBase`.
+- `feat/mobileBase` tách trước khi `dev` có Task 7, 8: **merge `dev` vào nhánh đó trước** khi làm tiếp. Có thể đụng ở `docs/setupGuide.md`; giữ cả hai phần.
+- Agent cũ (`flutter-dev`) có thể không còn. Agent mới đọc file này, `CLAUDE.md` và kế hoạch.
+
+## File môi trường
+- Backend đọc `backend/.env` (tên biến xem `backend/src/configs/`). File này do người dùng tự quản lý, git bỏ qua, Claude không đọc.
+- App không dùng `.env`: truyền `--dart-define=API_BASE_URL=…` và `--dart-define=GOOGLE_SERVER_CLIENT_ID=…`. Không đưa khóa bí mật của backend vào app.
