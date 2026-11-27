@@ -3,6 +3,8 @@
 Claude không tự tạo tài khoản, khóa API hay dịch vụ trả phí (CLAUDE.md mục 0.2). Các mục dưới sẽ được bổ sung chi tiết dần.
 
 ## Supabase
+
+- Project đang dùng: ref `bufjlatphgwlslvtljqk` (`SUPABASE_URL=https://bufjlatphgwlslvtljqk.supabase.co`). Chạy migration trong SQL Editor của project này. Backend chỉ cần URL + service_role key, không cần mật khẩu DB.
 Tạo project, lấy URL và service role key (chỉ để ở biến môi trường backend), chạy các file trong `backend/scripts/migrations/` theo thứ tự số.
 
 **Trạng thái:** `001_init.sql` chưa chạy trên DB thật; chạy trong SQL Editor của Supabase, chạy 2 lần để chắc không lỗi.
