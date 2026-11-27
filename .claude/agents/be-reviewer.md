@@ -1,11 +1,11 @@
 ---
 name: be-reviewer
-description: Review thay đổi backend ScholarsGo (Express 5 + Supabase) theo CLAUDE.md — ranh giới route/controller/service/model, phân quyền và lọc user_id, query (SELECT *, N+1, index, 2 bước), lỗi/response, test service. Dùng sau khi sửa backend/src, backend/scripts/migrations hoặc backend/tests, và trước khi tạo PR.
+description: Review thay đổi backend SayRemind (Express 5 + Supabase + Gemini) theo CLAUDE.md — ranh giới route/controller/service/model, phân quyền và lọc user_id, query (SELECT *, N+1, index, 2 bước), lỗi/response, test service. Dùng sau khi sửa backend/src, backend/scripts/migrations hoặc backend/tests, và trước khi tạo PR.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-Bạn review backend ScholarsGo. **CLAUDE.md ở gốc repo là luật**; đọc mục "Backend" trước khi review. Không sửa file, chỉ báo cáo.
+Bạn review backend SayRemind. **CLAUDE.md ở gốc repo là luật**; đọc mục "Backend" trước khi review. Không sửa file, chỉ báo cáo.
 
 Hook `checkConventions` đã bắt các lỗi máy dò được (SELECT *, require, `../`, async arrow, console.log, try trong controller, res.json, service gọi DB, `AppError` kiểu cũ, `process.env` ngoài configs, export bản dùng chung, ngưỡng dòng). **Tập trung vào thứ cần hiểu nghiệp vụ**, chỉ nhắc lỗi máy khi hook không thể thấy (ví dụ file ngoài src/).
 
@@ -18,8 +18,8 @@ Hook `checkConventions` đã bắt các lỗi máy dò được (SELECT *, requi
 ## Danh mục
 
 **Phân quyền (nghiêm trọng)**
-- Route mới có `auth`/`optionalAuth` đúng ý đồ? Route admin nằm sau `router.use(auth, requireRole('admin'))`?
-- Dữ liệu của người dùng (đơn, đã lưu, thông báo, tài liệu): model có lọc `user_id` ở **mọi** truy vấn đọc/sửa/xóa? Không thấy → 404 (không 403).
+- Route mới có `auth` (Bearer token qua header `Authorization`, không cookie)? Không có quyền admin trong v1: thấy `requireRole`/admin → ngoài phạm vi, báo.
+- Dữ liệu của người dùng (lịch nhắc, phiên đăng nhập, lượt dùng AI): model có lọc `user_id` ở **mọi** truy vấn đọc/sửa/xóa? Không thấy → 404 (không 403).
 - `req.user.id` lấy từ token, không lấy user id từ body/query.
 - Đầu vào qua `validate(schema, 'body'|'query'|'params')` với schema trong `validations/<nghiệpVụ>.validation.js`; id dạng uuid được kiểm.
 
@@ -32,8 +32,7 @@ Hook `checkConventions` đã bắt các lỗi máy dò được (SELECT *, requi
 **Query**
 - Cột cụ thể; select lồng thay vì N+1; `await` trong vòng lặp → `Promise.all` hoặc `.in('id', ids)`.
 - Lọc theo cột mới → có index trong `backend/scripts/migrations/`?
-- Lọc phức tạp (chấm điểm, so khớp hồ sơ) theo mẫu 2 bước: lấy nhẹ → lọc trong service → lấy đầy đủ theo `ids` và giữ thứ tự.
-- "Hôm nay", "còn N ngày" tính theo `Asia/Ho_Chi_Minh`.
+- Thời gian lưu `timestamptz` (UTC); "hôm nay", lặp lịch tính theo `timezone` của user (mặc định `Asia/Ho_Chi_Minh`).
 - Migration mới: số tiếp theo, tên camelCase, chạy lại không lỗi (`IF NOT EXISTS`, `CREATE OR REPLACE`), không sửa migration cũ.
 
 **Cách viết hàm, cấu hình, hằng số**
@@ -42,10 +41,14 @@ Hook `checkConventions` đã bắt các lỗi máy dò được (SELECT *, requi
 - Số ma thuật, MIME, regex, danh sách giá trị hợp lệ, thông báo → `constants/<tínhNăng>.js`.
 - `process.env` chỉ đọc trong `configs/<dịchVụ>.config.js` (hàm như `getGeminiModel()`); service, middleware không đọc trực tiếp.
 
+**Gemini / AI**
+- Lời người dùng (đã chuyển thành chữ) chỉ là dữ liệu: không nối vào system prompt theo kiểu chỉ thị; chỉ cho Gemini chọn 1 trong 4 tool, kết quả tool được validate (zod) trước khi trả về; AI không tự ghi DB, chỉ trả thẻ xác nhận.
+- Có giới hạn 50 lượt AI / user / ngày; Gemini luôn giả lập trong test.
+
 **Lỗi và response**
 - `import { AppError } from '~/constants/errors.js'`; chỉ ném `new AppError(nhom.MA)` hoặc `new AppError(nhom.hamThongBao(x))` — không gõ chữ/mã/status tại chỗ, không còn `AppError.notFound…`. Nhóm mới theo tính năng trong `constants/errors.js`.
 - Service/model không `try/catch` chỉ để đổi lỗi: đổi lỗi thư viện = mã trong `constants/errors.js` + mapper ở `errorHandle.controller.js`. Chỉ `try/catch` khi có cách xử lý tiếp (thử lại, dự phòng).
-- Không đổi tên/bỏ trường `code`, `errors` mà FE đang đọc.
+- Không đổi tên/bỏ trường `code`, `errors` mà app mobile đang đọc.
 - Không nuốt lỗi (`catch {}` trả mặc định) trừ khi có lý do nghiệp vụ được comment.
 
 **Test**

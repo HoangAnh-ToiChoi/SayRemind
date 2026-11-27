@@ -2,25 +2,18 @@
 // Hàm thuần: nhận đường dẫn tương đối từ gốc repo + nội dung file, trả danh sách vi phạm.
 // Luật cần đọc hiểu nghiệp vụ (auth đúng chỗ, lọc user_id, đủ 4 trạng thái UI…) để cho agent review.
 
+// Thứ tự quan trọng: providers/ nằm trong screens/ nên phải xét trước để lấy ngưỡng 150.
 const LINE_LIMITS = [
   { test: (p) => /^backend\/src\/controllers\/.+\.js$/.test(p), limit: 100, kind: 'controller' },
   { test: (p) => /^backend\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service' },
   { test: (p) => /^backend\/src\/models\/.+\.js$/.test(p), limit: 250, kind: 'model' },
-  { test: (p) => /^frontend\/src\/(hooks\/.+|.*\/use[A-Z]\w*)\.js$/.test(p), limit: 150, kind: 'hook' },
-  { test: (p) => /^frontend\/src\/services\/.+\.js$/.test(p), limit: 200, kind: 'service FE' },
-  { test: (p) => /^frontend\/src\/(components|pages|layouts)\/.+\.jsx$/.test(p), limit: 200, kind: 'component' },
+  { test: (p) => /^mobile\/lib\/(?:.+\/)?providers\/.+\.dart$/.test(p), limit: 150, kind: 'provider' },
+  { test: (p) => /^mobile\/lib\/services\/.+\.dart$/.test(p), limit: 200, kind: 'service mobile' },
+  { test: (p) => /^mobile\/lib\/(?:screens\/.+|(?:.+\/)?widgets\/.+)\.dart$/.test(p), limit: 200, kind: 'screen/widget' },
 ];
 
-const TAILWIND_PALETTE =
-  /\b(?:text|bg|border|ring|fill|stroke|from|via|to|outline|divide|placeholder|decoration|shadow|accent|caret)-(?:slate|gray|zinc|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
-
-// File trong pages|layouts/<...>/(helpers|hooks|constants)/
-const isPageSubfolderFile = (p) => /^frontend\/src\/(pages|layouts)\/.+\/(helpers|hooks|constants)\/[^/]+\.js$/.test(p);
 const isBackendSrc = (p) => p.startsWith('backend/src/') && p.endsWith('.js');
-const isFrontendSrc = (p) => p.startsWith('frontend/src/') && /\.(js|jsx)$/.test(p);
-// shadcn và legacy giữ nguyên kiểu gốc; không bắt theo luật màu/kiểu export
-const isFrontendOwned = (p) =>
-  isFrontendSrc(p) && !p.startsWith('frontend/src/components/ui/') && !p.startsWith('frontend/src/components/legacy/');
+const isDartLib = (p) => p.startsWith('mobile/lib/') && p.endsWith('.dart');
 
 const LINE_RULES = [
   {
@@ -31,32 +24,25 @@ const LINE_RULES = [
   },
   {
     id: 'commonjs',
-    applies: (p) => isBackendSrc(p) || isFrontendSrc(p),
+    applies: isBackendSrc,
     re: /\brequire\(|module\.exports/,
     message: 'Dự án là ESM: dùng import/export, không require/module.exports.',
   },
   {
     id: 'parent-import',
-    // Ngoại lệ theo code hiện có: helpers/ hooks/ của trang import thư mục anh em ('../constants')
-    applies: (p) => (isBackendSrc(p) || isFrontendSrc(p)) && !isPageSubfolderFile(p),
+    applies: isBackendSrc,
     re: /(?:from\s+|import\(\s*)['"]\.\.\//,
     message: "Import nội bộ dùng '~/', không dùng '../'.",
   },
   {
-    id: 'parent-import',
-    applies: isPageSubfolderFile,
-    re: /(?:from\s+|import\(\s*)['"]\.\.\/(?!(?:constants|helpers|hooks)['"/])/,
-    message: "Import nội bộ dùng '~/'; trong trang chỉ được '../constants', '../helpers', '../hooks'.",
-  },
-  {
     id: 'async-arrow',
-    applies: (p) => isBackendSrc(p) || isFrontendSrc(p),
+    applies: isBackendSrc,
     re: /\basync\s+(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/,
     message: 'Hàm bất đồng bộ dùng `async function` (hoặc method `async ten() {}`), không async arrow.',
   },
   {
     id: 'console-log',
-    applies: (p) => isBackendSrc(p) || isFrontendSrc(p),
+    applies: isBackendSrc,
     re: /\bconsole\.log\(/,
     message: 'Không để console.log.',
   },
@@ -91,40 +77,28 @@ const LINE_RULES = [
     message: 'Không đọc process.env ở đây: thêm hàm trong configs/<dịchVụ>.config.js rồi gọi.',
   },
   {
-    id: 'arbitrary-px',
-    applies: (p) => isFrontendOwned(p) && /^frontend\/src\/(pages|layouts|components)\//.test(p),
-    re: /\[-?[0-9.]+px\]/,
-    message: 'R4: không dùng [Npx] — thêm token vào tailwind.config.js rồi dùng tên.',
+    id: 'dart-print',
+    applies: isDartLib,
+    re: /(?<![\w.])print\(/,
+    message: 'Không để print.',
   },
   {
-    id: 'hardcoded-route',
-    applies: (p) => /^frontend\/src\/(pages|layouts|components)\/.+\.jsx?$/.test(p) && isFrontendOwned(p),
-    re: /navigate\(\s*['"`]\/|\bto=["']\//,
-    message: "R6: điều hướng qua ROUTES (utils/routes.js), không gõ tay '/…'.",
+    id: 'dart-color',
+    applies: (p) => isDartLib(p) && !p.startsWith('mobile/lib/theme/'),
+    re: /\bColor\(0x|\bColors\./,
+    message: 'Màu chỉ khai báo trong theme/.',
   },
   {
-    id: 'hex-color',
-    applies: (p) => isFrontendOwned(p),
-    re: /['"`\s(:]#[0-9a-fA-F]{3,8}\b/,
-    message: 'Component không viết mã màu: dùng token (brand-600, fg, line…) hoặc color() ở utils/palette.js.',
+    id: 'dart-dio',
+    applies: (p) => isDartLib(p) && !p.startsWith('mobile/lib/services/'),
+    re: /package:dio/,
+    message: 'Gọi API qua services/.',
   },
   {
-    id: 'tailwind-palette',
-    applies: (p) => isFrontendOwned(p),
-    re: TAILWIND_PALETTE,
-    message: 'Không dùng màu Tailwind mặc định (text-blue-500…): dùng token của dự án.',
-  },
-  {
-    id: 'axios-outside-services',
-    applies: (p) => isFrontendSrc(p) && !/^frontend\/src\/(services|utils)\//.test(p),
-    re: /from\s+['"]axios['"]|from\s+['"]~\/utils\/apiClient/,
-    message: 'Gọi API qua services/ + hook TanStack Query, không gọi axios/apiClient trong component.',
-  },
-  {
-    id: 'page-imports-service',
-    applies: (p) => /^frontend\/src\/pages\/(?:[^/]+\/)*index\.jsx$/.test(p) && !p.includes('/components/'),
-    re: /from\s+['"]~\/services\//,
-    message: 'Trang chỉ ghép component, không gọi service: dùng hook trong hooks/.',
+    id: 'dart-hardcoded-route',
+    applies: isDartLib,
+    re: /context\.(?:go|push)\(\s*['"]\//,
+    message: 'Đường dẫn lấy từ Routes.',
   },
 ];
 
@@ -175,64 +149,6 @@ function fileRuleFindings(relPath, content, lines) {
     }
   }
 
-  if (isFrontendSrc(relPath) && content.includes('dangerouslySetInnerHTML') && !content.includes('sanitizeHtml(')) {
-    findings.push({
-      rule: 'xss-inner-html',
-      line: lines.findIndex((t) => t.includes('dangerouslySetInnerHTML')) + 1,
-      text: 'dangerouslySetInnerHTML',
-      message: 'dangerouslySetInnerHTML bắt buộc đi qua sanitizeHtml().',
-    });
-  }
-
-  if (isFrontendSrc(relPath)) {
-    for (const m of content.matchAll(/target=["']_blank["']/g)) {
-      const lineStart = content.lastIndexOf('\n', m.index) + 1;
-      if (/^\s*(\*|\/\/|\/\*)/.test(content.slice(lineStart, m.index))) continue;
-      const start = content.lastIndexOf('<', m.index);
-      const end = content.indexOf('>', m.index);
-      const tag = content.slice(start, end === -1 ? undefined : end);
-      if (!/noopener/.test(tag)) {
-        findings.push({
-          rule: 'blank-without-rel',
-          line: content.slice(0, m.index).split('\n').length,
-          text: 'target="_blank"',
-          message: 'Link tab mới phải có rel="noopener noreferrer".',
-        });
-      }
-    }
-  }
-
-  if (isFrontendOwned(relPath) && /\/index\.jsx$/.test(relPath) && /export\s+default\s+(?!function\s+[A-Z])/.test(content) && !content.includes('forwardRef(')) {
-    findings.push({
-      rule: 'component-export',
-      line: lines.findIndex((t) => /export\s+default/.test(t)) + 1,
-      text: 'export default',
-      message: 'Component viết `export default function TenComponent()`.',
-    });
-  }
-
-  if (isFrontendOwned(relPath) && relPath.endsWith('.jsx')) {
-    const emptyCatch = content.match(/catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\/[^\n]*\s*)?\}/);
-    if (emptyCatch) {
-      findings.push({
-        rule: 'empty-catch',
-        line: content.slice(0, emptyCatch.index).split('\n').length,
-        text: emptyCatch[0].replace(/\s+/g, ' '),
-        message: 'R7: không try/catch rỗng trong component — xử lý lỗi ở onError của hook.',
-      });
-    }
-  }
-
-  const loose = relPath.match(/^frontend\/src\/(?:pages|layouts)\/(?:.+\/)?([^/]+)\/(helper|helpers|constants|navConfig|use[A-Z]\w*)\.js$/);
-  if (loose && !['hooks', 'helpers', 'constants'].includes(loose[1])) {
-    findings.push({
-      rule: 'loose-page-file',
-      line: 1,
-      text: relPath,
-      message: 'R10: không để helper.js / constants.js / useXxx.js lẻ cạnh index.jsx — đặt vào hooks/ helpers/ constants/ (mỗi thư mục có index.js).',
-    });
-  }
-
   return findings;
 }
 
@@ -266,4 +182,10 @@ export function newFindings(before, after) {
 
 export function formatFindings(relPath, findings) {
   return findings.map((f) => `- ${relPath}:${f.line} [${f.rule}] ${f.message}`).join('\n');
+}
+
+// Helper Dart mới mobile/lib/<đường dẫn>/helpers/x.dart phải có mobile/test/<đường dẫn>/helpers/x_test.dart; trả đường dẫn test hoặc null nếu không phải helper.
+export function dartHelperTestPath(relPath) {
+  const m = relPath.match(/^mobile\/lib\/(.+\/helpers\/[^/]+?)\.dart$/);
+  return m ? `mobile/test/${m[1]}_test.dart` : null;
 }
