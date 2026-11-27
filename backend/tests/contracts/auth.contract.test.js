@@ -45,8 +45,7 @@ beforeEach(() => {
       return row;
     },
     findByHash: async hash => [...sessions.values()].find(s => s.refresh_token_hash === hash) ?? null,
-    deleteById: async (id, userId) => (sessions.delete(id) ? 1 : 0),
-    deleteByIdAndUser: async (id, userId) => {
+    deleteById: async (id, userId) => {
       calls.deletedSessions.push({ id, userId });
       return sessions.delete(id) ? 1 : 0;
     },

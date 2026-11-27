@@ -25,7 +25,7 @@ class AuthService {
   }
 
   async logout(userId, sessionId) {
-    await sessionModel.deleteByIdAndUser(sessionId, userId);
+    await sessionModel.deleteById(sessionId, userId);
   }
 
   async getMe(userId) {
