@@ -4,3 +4,6 @@
 
 - 2026-11-28 · Chặn access token của session đã logout (middleware auth kiểm session còn tồn tại) · v1 chấp nhận rủi ro token sống tối đa 15 phút sau logout.
 - 2026-11-28 · Phát hiện dùng lại refresh token bị trộm (family_id hoặc bảng token đã dùng) để thu hồi cả chuỗi phiên · v1 chỉ xoay vòng, dùng lại thì 401.
+- 2026-11-28 · aiLimiter đang chặn theo IP, có thể đổi keyGenerator sang user id · v1 đã có quota theo user mỗi ngày; theo IP có thể chặn nhầm nhiều người chung mạng.
+- 2026-11-28 · Không trừ lượt AI khi Gemini lỗi (hoàn lượt khi 502) · v1 trừ trước khi gọi nên lượt hỏng vẫn tính, đổi lại không lách được quota bằng request lỗi.
+- 2026-11-28 · Thêm note vào payload.current của /ai/command · v1 không gửi note cho AI; app lấy note cũ từ dữ liệu trên máy.

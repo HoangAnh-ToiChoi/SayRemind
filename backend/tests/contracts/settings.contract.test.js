@@ -99,6 +99,7 @@ describe('PATCH /api/settings', () => {
     'chỉ có trường lạ': [{ foo: 1 }, null],
     'timezone sai': [{ timezone: 'Mars/Olympus' }, 'timezone'],
     'timezone rỗng': [{ timezone: '' }, 'timezone'],
+    'timezone quá 64 ký tự': [{ timezone: 'a'.repeat(65) }, 'timezone'],
     'timezone dạng offset': [{ timezone: '+07:00' }, 'timezone'],
     'giờ thiếu số 0': [{ summary_time: '7:00' }, 'summary_time'],
     'giờ 24:00': [{ summary_time: '24:00' }, 'summary_time'],
