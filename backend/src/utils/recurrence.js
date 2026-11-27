@@ -133,11 +133,11 @@ function singleBetween(remindAt, from, to) {
 }
 
 // Gom các lần kêu từ chu kỳ k tới khi hết khoảng hoặc đủ giới hạn
-function collectFrom(base, repeat, startIndex, to) {
+function collectFrom(base, repeat, startIndex, { to, limit }) {
   const result = [];
   let k = startIndex;
   let at = occurrenceAt(base, repeat, k);
-  while (at < to && result.length < MAX_OCCURRENCES) {
+  while (at < to && result.length < limit) {
     result.push(at);
     k += 1;
     at = occurrenceAt(base, repeat, k);
@@ -154,7 +154,7 @@ function occurrencesBetween(input) {
   const base = buildBase(remindAt, input.timezone);
   // Khoảng [from, to) nên lần kêu đúng bằng from vẫn được tính: tìm lần > from - 1ms
   const start = firstIndexAfter(base, input.repeat, new Date(from.getTime() - 1));
-  return collectFrom(base, input.repeat, start, to);
+  return collectFrom(base, input.repeat, start, { to, limit: input.limit ?? MAX_OCCURRENCES });
 }
 
 export { nextOccurrence, occurrencesBetween };

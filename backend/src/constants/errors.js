@@ -12,6 +12,13 @@ const auth = Object.freeze({
   USER_NOT_FOUND: { statusCode: 404, code: 'USER_NOT_FOUND', message: 'Không tìm thấy tài khoản.' },
 });
 
+// Lịch nhắc
+const reminder = Object.freeze({
+  NOT_FOUND: { statusCode: 404, code: 'REMINDER_NOT_FOUND', message: 'Không tìm thấy lịch nhắc.' },
+  IN_PAST: { statusCode: 400, code: 'REMINDER_IN_PAST', message: 'Lịch không lặp phải có giờ nhắc ở tương lai.' },
+  REPEATING_CANNOT_DONE: { statusCode: 400, code: 'REMINDER_REPEATING_CANNOT_DONE', message: 'Lịch lặp không thể đánh dấu xong.' },
+});
+
 // Lỗi chung của server (errorHandle.controller dùng khi gặp lỗi không phải AppError)
 const common = Object.freeze({
   INTERNAL_SERVER_ERROR: { statusCode: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Lỗi máy chủ, vui lòng thử lại sau' },
@@ -47,4 +54,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, auth, common, postgres, AppError };
+export { authorization, auth, reminder, common, postgres, AppError };
