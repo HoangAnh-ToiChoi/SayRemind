@@ -22,7 +22,8 @@ class ReminderService {
 
   async update(userId, id, patch) {
     const existing = await this.#getOrThrow(id, userId);
-    this.#assertNotPast({ ...existing, ...patch });
+    // Chỉ kiểm quá khứ khi người dùng đổi giờ/kiểu lặp; sửa title/note của lịch đã lỡ thì cho qua
+    if (patch.remind_at || patch.repeat) this.#assertNotPast({ ...existing, ...patch });
     const updated = await reminderModel.update(id, userId, this.#patchFields(patch));
     if (!updated) throw new AppError(reminder.NOT_FOUND);
     return this.#withNextAt(updated, await this.#timezone(userId));

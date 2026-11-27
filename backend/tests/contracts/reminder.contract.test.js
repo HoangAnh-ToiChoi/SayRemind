@@ -241,6 +241,21 @@ describe('PATCH /api/reminders/:id', () => {
     });
   });
 
+  it('lịch none đã lỡ: sửa riêng title/note → 200; gửi remind_at hoặc repeat mà vẫn quá khứ → 400', async () => {
+    seed(row({ remind_at: '2026-06-01T01:00:00.000Z' }));
+    await withServer(app, async ({ baseUrl }) => {
+      const edit = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body: { title: 'Mới', note: 'ghi chú' } });
+      assert.equal(edit.status, 200);
+      assert.equal(edit.json.data.title, 'Mới');
+      assert.equal(edit.json.data.next_at, null);
+      for (const body of [{ remind_at: PAST }, { repeat: 'none' }]) {
+        const { status, json } = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body });
+        assert.equal(status, 400);
+        assert.equal(json.error, 'REMINDER_IN_PAST');
+      }
+    });
+  });
+
   it('sửa lịch đã done nhưng không đổi giờ → vẫn done', async () => {
     seed(row({ done: true, remind_at: '2026-06-01T01:00:00.000Z', repeat: 'daily' }));
     await withServer(app, async ({ baseUrl }) => {
