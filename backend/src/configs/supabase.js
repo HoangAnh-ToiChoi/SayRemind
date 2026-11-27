@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 let client;
 
+// Khởi tạo lười: import file không cần biến môi trường, chỉ lúc gọi truy vấn đầu tiên mới cần
 function getSupabase() {
   if (client) return client;
   const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key } = process.env;
