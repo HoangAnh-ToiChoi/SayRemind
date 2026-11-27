@@ -1,18 +1,14 @@
-const getAuthSecrets = (env = process.env) => {
-  const { JWT_ACCESS_SECRET: accessSecret, JWT_REFRESH_SECRET: refreshSecret } = env;
-  if (!accessSecret || accessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must contain at least 32 characters');
-  if (!refreshSecret || refreshSecret.length < 32) throw new Error('JWT_REFRESH_SECRET must contain at least 32 characters');
-  if (accessSecret === refreshSecret) throw new Error('JWT access and refresh secrets must be different');
-  return { accessSecret, refreshSecret };
-};
+// Mọi cấu hình JWT đọc ở đây (hàm, không phải hằng số, để test đổi env được)
+const MIN_SECRET_LENGTH = 32;
 
-const getCookieSameSite = () => process.env.COOKIE_SAME_SITE || 'lax';
-const getTrustProxy = () => Number(process.env.TRUST_PROXY || 1);
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < MIN_SECRET_LENGTH) throw new Error(`JWT_SECRET phải có ít nhất ${MIN_SECRET_LENGTH} ký tự`);
+  return secret;
+}
 
-const jwtConfig = {
-  accessExpiresIn: '15m',
-  refreshExpiresIn: '7d',
-  algorithm: 'HS256',
-};
+// Access ngắn để lộ token cũng ít hại; refresh dài để người dùng không phải đăng nhập lại mỗi ngày
+const getAccessTtl = () => '15m';
+const getRefreshTtlDays = () => 30;
 
-export { getAuthSecrets, getCookieSameSite, getTrustProxy, jwtConfig };
+export { getJwtSecret, getAccessTtl, getRefreshTtlDays };
