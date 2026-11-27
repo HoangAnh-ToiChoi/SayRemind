@@ -1,6 +1,9 @@
-import { AI_DAILY_LIMIT, AI_REPLIES, MAX_CONTEXT_REMINDERS, TOOL_ACTIONS } from '~/constants/ai.js';
+import {
+  AI_DAILY_LIMIT, AI_REPLIES, ANSWER_MAX_CHARS, MAX_CONTEXT_REMINDERS, TOOL_ACTIONS,
+} from '~/constants/ai.js';
 import { commandInstruction, SUMMARY_INSTRUCTION, TOOL_DECLARATIONS } from '~/constants/aiPrompt.js';
 import { AppError, ai } from '~/constants/errors.js';
+import { DEFAULT_TIMEZONE } from '~/constants/reminder.js';
 import aiUsageModel from '~/models/aiUsage.model.js';
 import reminderModel from '~/models/reminder.model.js';
 import aiContextService from '~/services/aiContext.service.js';
@@ -13,7 +16,7 @@ class AiService {
   async command(userId, { text, timezone }) {
     // Giờ hiện tại lấy ở server, không tin giờ client gửi lên
     const at = now();
-    await this.#consumeQuota(userId, aiContextService.localDate(at, timezone));
+    await this.#consumeQuota(userId, at);
     const rows = await reminderModel.listPending(userId);
     const reminders = aiContextService.selectUpcoming(rows, timezone, at);
     return this.interpret({ text, timezone, reminders, at });
@@ -28,21 +31,24 @@ class AiService {
 
   // Ngày không có lịch thì trả câu cố định: không gọi Gemini, không tính lượt
   async summary(userId, { date, timezone }) {
-    const today = aiContextService.localDate(now(), timezone);
+    const at = now();
+    const today = aiContextService.localDate(at, timezone);
     const day = date ?? today;
     const rows = await reminderModel.listPending(userId);
     const items = aiContextService.dayItems(rows, day, timezone);
     if (!items.length) return this.#emptySummary(day === today);
-    // Lượt tính theo "hôm nay" của user, kể cả khi hỏi về ngày khác
-    await this.#consumeQuota(userId, today);
+    await this.#consumeQuota(userId, at);
     const data = { hom_nay: today, ngay: day, lich: this.#summaryLines(items, timezone) };
     const contents = aiContextService.wrapData(data);
-    const text = await geminiService.generateText({ systemInstruction: SUMMARY_INSTRUCTION, contents });
-    return { text, items };
+    const reply = await geminiService.generateText({ systemInstruction: SUMMARY_INSTRUCTION, contents });
+    return { text: this.#cap(reply), items };
   }
 
-  async #consumeQuota(userId, today) {
-    const count = await aiUsageModel.increment(userId, today, AI_DAILY_LIMIT);
+  // Ngày quota cố định theo giờ Việt Nam (reset 00:00), không theo timezone client gửi:
+  // nếu theo client thì đổi timezone là mở được thêm ngày mới để lách giới hạn
+  async #consumeQuota(userId, at) {
+    const day = aiContextService.localDate(at, DEFAULT_TIMEZONE);
+    const count = await aiUsageModel.increment(userId, day, AI_DAILY_LIMIT);
     if (count === -1) throw new AppError(ai.AI_QUOTA_EXCEEDED);
   }
 
@@ -67,10 +73,17 @@ class AiService {
 
   // Sửa / xóa chỉ được trỏ vào lịch đã gửi cho model (vốn đã lọc theo user)
   #toProposal(action, payload, reminders) {
-    if (action === 'create' || action === 'answer') return { action, payload };
+    if (action === 'create') return { action, payload };
+    if (action === 'answer') return { action, payload: { text: this.#cap(payload.text) } };
     const current = reminders.find((entry) => entry.id === payload.id);
     if (!current) return { action: 'answer', payload: { text: AI_REPLIES.REMINDER_NOT_FOUND } };
     return { action, payload: { ...payload, current } };
+  }
+
+  // Đếm theo ký tự Unicode để không cắt đôi một cặp surrogate
+  #cap(text) {
+    const characters = Array.from(text);
+    return characters.slice(0, ANSWER_MAX_CHARS).join('');
   }
 
   #emptySummary(isToday) {
@@ -81,10 +94,7 @@ class AiService {
   // Model chỉ cần tên và giờ địa phương HH:MM
   #summaryLines(items, timezone) {
     const sent = items.slice(0, MAX_CONTEXT_REMINDERS);
-    return sent.map(({ title, time }) => {
-      const local = aiContextService.localIso(time, timezone);
-      return { title, gio: local.slice(11, 16) };
-    });
+    return sent.map(({ title, time }) => ({ title, gio: aiContextService.localTime(time, timezone) }));
   }
 }
 

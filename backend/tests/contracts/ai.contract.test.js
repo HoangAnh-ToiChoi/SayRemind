@@ -112,6 +112,14 @@ describe('validate đầu vào', () => {
     });
   }
 
+  for (const path of ['command', 'summary']) {
+    it(`${path} timezone dài quá 64 ký tự → 400 báo giới hạn`, async () => {
+      const { status, json } = await post(path, { text: 'a', timezone: 'a'.repeat(65) });
+      assert.equal(status, 400);
+      assert.match(json.errors[0].message, /tối đa 64/);
+    });
+  }
+
   it('text đúng 500 ký tự (sau trim) được nhận', async () => {
     const { status } = await command({ text: `  ${'a'.repeat(500)}  ` });
     assert.equal(status, 200);
@@ -209,10 +217,11 @@ describe('POST /api/ai/command — Gemini hỏng', () => {
 });
 
 describe('quota', () => {
-  it('tính theo ngày địa phương của timezone gửi lên, giới hạn 50', async () => {
+  it('ngày tính theo giờ Việt Nam ở server, không theo timezone client; giới hạn 50', async () => {
+    // 02:00Z: ở Pago Pago còn là ngày 27
     await command({ timezone: 'Pacific/Pago_Pago' });
     await command();
-    assert.deepEqual(usage, [[USER_A, '2026-11-27', 50], [USER_A, '2026-11-28', 50]]);
+    assert.deepEqual(usage, [[USER_A, '2026-11-28', 50], [USER_A, '2026-11-28', 50]]);
   });
 
   it('command hết lượt → 429, không đọc lịch, không gọi Gemini', async () => {
@@ -270,10 +279,10 @@ describe('prompt của command', () => {
     assert.equal(readData(toolCalls[0].contents).lich[0].remind_at, '2026-11-28T21:30:00-03:30');
   });
 
-  it('giữ lịch trong 30 ngày tới và lịch none mới lỡ; bỏ lịch xa và lỡ lâu', async () => {
+  it('giữ lịch trong 31 ngày tới và lịch none mới lỡ; bỏ lịch xa và lỡ lâu', async () => {
     rows = [
-      row('xa', 'xa', '2026-12-28T02:00:01Z'),
-      row('bien', 'đúng 30 ngày', '2026-12-28T02:00:00Z'),
+      row('xa', 'xa', '2026-12-29T02:00:01Z'),
+      row('bien', 'đúng 31 ngày', '2026-12-29T02:00:00Z'),
       row('lo-lau', 'lỡ lâu', '2026-11-20T02:00:00Z'),
       row('vua-lo', 'vừa lỡ', '2026-11-28T01:00:00Z'),
       row('lap', 'lặp từ lâu', '2025-01-01T03:00:00Z', 'daily'),

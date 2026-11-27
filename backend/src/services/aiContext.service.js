@@ -4,6 +4,13 @@ import { DAY_MS } from '~/constants/reminder.js';
 import { localToUtc, offsetMs, nextOccurrence, occurrencesBetween } from '~/utils/recurrence.js';
 
 const MINUTE_MS = 60 * 1000;
+const MINUTES_PER_HOUR = 60;
+
+// Vị trí cắt trong chuỗi ISO "YYYY-MM-DDTHH:mm:ss"
+const ISO_DATE_LENGTH = 10;
+const ISO_TIME_START = 11;
+const ISO_MINUTES_END = 16;
+const ISO_SECONDS_END = 19;
 
 // Chuẩn bị dữ liệu đưa vào prompt: chọn lịch, đổi giờ, đóng gói
 class AiContextService {
@@ -11,13 +18,19 @@ class AiContextService {
   localIso(value, timezone) {
     const date = new Date(value);
     const offset = offsetMs(date, timezone);
-    const wall = new Date(date.getTime() + offset).toISOString();
-    return `${wall.slice(0, 19)}${this.#offsetText(offset)}`;
+    const shifted = new Date(date.getTime() + offset);
+    const wall = shifted.toISOString().slice(0, ISO_SECONDS_END);
+    return `${wall}${this.#offsetText(offset)}`;
   }
 
   // YYYY-MM-DD tại múi giờ đó
   localDate(value, timezone) {
-    return this.localIso(value, timezone).slice(0, 10);
+    return this.localIso(value, timezone).slice(0, ISO_DATE_LENGTH);
+  }
+
+  // HH:MM tại múi giờ đó
+  localTime(value, timezone) {
+    return this.localIso(value, timezone).slice(ISO_TIME_START, ISO_MINUTES_END);
   }
 
   weekday(date, timezone) {
@@ -28,7 +41,7 @@ class AiContextService {
   selectUpcoming(rows, timezone, at) {
     const entries = rows.map((row) => this.#entry(row, timezone, at));
     const relevant = entries.filter((entry) => this.#isRelevant(entry, at));
-    relevant.sort((a, b) => this.#distance(a, at) - this.#distance(b, at));
+    relevant.sort((a, b) => this.#byDistance(a, b, at));
     const kept = relevant.slice(0, MAX_CONTEXT_REMINDERS);
     return kept.sort((a, b) => this.#time(a) - this.#time(b));
   }
@@ -53,9 +66,13 @@ class AiContextService {
 
   #offsetText(offset) {
     const total = Math.abs(Math.round(offset / MINUTE_MS));
-    const hours = String(Math.floor(total / 60)).padStart(2, '0');
-    const minutes = String(total % 60).padStart(2, '0');
-    return `${offset < 0 ? '-' : '+'}${hours}:${minutes}`;
+    const hours = Math.floor(total / MINUTES_PER_HOUR);
+    const sign = offset < 0 ? '-' : '+';
+    return `${sign}${this.#twoDigits(hours)}:${this.#twoDigits(total % MINUTES_PER_HOUR)}`;
+  }
+
+  #twoDigits(value) {
+    return String(value).padStart(2, '0');
   }
 
   #entry({ id, title, remind_at: remindAt, repeat }, timezone, at) {
@@ -72,9 +89,16 @@ class AiContextService {
     return Math.abs(this.#time(entry) - at.getTime());
   }
 
+  #byDistance(a, b, at) {
+    const first = this.#distance(a, at);
+    return first - this.#distance(b, at);
+  }
+
   #isRelevant(entry, at) {
     const delta = this.#time(entry) - at.getTime();
-    return delta >= -MISSED_DAYS * DAY_MS && delta <= UPCOMING_DAYS * DAY_MS;
+    const earliest = -MISSED_DAYS * DAY_MS;
+    const latest = UPCOMING_DAYS * DAY_MS;
+    return delta >= earliest && delta <= latest;
   }
 
   // Nửa đêm kế tiếp tính theo lịch địa phương (ngày đổi giờ DST không dài đúng 24h)

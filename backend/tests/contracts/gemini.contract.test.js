@@ -20,6 +20,10 @@ mock.module('@google/genai', {
 const { default: geminiService } = await import('~/services/gemini.service.js');
 const { AI_TIMEOUT_MS } = await import('~/constants/ai.js');
 
+// Bắt stderr để kiểm nội dung log và giữ output test gọn
+const logged = [];
+mock.method(process.stderr, 'write', (chunk) => { logged.push(String(chunk)); return true; });
+
 const DECLARATIONS = [{ name: 'answer' }, { name: 'create_reminder' }];
 const INPUT = { systemInstruction: 'hướng dẫn', contents: 'dữ liệu' };
 const callTool = () => geminiService.callTool({ ...INPUT, declarations: DECLARATIONS });
@@ -29,6 +33,7 @@ const unavailable = (e) => e.statusCode === 502 && e.code === 'AI_UNAVAILABLE';
 beforeEach(() => {
   requests.length = 0;
   clientOptions.length = 0;
+  logged.length = 0;
 });
 
 describe('services/gemini.service.js — callTool', () => {
@@ -44,6 +49,8 @@ describe('services/gemini.service.js — callTool', () => {
       functionCallingConfig: { mode: 'ANY', allowedFunctionNames: ['answer', 'create_reminder'] },
     });
     assert.ok(config.abortSignal instanceof AbortSignal);
+    assert.equal(config.maxOutputTokens, 2048);
+    assert.deepEqual(logged, []);
     assert.deepEqual(clientOptions, [{ apiKey: process.env.GEMINI_API_KEY }]);
   });
 
@@ -95,6 +102,7 @@ describe('services/gemini.service.js — generateText', () => {
     const [{ config }] = requests;
     assert.equal(config.tools, undefined);
     assert.equal(config.toolConfig, undefined);
+    assert.equal(config.maxOutputTokens, 2048);
     assert.ok(config.abortSignal instanceof AbortSignal);
   });
 
@@ -108,5 +116,30 @@ describe('services/gemini.service.js — generateText', () => {
   it('SDK ném lỗi → 502', async () => {
     generate = async () => { throw new Error('mạng'); };
     await assert.rejects(generateText(), unavailable);
+  });
+});
+
+describe('services/gemini.service.js — log khi 502', () => {
+  const SECRET = 'câu nói bí mật của người dùng';
+  const input = { systemInstruction: SECRET, contents: SECRET };
+
+  it('chỉ ghi tên lỗi và status, không ghi message, body hay dữ liệu người dùng', async () => {
+    const cause = Object.assign(new Error(`body ${SECRET}`), { name: 'ApiError', status: 429, body: SECRET });
+    generate = async () => { throw cause; };
+    await assert.rejects(geminiService.callTool({ ...input, declarations: DECLARATIONS }), unavailable);
+    assert.deepEqual(logged, ['Gemini lỗi: ApiError status=429\n']);
+  });
+
+  it('lỗi không có status ghi dấu "-"', async () => {
+    generate = async () => { throw new TypeError(SECRET); };
+    await assert.rejects(geminiService.generateText(input), unavailable);
+    assert.deepEqual(logged, ['Gemini lỗi: TypeError status=-\n']);
+  });
+
+  it('không có tool call / text rỗng cũng ghi lý do, không ghi phản hồi', async () => {
+    generate = async () => ({ text: '  ', candidates: [SECRET] });
+    await assert.rejects(geminiService.callTool({ ...input, declarations: DECLARATIONS }), unavailable);
+    await assert.rejects(geminiService.generateText(input), unavailable);
+    assert.deepEqual(logged, ['Gemini lỗi: NoSingleToolCall status=-\n', 'Gemini lỗi: EmptyText status=-\n']);
   });
 });

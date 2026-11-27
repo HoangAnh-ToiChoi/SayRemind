@@ -4,12 +4,19 @@ import { MAX_OCCURRENCES, REPEAT_TYPES, DAY_MS, DAYS_PER_WEEK, MONTHS_PER_YEAR }
 const formatters = new Map();
 const FORMAT_OPTIONS = { hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' };
 
-// Tạo Intl.DateTimeFormat tốn kém nên giữ lại theo từng múi giờ
+// Tạo Intl.DateTimeFormat tốn kém nên giữ lại theo từng múi giờ.
+// Khóa viết thường: Intl không phân biệt hoa thường, nếu không client đổi hoa thường sẽ làm cache phình vô hạn.
 function getFormatter(timezone) {
-  if (!formatters.has(timezone)) {
-    formatters.set(timezone, new Intl.DateTimeFormat('en-US', { ...FORMAT_OPTIONS, timeZone: timezone }));
+  const key = timezone.toLowerCase();
+  if (!formatters.has(key)) {
+    formatters.set(key, new Intl.DateTimeFormat('en-US', { ...FORMAT_OPTIONS, timeZone: timezone }));
   }
-  return formatters.get(timezone);
+  return formatters.get(key);
+}
+
+// Chỉ để test canh cache không phình
+function formatterCacheSize() {
+  return formatters.size;
 }
 
 // Instant UTC -> các thành phần giờ treo tường tại múi giờ đó
@@ -157,4 +164,4 @@ function occurrencesBetween(input) {
   return collectFrom(base, input.repeat, start, { to, limit: input.limit ?? MAX_OCCURRENCES });
 }
 
-export { localToUtc, offsetMs, nextOccurrence, occurrencesBetween };
+export { localToUtc, offsetMs, nextOccurrence, occurrencesBetween, formatterCacheSize };

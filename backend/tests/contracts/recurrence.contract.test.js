@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nextOccurrence, occurrencesBetween } from '~/utils/recurrence.js';
+import { nextOccurrence, occurrencesBetween, formatterCacheSize } from '~/utils/recurrence.js';
 import { MAX_OCCURRENCES } from '~/constants/reminder.js';
 
 const CASES_URL = new URL('../../../shared/recurrenceCases.json', import.meta.url);
@@ -9,6 +9,20 @@ const cases = JSON.parse(readFileSync(CASES_URL, 'utf8'));
 const VN = 'Asia/Ho_Chi_Minh';
 const toIso = date => (date ? date.toISOString().replace('.000Z', 'Z') : null);
 const isos = dates => dates.map(toIso);
+
+describe('cache formatter', () => {
+  it('đổi hoa thường tên múi giờ không làm cache phình thêm', () => {
+    const run = timezone => nextOccurrence({
+      remindAt: '2026-01-01T00:00:00Z', repeat: 'daily', after: '2026-02-01T00:00:00Z', timezone,
+    }).toISOString();
+    const expected = run('Europe/Paris');
+    const size = formatterCacheSize();
+    for (const variant of ['europe/paris', 'EUROPE/PARIS', 'Europe/PARIS', 'eUrOpE/pArIs']) {
+      assert.equal(run(variant), expected);
+    }
+    assert.equal(formatterCacheSize(), size);
+  });
+});
 
 describe('nextOccurrence - bộ ca dùng chung', () => {
   it('có ít nhất 15 ca', () => assert.ok(cases.length >= 15));
