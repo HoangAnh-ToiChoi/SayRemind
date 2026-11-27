@@ -37,6 +37,21 @@ describe('services/googleVerify.service.js', () => {
     await assert.rejects(googleVerify.verify(TOKEN), e => e.statusCode === 401 && e.code === 'GOOGLE_EMAIL_UNVERIFIED');
   });
 
+  it('email_verified là chuỗi "true" → 401 GOOGLE_EMAIL_UNVERIFIED', async () => {
+    verifyIdToken.mock.mockImplementation(async () => ticket({ ...goodPayload, email_verified: 'true' }));
+    await assert.rejects(googleVerify.verify(TOKEN), e => e.statusCode === 401 && e.code === 'GOOGLE_EMAIL_UNVERIFIED');
+  });
+
+  it('GOOGLE_CLIENT_IDS rỗng → lỗi cấu hình, không bị đổi thành 401', async () => {
+    const saved = process.env.GOOGLE_CLIENT_IDS;
+    process.env.GOOGLE_CLIENT_IDS = ' , ';
+    try {
+      await assert.rejects(googleVerify.verify(TOKEN), e => !e.isOperational && /GOOGLE_CLIENT_IDS/.test(e.message));
+    } finally {
+      process.env.GOOGLE_CLIENT_IDS = saved;
+    }
+  });
+
   it('thiếu email_verified cũng bị từ chối', async () => {
     const { email_verified: _omit, ...rest } = goodPayload;
     verifyIdToken.mock.mockImplementation(async () => ticket(rest));

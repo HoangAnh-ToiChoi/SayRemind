@@ -24,11 +24,12 @@ class SessionModel {
   }
 
   // Trả số dòng đã xóa: hai request refresh cùng lúc thì chỉ một bên xóa được (trả 1)
-  async deleteById(id) {
+  async deleteById(id, userId) {
     const { data, error } = await getSupabase()
       .from('user_sessions')
       .delete()
       .eq('id', id)
+      .eq('user_id', userId)
       .select('id');
     if (error) throw error;
     return data.length;

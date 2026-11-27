@@ -2,8 +2,8 @@ import { AppError, auth } from '~/constants/errors.js';
 import userModel from '~/models/user.model.js';
 import sessionModel from '~/models/session.model.js';
 import hashUtil from '~/utils/hash.js';
-import googleVerifyService from './googleVerify.service.js';
-import tokenService from './token.service.js';
+import googleVerifyService from '~/services/googleVerify.service.js';
+import tokenService from '~/services/token.service.js';
 
 class AuthService {
   async loginWithGoogle(idToken) {
@@ -16,11 +16,11 @@ class AuthService {
   async refresh(refreshToken) {
     const session = await sessionModel.findByHash(hashUtil.sha256(refreshToken));
     if (!session) throw new AppError(auth.REFRESH_TOKEN_INVALID);
-    const deleted = await sessionModel.deleteById(session.id);
+    const deleted = await sessionModel.deleteById(session.id, session.user_id);
     // Hết hạn: đã xóa ở trên. Deleted = 0: request song song đã dùng token này trước
-    if (!deleted || new Date(session.expires_at) <= new Date()) throw new AppError(auth.REFRESH_TOKEN_INVALID);
+    if (!deleted || this.#isExpired(session)) throw new AppError(auth.REFRESH_TOKEN_INVALID);
     const user = await userModel.findById(session.user_id);
-    if (!user) throw new AppError(auth.USER_NOT_FOUND);
+    if (!user) throw new AppError(auth.REFRESH_TOKEN_INVALID);
     return this.#issueTokens(user);
   }
 
@@ -36,6 +36,10 @@ class AuthService {
 
   async deleteMe(userId) {
     await userModel.deleteById(userId);
+  }
+
+  #isExpired(session) {
+    return new Date(session.expires_at) <= new Date();
   }
 
   async #issueTokens(user) {

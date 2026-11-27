@@ -45,7 +45,7 @@ beforeEach(() => {
       return row;
     },
     findByHash: async hash => [...sessions.values()].find(s => s.refresh_token_hash === hash) ?? null,
-    deleteById: async id => (sessions.delete(id) ? 1 : 0),
+    deleteById: async (id, userId) => (sessions.delete(id) ? 1 : 0),
     deleteByIdAndUser: async (id, userId) => {
       calls.deletedSessions.push({ id, userId });
       return sessions.delete(id) ? 1 : 0;
@@ -155,6 +155,27 @@ describe('POST /api/auth/refresh', () => {
       assert.equal(status, 401);
       assert.equal(json.error, 'REFRESH_TOKEN_INVALID');
       assert.equal(sessions.size, 1);
+    });
+  });
+
+  it('user không còn → 401 REFRESH_TOKEN_INVALID (không 404)', async () => {
+    await withServer(app, async ({ baseUrl }) => {
+      const first = await login(baseUrl);
+      users.clear();
+      const { status, json } = await post(baseUrl, '/refresh', { refreshToken: first.refreshToken });
+      assert.equal(status, 401);
+      assert.equal(json.error, 'REFRESH_TOKEN_INVALID');
+    });
+  });
+
+  it('xóa session kèm đúng user_id của session', async () => {
+    await withServer(app, async ({ baseUrl }) => {
+      const first = await login(baseUrl);
+      const seen = [];
+      const realDelete = sessionRef.current.deleteById;
+      sessionRef.current.deleteById = async (id, userId) => { seen.push([id, userId]); return realDelete(id, userId); };
+      await post(baseUrl, '/refresh', { refreshToken: first.refreshToken });
+      assert.deepEqual(seen, [['sess-1', 'user-1']]);
     });
   });
 
