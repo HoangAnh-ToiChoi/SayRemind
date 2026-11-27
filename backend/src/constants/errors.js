@@ -4,6 +4,14 @@ const authorization = Object.freeze({
   ACCESS_TOKEN_INVALID: { statusCode: 401, code: 'ACCESS_TOKEN_INVALID', message: 'Access token không hợp lệ.' },
 });
 
+// Đăng nhập Google và phiên (refresh token)
+const auth = Object.freeze({
+  GOOGLE_TOKEN_INVALID: { statusCode: 401, code: 'GOOGLE_TOKEN_INVALID', message: 'Đăng nhập Google không hợp lệ hoặc đã hết hạn.' },
+  GOOGLE_EMAIL_UNVERIFIED: { statusCode: 401, code: 'GOOGLE_EMAIL_UNVERIFIED', message: 'Email Google chưa được xác minh.' },
+  REFRESH_TOKEN_INVALID: { statusCode: 401, code: 'REFRESH_TOKEN_INVALID', message: 'Phiên đăng nhập không còn hiệu lực, vui lòng đăng nhập lại.' },
+  USER_NOT_FOUND: { statusCode: 404, code: 'USER_NOT_FOUND', message: 'Không tìm thấy tài khoản.' },
+});
+
 // Lỗi chung của server (errorHandle.controller dùng khi gặp lỗi không phải AppError)
 const common = Object.freeze({
   INTERNAL_SERVER_ERROR: { statusCode: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Lỗi máy chủ, vui lòng thử lại sau' },
@@ -39,4 +47,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, common, postgres, AppError };
+export { authorization, auth, common, postgres, AppError };
