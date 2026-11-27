@@ -1,4 +1,5 @@
 import getSupabase from '~/configs/supabase.js';
+import { MAX_PENDING_REMINDERS } from '~/constants/reminder.js';
 
 const REMINDER_COLUMNS = 'id, user_id, title, note, remind_at, repeat, done, created_at, updated_at';
 
@@ -9,7 +10,9 @@ class ReminderModel {
       .from('reminders')
       .select(REMINDER_COLUMNS)
       .eq('user_id', userId)
-      .eq('done', false);
+      .eq('done', false)
+      .order('remind_at')
+      .limit(MAX_PENDING_REMINDERS);
     if (error) throw error;
     return data;
   }

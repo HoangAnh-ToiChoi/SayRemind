@@ -139,6 +139,18 @@ describe('GET /api/reminders', () => {
     });
   });
 
+  it('timezone hỏng trong DB → dùng mặc định, không 500', async () => {
+    seed(row({ repeat: 'daily', remind_at: '2026-03-01T13:00:00.000Z' }));
+    await withServer(app, async ({ baseUrl }) => {
+      for (const broken of ['Mars/Olympus', '', 'khong hop le']) {
+        timezone = broken;
+        const { status, json } = await call(baseUrl, '');
+        assert.equal(status, 200, broken);
+        assert.equal(json.data[0].next_at, '2026-06-10T13:00:00.000Z');
+      }
+    });
+  });
+
   it('user A không thấy lịch của user B', async () => {
     seed(row({ id: ID_1, user_id: USER_B }));
     await withServer(app, async ({ baseUrl }) => {
@@ -196,6 +208,17 @@ describe('POST /api/reminders', () => {
         assert.equal(json.error, 'REMINDER_IN_PAST');
       }
       assert.equal(calls.created.length, 0);
+    });
+  });
+
+  it('user_id / done / id trong body POST bị bỏ, không tới model', async () => {
+    await withServer(app, async ({ baseUrl }) => {
+      const body = { title: 'x', remind_at: FUTURE, user_id: USER_B, done: true, id: ID_2 };
+      const { status, json } = await call(baseUrl, '', { method: 'POST', body });
+      assert.equal(status, 201);
+      assert.deepEqual(Object.keys(calls.created[0]).sort(), ['note', 'remind_at', 'repeat', 'title']);
+      assert.equal(json.data.user_id, USER_A);
+      assert.notEqual(json.data.id, ID_2);
     });
   });
 
@@ -257,10 +280,36 @@ describe('PATCH /api/reminders/:id', () => {
   });
 
   it('sửa lịch đã done nhưng không đổi giờ → vẫn done', async () => {
-    seed(row({ done: true, remind_at: '2026-06-01T01:00:00.000Z', repeat: 'daily' }));
+    seed(row({ done: true, remind_at: '2026-06-01T01:00:00.000Z' }));
     await withServer(app, async ({ baseUrl }) => {
       const { json } = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body: { title: 'Đổi tên' } });
       assert.equal(json.data.done, true);
+    });
+  });
+
+  it('lịch none đã done, đổi sang lặp → done=false và hiện lại trong GET', async () => {
+    seed(row({ done: true, remind_at: '2026-06-01T01:00:00.000Z' }));
+    await withServer(app, async ({ baseUrl }) => {
+      const hidden = await call(baseUrl, '');
+      assert.deepEqual(hidden.json.data, []);
+      const { status, json } = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body: { repeat: 'daily' } });
+      assert.equal(status, 200);
+      assert.equal(json.data.done, false);
+      const list = await call(baseUrl, '');
+      assert.deepEqual(list.json.data.map(r => r.id), [ID_1]);
+    });
+  });
+
+  it('user_id / done / id trong body PATCH bị bỏ, không tới model', async () => {
+    seed(row());
+    await withServer(app, async ({ baseUrl }) => {
+      const body = { title: 'Mới', user_id: USER_B, done: true, id: ID_2 };
+      const { status } = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body });
+      assert.equal(status, 200);
+      assert.deepEqual(calls.updated, [{ title: 'Mới' }]);
+      const onlyExtra = await call(baseUrl, `/${ID_1}`, { method: 'PATCH', body: { done: true, user_id: USER_B } });
+      assert.equal(onlyExtra.status, 400);
+      assert.equal(calls.updated.length, 1);
     });
   });
 

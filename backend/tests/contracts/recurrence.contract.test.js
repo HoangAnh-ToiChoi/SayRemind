@@ -85,6 +85,11 @@ describe('occurrencesBetween', () => {
     assert.equal(got.length, MAX_OCCURRENCES);
   });
 
+  it('limit cắt số phần tử trả về', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'daily', from: new Date('2027-02-01T00:00:00Z'), to: new Date('2027-03-01T00:00:00Z'), limit: 1 });
+    assert.deepEqual(isos(got), ['2027-02-01T01:00:00Z']);
+  });
+
   it('to <= from thì rỗng', () => {
     const at = new Date('2027-03-01T00:00:00Z');
     assert.deepEqual(occurrencesBetween({ ...base, repeat: 'daily', from: at, to: at }), []);

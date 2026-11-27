@@ -3,6 +3,7 @@ import { DEFAULT_TIMEZONE } from '~/constants/reminder.js';
 import reminderModel from '~/models/reminder.model.js';
 import userSettingsModel from '~/models/userSettings.model.js';
 import { now } from '~/utils/clock.js';
+import { isValidTimezone } from '~/utils/timezone.js';
 import { nextOccurrence, occurrencesBetween } from '~/utils/recurrence.js';
 
 class ReminderService {
@@ -23,8 +24,9 @@ class ReminderService {
   async update(userId, id, patch) {
     const existing = await this.#getOrThrow(id, userId);
     // Chỉ kiểm quá khứ khi người dùng đổi giờ/kiểu lặp; sửa title/note của lịch đã lỡ thì cho qua
-    if (patch.remind_at || patch.repeat) this.#assertNotPast({ ...existing, ...patch });
-    const updated = await reminderModel.update(id, userId, this.#patchFields(patch));
+    const merged = { ...existing, ...patch };
+    if (patch.remind_at || patch.repeat) this.#assertNotPast(merged);
+    const updated = await reminderModel.update(id, userId, this.#patchFields(patch, merged));
     if (!updated) throw new AppError(reminder.NOT_FOUND);
     return this.#withNextAt(updated, await this.#timezone(userId));
   }
@@ -51,7 +53,9 @@ class ReminderService {
   }
 
   async #timezone(userId) {
-    return (await userSettingsModel.findTimezone(userId)) ?? DEFAULT_TIMEZONE;
+    const stored = await userSettingsModel.findTimezone(userId);
+    // Giá trị hỏng trong DB không được làm sập API (Intl ném RangeError)
+    return isValidTimezone(stored) ? stored : DEFAULT_TIMEZONE;
   }
 
   // Lịch không lặp mà giờ đã qua thì vô nghĩa khi tạo / sửa (lịch lặp thì luôn có lần kế tiếp)
@@ -59,17 +63,22 @@ class ReminderService {
     if (repeat === 'none' && new Date(remindAt) <= now()) throw new AppError(reminder.IN_PAST);
   }
 
-  // Dời sang giờ tương lai thì lịch sống lại (done=false)
-  #patchFields(patch) {
-    if (!patch.remind_at) return patch;
-    const remindAt = new Date(patch.remind_at);
-    const revive = remindAt > now() ? { done: false } : {};
-    return { ...patch, remind_at: remindAt.toISOString(), ...revive };
+  #patchFields(patch, merged) {
+    const fields = { ...patch };
+    if (patch.remind_at) fields.remind_at = new Date(patch.remind_at).toISOString();
+    if (this.#shouldRevive(patch, merged)) fields.done = false;
+    return fields;
+  }
+
+  // Lịch lặp không có trạng thái "xong"; lịch dời sang giờ tương lai thì sống lại
+  #shouldRevive(patch, { repeat }) {
+    if (repeat !== 'none') return true;
+    return Boolean(patch.remind_at) && new Date(patch.remind_at) > now();
   }
 
   #hasOccurrence(row, { from, to }, timezone) {
     const input = { remindAt: row.remind_at, repeat: row.repeat, from, to, timezone };
-    return occurrencesBetween(input).length > 0;
+    return occurrencesBetween({ ...input, limit: 1 }).length > 0;
   }
 
   #withNextAt(row, timezone) {
