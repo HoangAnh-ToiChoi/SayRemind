@@ -8,7 +8,7 @@ import validate from '~/middlewares/validate.js';
 import { getJwtSecret } from '~/configs/jwt.config.js';
 import { createJsonApp, withServer, requestJson } from './helpers/http.js';
 
-const signToken = options => jwt.sign({ sid: 'session-1' }, getJwtSecret(), { subject: 'user-1', ...options });
+const signToken = options => jwt.sign({ sid: 'session-1' }, getJwtSecret(), { algorithm: 'HS256', subject: 'user-1', ...options });
 
 // Route thử chỉ dựng trong test: kiểm tra validate + auth qua cùng response/errorHandle với app thật
 const buildProbeApp = () => createJsonApp(probe => {
@@ -75,6 +75,23 @@ describe('response và lỗi chuẩn', () => {
   it('auth token sai trả 401 ACCESS_TOKEN_INVALID', async () => {
     await withServer(buildProbeApp(), async ({ baseUrl }) => {
       const { status, json } = await requestJson(baseUrl, '/probe/auth', { token: 'khong-phai-jwt' });
+      assert.equal(status, 401);
+      assert.equal(json.error, 'ACCESS_TOKEN_INVALID');
+    });
+  });
+
+  it('auth token đúng chữ ký nhưng thiếu sub trả 401 ACCESS_TOKEN_INVALID', async () => {
+    await withServer(buildProbeApp(), async ({ baseUrl }) => {
+      const token = jwt.sign({ sid: 'session-1' }, getJwtSecret(), { algorithm: 'HS256', expiresIn: '5m' });
+      const { status, json } = await requestJson(baseUrl, '/probe/auth', { token });
+      assert.equal(status, 401);
+      assert.equal(json.error, 'ACCESS_TOKEN_INVALID');
+    });
+  });
+
+  it('auth token ký thuật toán khác HS256 trả 401 ACCESS_TOKEN_INVALID', async () => {
+    await withServer(buildProbeApp(), async ({ baseUrl }) => {
+      const { status, json } = await requestJson(baseUrl, '/probe/auth', { token: signToken({ algorithm: 'HS512' }) });
       assert.equal(status, 401);
       assert.equal(json.error, 'ACCESS_TOKEN_INVALID');
     });

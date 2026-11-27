@@ -1,6 +1,6 @@
 import { ZodError } from 'zod';
 import { isTest } from '~/configs/server.config.js';
-import { common, postgres } from '~/constants/errors.js';
+import { authorization, common, postgres } from '~/constants/errors.js';
 
 /**
  * Hàm phụ là `static #` và gọi qua tên class vì app.js gắn `notFound` / `handle` vào Express không bind `this`.
@@ -45,7 +45,11 @@ class ErrorHandleController {
 
   static #zodError(err) {
     if (!(err instanceof ZodError)) return null;
-    return ErrorHandleController.#build(common.VALIDATION_ERROR, err.errors.map(e => ({ field: e.path.join('.'), message: e.message })));
+    const details = err.issues.map(issue => ({
+      field: issue.path.join('.'),
+      message: issue.message,
+    }));
+    return ErrorHandleController.#build(common.VALIDATION_ERROR, details);
   }
 
   static #postgresError(err) {
@@ -54,8 +58,8 @@ class ErrorHandleController {
   }
 
   static #jwtError(err) {
-    if (err.name === 'JsonWebTokenError') return ErrorHandleController.#build(common.INVALID_TOKEN);
-    if (err.name === 'TokenExpiredError') return ErrorHandleController.#build(common.TOKEN_EXPIRED);
+    if (err.name === 'JsonWebTokenError') return ErrorHandleController.#build(authorization.ACCESS_TOKEN_INVALID);
+    if (err.name === 'TokenExpiredError') return ErrorHandleController.#build(authorization.ACCESS_TOKEN_EXPIRED);
     return null;
   }
 

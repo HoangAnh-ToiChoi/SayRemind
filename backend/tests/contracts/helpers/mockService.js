@@ -13,15 +13,6 @@ const mockService = (serviceUrl) => {
   return ref;
 };
 
-/** Giống mockService nhưng cho service xuất các hàm rời (vd. chat.service). */
-const mockServiceFunctions = (serviceUrl, names) => {
-  const ref = { current: null };
-  mock.module(serviceUrl, {
-    namedExports: Object.fromEntries(names.map((name) => [name, (...args) => ref.current[name](...args)])),
-  });
-  return ref;
-};
-
 /** Giả lập configs/supabase.js: model gọi getSupabase() sẽ nhận `ref.current` (Supabase giả). */
 const mockSupabase = () => {
   const ref = { current: null };
@@ -34,4 +25,4 @@ const mockSupabase = () => {
 /** Đường dẫn file trong src/ dưới dạng URL, dùng cho mock.module. */
 const srcUrl = (path) => new URL(`../../../src/${path}`, import.meta.url).href;
 
-export { mockService, mockServiceFunctions, mockSupabase, srcUrl };
+export { mockService, mockSupabase, srcUrl };

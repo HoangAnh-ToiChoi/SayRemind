@@ -11,7 +11,7 @@ const extractToken = req => {
 
 const verifyAccess = token => {
   try {
-    return jwt.verify(token, getJwtSecret());
+    return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
   } catch (error) {
     if (error.name === 'TokenExpiredError') throw new AppError(authorization.ACCESS_TOKEN_EXPIRED);
     throw new AppError(authorization.ACCESS_TOKEN_INVALID);
@@ -23,6 +23,7 @@ const auth = (req, res, next) => {
   const token = extractToken(req);
   if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
   const { sub, sid } = verifyAccess(token);
+  if (!sub) throw new AppError(authorization.ACCESS_TOKEN_INVALID);
   req.user = { id: sub, sid };
   next();
 };
