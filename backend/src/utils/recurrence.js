@@ -157,4 +157,4 @@ function occurrencesBetween(input) {
   return collectFrom(base, input.repeat, start, { to, limit: input.limit ?? MAX_OCCURRENCES });
 }
 
-export { nextOccurrence, occurrencesBetween };
+export { localToUtc, offsetMs, nextOccurrence, occurrencesBetween };

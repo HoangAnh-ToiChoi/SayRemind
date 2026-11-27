@@ -12,7 +12,8 @@
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write src/",
-    "test:contract": "node --import ./register.js --import ./tests/setupEnv.js --experimental-test-module-mocks --test tests/contracts/*.test.js"
+    "test:contract": "node --import ./register.js --import ./tests/setupEnv.js --experimental-test-module-mocks --test tests/contracts/*.test.js",
+    "test:aiPrompts": "node --import ./register.js scripts/aiPrompts.js"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

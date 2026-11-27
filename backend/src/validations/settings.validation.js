@@ -16,4 +16,4 @@ const updateSettingsSchema = z.object({
   timezone: timezone.optional(),
 }).refine((body) => Object.keys(body).length > 0, { message: 'Cần ít nhất một trường để sửa' });
 
-export { updateSettingsSchema };
+export { timezone, updateSettingsSchema };

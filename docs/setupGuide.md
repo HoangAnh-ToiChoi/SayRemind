@@ -17,7 +17,12 @@ Tạo 2 OAuth client trong Google Cloud Console:
 Backend: đặt `GOOGLE_CLIENT_IDS` = các client ID chấp nhận, cách nhau bằng dấu phẩy (tối thiểu Web client ID; thêm Android client ID nếu muốn chấp nhận cả hai). idToken có audience ngoài danh sách này bị từ chối 401 `GOOGLE_TOKEN_INVALID`.
 
 ## Gemini API key
-Tạo khóa ở Google AI Studio, đặt vào `GEMINI_API_KEY` của backend. Không commit khóa.
+1. Vào Google AI Studio (https://aistudio.google.com/apikey), đăng nhập Google, bấm **Create API key**.
+2. Đặt vào `backend/.env` (máy mình) và biến môi trường Railway: `GEMINI_API_KEY=<khóa>`. Không commit khóa, không đưa khóa vào app.
+3. `GEMINI_MODEL` (tùy chọn): mặc định `gemini-2.5-flash`; đổi biến này nếu muốn model khác hoặc Google ngừng model đó.
+4. Thử prompt: trong `backend/` chạy `npm run test:aiPrompts`. Lệnh gửi 20 câu tiếng Việt trong `scripts/aiPromptCases.json` tới Gemini thật (giờ giả lập cố định, không đụng database), giãn 7 giây mỗi câu nên mất khoảng 3 phút, in ĐÚNG/SAI từng câu kèm lý do. Có tính vào hạn mức của khóa. Model không tất định nên vài câu có thể đổi kết quả giữa các lần chạy.
+
+Nếu mọi câu đều báo `AI_UNAVAILABLE`, đọc dòng lý do đi kèm: khóa sai, model không tồn tại, hết hạn mức, hoặc quá 10 giây. SDK `@google/genai` 3.6.1 mặc định gọi API bản `v1`; nếu Google báo không nhận trường `tools` / `systemInstruction`, đặt thêm `GOOGLE_GENAI_API_VERSION=v1beta` (SDK tự đọc biến này).
 
 ## Railway và biến môi trường
 Tạo service từ `backend/`, đặt biến môi trường (Supabase, JWT secret, Gemini, Google client id) trong Railway; lấy URL HTTPS dán vào cấu hình app.
