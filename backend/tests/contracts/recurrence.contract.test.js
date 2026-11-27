@@ -1,0 +1,68 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { nextOccurrence, occurrencesBetween } from '~/utils/recurrence.js';
+import { MAX_OCCURRENCES } from '~/constants/reminder.js';
+
+const CASES_URL = new URL('../../../shared/recurrenceCases.json', import.meta.url);
+const cases = JSON.parse(readFileSync(CASES_URL, 'utf8'));
+const VN = 'Asia/Ho_Chi_Minh';
+const toIso = date => (date ? date.toISOString().replace('.000Z', 'Z') : null);
+const isos = dates => dates.map(toIso);
+
+describe('nextOccurrence - bộ ca dùng chung', () => {
+  it('có ít nhất 15 ca', () => assert.ok(cases.length >= 15));
+
+  for (const c of cases) {
+    it(c.name, () => {
+      const got = nextOccurrence({ remindAt: new Date(c.remindAt), repeat: c.repeat, after: new Date(c.after), timezone: c.timezone });
+      assert.equal(toIso(got), c.expected);
+    });
+  }
+});
+
+describe('occurrencesBetween', () => {
+  const base = { remindAt: new Date('2027-02-01T01:00:00Z'), timezone: VN };
+
+  it('daily trong 1 tuần = 7 phần tử', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'daily', from: new Date('2027-03-01T00:00:00Z'), to: new Date('2027-03-08T00:00:00Z') });
+    assert.equal(got.length, 7);
+    assert.equal(toIso(got[0]), '2027-03-01T01:00:00Z');
+    assert.equal(toIso(got[6]), '2027-03-07T01:00:00Z');
+  });
+
+  it('khoảng [from, to): from tính, to không tính', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'daily', from: new Date('2027-03-01T01:00:00Z'), to: new Date('2027-03-03T01:00:00Z') });
+    assert.deepEqual(isos(got), ['2027-03-01T01:00:00Z', '2027-03-02T01:00:00Z']);
+  });
+
+  it('weekly trong 3 tuần', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'weekly', from: new Date('2027-03-01T00:00:00Z'), to: new Date('2027-03-22T00:00:00Z') });
+    assert.deepEqual(isos(got), ['2027-03-01T01:00:00Z', '2027-03-08T01:00:00Z', '2027-03-15T01:00:00Z']);
+  });
+
+  it('monthly neo ngày cuối tháng', () => {
+    const got = occurrencesBetween({ remindAt: new Date('2027-01-31T01:00:00Z'), timezone: VN, repeat: 'monthly', from: new Date('2027-02-01T00:00:00Z'), to: new Date('2027-05-01T00:00:00Z') });
+    assert.deepEqual(isos(got), ['2027-02-28T01:00:00Z', '2027-03-31T01:00:00Z', '2027-04-30T01:00:00Z']);
+  });
+
+  it('none nằm trong khoảng thì trả đúng 1 phần tử', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'none', from: new Date('2027-01-31T00:00:00Z'), to: new Date('2027-02-02T00:00:00Z') });
+    assert.deepEqual(isos(got), ['2027-02-01T01:00:00Z']);
+  });
+
+  it('none nằm ngoài khoảng thì rỗng', () => {
+    const got = occurrencesBetween({ ...base, repeat: 'none', from: new Date('2027-02-02T00:00:00Z'), to: new Date('2027-02-09T00:00:00Z') });
+    assert.deepEqual(got, []);
+  });
+
+  it(`giới hạn ${MAX_OCCURRENCES} phần tử`, () => {
+    const got = occurrencesBetween({ ...base, repeat: 'daily', from: new Date('2027-02-01T00:00:00Z'), to: new Date('2028-02-01T00:00:00Z') });
+    assert.equal(got.length, MAX_OCCURRENCES);
+  });
+
+  it('to <= from thì rỗng', () => {
+    const at = new Date('2027-03-01T00:00:00Z');
+    assert.deepEqual(occurrencesBetween({ ...base, repeat: 'daily', from: at, to: at }), []);
+  });
+});
