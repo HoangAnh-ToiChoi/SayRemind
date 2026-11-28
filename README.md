@@ -83,7 +83,7 @@ Ví dụ: `http://127.0.0.1:5173/?state=empty#/settings`. Màn tóm tắt: `#/su
 cd backend && npm run lint && npm run test:contract
 cd mobile && flutter analyze && flutter test
 node --test .claude/hooks/tests/*.test.mjs     # chạy ở gốc repo
-cd backend && npm run test:aiPrompts           # chạy tay: 20 câu qua Gemini thật, cần GEMINI_API_KEY
+cd backend && npm run test:aiPrompts           # chạy tay: 25 câu qua Gemini thật, cần GEMINI_API_KEY
 ```
 
 ## Đã kiểm và chưa kiểm (2026-11-28, commit `0779b97`)
@@ -91,13 +91,13 @@ cd backend && npm run test:aiPrompts           # chạy tay: 20 câu qua Gemini 
 | Hạng mục | Trạng thái |
 |---|---|
 | Backend lint | Đã chạy: sạch |
-| Backend contract test | Đã chạy: 241/241 (model và Gemini giả) |
+| Backend contract test | Đã chạy: 243/243 (model và Gemini giả) |
 | `flutter analyze` | Đã chạy: 0 issue |
 | `flutter test` | Đã chạy: 741 test qua (phần chạm máy và mạng dùng bản giả) |
 | Test hook | Đã chạy: 19/19 |
 | Giao diện | Chỉ thử trên bản xem thử web với dữ liệu giả |
 | `npm audit` | Gói chạy thật: 0 lỗ hổng. Tính cả gói dev: còn 2 mức moderate (dưới `nodemon`) |
-| Gemini thật, `test:aiPrompts` | **Chưa chạy** |
+| Gemini thật, `test:aiPrompts` | Đúng 25/25 với `gemini-3.5-flash-lite` ngày 2026-11-28; chưa thử tóm tắt buổi sáng |
 | Supabase thật, migration `001_init.sql` | **Chưa chạy** |
 | Đăng nhập Google thật | **Chưa chạy** |
 | Deploy Railway | **Chưa chạy** |

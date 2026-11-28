@@ -50,7 +50,7 @@ Sau này có thêm file migration thì chạy theo thứ tự số.
 | `JWT_SECRET` | Chuỗi **ngẫu nhiên** ký access token, tối thiểu 32 ký tự. Đổi khóa thì access token cũ hết dùng được | `thay-bang-chuoi-ngau-nhien-dai-it-nhat-32-ky-tu` | Có |
 | `GOOGLE_CLIENT_IDS` | Client ID Google được chấp nhận, cách nhau bằng dấu phẩy | `111-web.apps.googleusercontent.com,222-android.apps.googleusercontent.com` | Có |
 | `GEMINI_API_KEY` | Khóa Gemini cho `/api/ai/*` | `fake-gemini-key` | Có |
-| `GEMINI_MODEL` | Model, mặc định `gemini-2.5-flash` | `gemini-2.5-flash` | Không |
+| `GEMINI_MODEL` | Model, mặc định `gemini-3.5-flash-lite` | `gemini-3.5-flash-lite` | Không |
 | `GOOGLE_GENAI_API_VERSION` | SDK Gemini tự đọc; chỉ đặt khi gặp lỗi ở bước 7 | `v1beta` | Không |
 | `NODE_ENV` | Môi trường chạy. Không đặt `test` trên server (tắt log) | `production` | Không |
 | `CORS_ORIGINS` | Origin web được gọi API, cách nhau bằng dấu phẩy. App Android không cần | `https://web.example.com` | Không |

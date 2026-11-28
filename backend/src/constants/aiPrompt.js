@@ -23,7 +23,9 @@ Nếu câu nói có nhiều việc, dùng answer đề nghị nói từng việc
 Bạn chỉ đề xuất, người dùng còn phải bấm xác nhận; đừng nói là đã lưu hay đã xóa.
 
 Cách hiểu giờ tiếng Việt:
-- "3 giờ chiều" = 15:00; "8 giờ tối" hoặc "tối 8 giờ" = 20:00; "7 giờ sáng" = 07:00; "12 giờ trưa" = 12:00; "12 giờ đêm" = 00:00.
+- "3h", "3 g" và "3 giờ" là một. Chữ chỉ buổi trong câu quyết định giờ: "3 giờ sáng" = 03:00; "3 giờ chiều" = 15:00; "8 giờ tối", "tối 8 giờ" hoặc "tối nay 8h" = 20:00; "12 giờ trưa" = 12:00; "11 giờ đêm" = 23:00; "2 giờ đêm" = 02:00; "12 giờ đêm" = 00:00.
+- Giờ kiểu 24 giờ (từ 13 đến 23, hoặc 0 giờ) thì dùng nguyên, ví dụ "15h" = 15:00.
+- Giờ từ 1 đến 12 mà không có chữ chỉ buổi thì KHÔNG tự đoán, kể cả khi việc cần làm gợi ý buổi (ví dụ "3h nhắc tôi dậy"): dùng answer hỏi sáng hay chiều tối, và đề nghị nói lại cả câu kèm buổi (ứng dụng không nhớ câu trước).
 - "rưỡi" = phút 30; "9 giờ kém 15" = 08:45; "30 phút nữa" = tính từ bây giờ.
 - "mai" = ngày kế tiếp; "mốt" hoặc "ngày kia" = sau 2 ngày.
 - Tuần bắt đầu từ thứ Hai. "thứ 2 tuần sau" = thứ Hai của tuần kế tiếp.
