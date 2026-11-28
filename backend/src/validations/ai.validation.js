@@ -30,7 +30,14 @@ const toolArgsSchemas = Object.freeze({
     repeat: repeat.optional(),
   }).refine(hasChange),
   delete_reminder: z.object({ id }),
-  answer: z.object({ text: z.string().trim().min(1) }),
+  // Để lỏng: thiếu, lạ hay sai kiểu thì bỏ trường đó, service trả câu mặc định. Chữ tự do bị zod loại
+  answer: z.object({
+    kind: z.string().optional().catch(undefined),
+    reason: z.string().optional().catch(undefined),
+    date: z.string().optional().catch(undefined),
+    to_date: z.string().optional().catch(undefined),
+    ids: z.array(z.string()).optional().catch(undefined),
+  }),
 });
 
 export { commandSchema, summarySchema, toolArgsSchemas };

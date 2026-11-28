@@ -107,10 +107,14 @@ describe('services/ai.service.js — ngày tính quota theo giờ server (Việt
 describe('services/ai.service.js — chặn kích thước', () => {
   const long = 'á'.repeat(1500);
 
-  it('answer.text cắt còn 1000 ký tự', async () => {
-    geminiRef.current.callTool = async () => ({ name: 'answer', args: { text: long } });
+  it('câu trả lời server ghép cũng cắt còn 1000 ký tự', async () => {
+    const longTitle = 'á'.repeat(200);
+    reminderRef.current.listPending = async () => Array.from(
+      { length: 10 }, (_, i) => ({ ...row(`l${i}`, '2026-11-29T01:00:00Z'), title: longTitle }),
+    );
+    geminiRef.current.callTool = async () => ({ name: 'answer', args: { kind: 've_lich', date: '2026-11-29' } });
     const result = await calls.command();
-    assert.equal(result.payload.text, 'á'.repeat(1000));
+    assert.equal(Array.from(result.payload.text).length, 1000);
   });
 
   it('text tóm tắt cắt còn 1000 ký tự, không cắt đôi cặp surrogate', async () => {
