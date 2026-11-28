@@ -22,12 +22,14 @@ class PreviewApiAdapter implements HttpClientAdapter {
     this.latency = _latency,
     this.ai = PreviewAi.ok,
     bool deleteFails = false,
+    this.hasAvatar = false,
   }) : _reminders = FakeRemindersBackend(empty: state == PreviewState.empty),
        _account = FakeAccountBackend(deleteFails: deleteFails);
 
   final PreviewState state;
   final Duration latency;
   final PreviewAi ai;
+  final bool hasAvatar;
   final FakeRemindersBackend _reminders;
   final FakeAccountBackend _account;
 
@@ -80,14 +82,16 @@ class PreviewApiAdapter implements HttpClientAdapter {
   }
 
   ResponseBody _route(String request) => switch (request) {
-    'GET /api/auth/me' => _success(sampleUser),
+    'GET /api/auth/me' => _success(_user),
     'POST /api/auth/google' => _success({
       'accessToken': 'preview-access',
       'refreshToken': 'preview-refresh',
-      'user': sampleUser,
+      'user': _user,
     }),
     _ => _failure(404, 'NOT_FOUND', 'Bản xem thử chưa giả $request'),
   };
+
+  Map<String, Object?> get _user => sampleUserWith(hasAvatar: hasAvatar);
 
   ResponseBody _success(Object? data) =>
       _json(200, {'success': true, 'data': data});

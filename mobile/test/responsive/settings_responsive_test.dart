@@ -6,16 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
+import 'package:sayremind/core/profile/user_profile.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/core/widgets/delete_confirm_dialog.dart';
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
-import 'package:sayremind/screens/settings/widgets/privacy_tile.dart';
+import 'package:sayremind/core/widgets/privacy_dialog.dart';
 import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../preview/fake_alarm_sound_device.dart';
 import '../../preview/fake_permissions.dart';
+import '../../preview/memory_profile_store.dart';
 import '../../preview/memory_reminder_store.dart';
 import '../helpers/fake_ai_service.dart';
 import '../helpers/fake_google_auth.dart';
@@ -95,7 +97,7 @@ void main() {
   ) async {
     await open(tester, Routes.summary);
 
-    expectUsable(tester, find.text('Nhấn và nói').last);
+    expectUsable(tester, find.text('Nhấn để nói').last);
     await expectTappable(tester, find.text('Đọc lại'));
     await tester.scrollUntilVisible(
       find.text('$longTitle 4'),
@@ -115,7 +117,7 @@ void main() {
     );
 
     expect(find.byType(SkeletonList), findsOneWidget);
-    expectUsable(tester, find.text('Nhấn và nói').last);
+    expectUsable(tester, find.text('Nhấn để nói').last);
     gate.complete();
     await tester.pumpAndSettle();
   });
@@ -124,7 +126,7 @@ void main() {
     await open(tester, Routes.summary, ai: FakeAiService());
 
     await expectTappable(tester, find.text('Đọc lại'));
-    expectUsable(tester, find.text('Nhấn và nói').last);
+    expectUsable(tester, find.text('Nhấn để nói').last);
   });
 
   testOnPhones('tóm tắt AI lỗi, đọc bản lưu: tới được Thử lại', (
@@ -138,7 +140,7 @@ void main() {
     );
 
     await expectTappable(tester, find.text('Thử lại'));
-    expectUsable(tester, find.text('Nhấn và nói').last);
+    expectUsable(tester, find.text('Nhấn để nói').last);
   });
 
   testOnPhones('tóm tắt lỗi, không có bản lưu', (tester, size) async {
@@ -152,17 +154,21 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectTappable(tester, find.text('Thử lại'));
-    expectUsable(tester, find.text('Nhấn và nói').last);
+    expectUsable(tester, find.text('Nhấn để nói').last);
   });
 
   testOnPhones('cài đặt có dữ liệu: tới được mọi mục', (tester, size) async {
     await open(tester, Routes.settings);
 
     for (final label in [
-      'Giờ nhắc',
+      'Tóm tắt buổi sáng',
       'Chuông báo thức',
       'Kiểu báo',
-      '1 việc cần bật',
+      'Thử kêu sau 10 giây',
+      'Còn 1 quyền chưa bật',
+      'Bật',
+      'Xem tất cả quyền (4 đã bật)',
+      'Xem lại hướng dẫn',
       'Chính sách quyền riêng tư',
       'Đăng xuất',
       'Xóa tài khoản',
@@ -200,10 +206,15 @@ void main() {
       settle: false,
     );
 
-    expect(find.byType(SkeletonCard), findsWidgets);
     await tester.ensureVisible(find.text('Xóa tài khoản'));
     await tester.pump();
     expectUsable(tester, find.text('Xóa tài khoản'));
+    await tester.ensureVisible(find.text('Tóm tắt buổi sáng'));
+    await tester.pump();
+    await tester.tap(find.text('Tóm tắt buổi sáng'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SkeletonCard), findsWidgets);
     gate.complete();
     await tester.pumpAndSettle();
   });
@@ -218,13 +229,16 @@ void main() {
       settings: FakeSettingsService()..failure = ApiException.network,
     );
 
-    await expectTappable(tester, find.text('Thử lại'));
     await expectTappable(tester, find.text('Đăng xuất'));
+    await tapInto(tester, find.text('Tóm tắt buổi sáng'));
+    await expectTappable(tester, find.text('Thử lại'));
+    await expectTappable(tester, find.text('Đóng'));
   });
 
   testOnPhones('bộ chọn giờ nhắc: bấm được OK', (tester, size) async {
     await open(tester, Routes.settings);
 
+    await tapInto(tester, find.text('Tóm tắt buổi sáng'));
     await tapInto(tester, find.text('Giờ nhắc'));
 
     await tapInto(tester, find.text('OK'));
@@ -319,5 +333,36 @@ void main() {
     await expectReachable(tester, find.textContaining('Bạn nói'));
     await expectTappable(tester, find.text('Giữ lại'));
     await expectTappable(tester, find.text('Xóa'));
+  });
+
+  testOnPhones('cài đặt thiếu mọi quyền, tên và email dài', (
+    tester,
+    size,
+  ) async {
+    final container = testContainer(
+      service: FakeReminderService(),
+      permissions: FakePermissionGateway(missing: {...AppPermission.values}),
+      profile: MemoryProfileStore(
+        const UserProfile(
+          fullName: 'Nguyễn Trần Hoàng Phương Thảo Quỳnh Anh',
+          email: 'nguyentranhoangphuongthaoquynhanh@example.com',
+        ),
+      ),
+    );
+    await pumpApp(tester, container);
+    await tester.pumpAndSettle();
+    unawaited(container.read(routerProvider).push(Routes.settings));
+    await tester.pumpAndSettle();
+
+    await expectReachable(tester, find.textContaining('Nguyễn Trần'));
+    await expectReachable(tester, find.textContaining('@example.com'));
+    await expectReachable(tester, find.text('Còn 5 quyền chưa bật'));
+    final last = find.text('Bật').last;
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
+    await expectReachable(tester, find.textContaining('Bấm Bật mà máy'));
+    await expectTappable(tester, find.text('Xóa tài khoản'));
+    expectFullyVisible(tester, find.text('Cài đặt'));
   });
 }

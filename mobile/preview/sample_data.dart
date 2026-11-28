@@ -10,6 +10,15 @@ const sampleUser = {
   'avatar_url': null,
 };
 
+/// Đường dẫn ảnh giả cho `?avatar=`; không bao giờ được tải qua mạng.
+const sampleAvatarUrl = 'https://preview.invalid/avatar.png';
+
+/// Người dùng mẫu, kèm đường dẫn ảnh khi [hasAvatar].
+Map<String, Object?> sampleUserWith({required bool hasAvatar}) => {
+  ...sampleUser,
+  'avatar_url': hasAvatar ? sampleAvatarUrl : null,
+};
+
 const sampleSettings = {
   'summary_time': '07:00',
   'summary_enabled': true,

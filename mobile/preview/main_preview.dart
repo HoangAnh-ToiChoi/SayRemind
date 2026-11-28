@@ -12,6 +12,7 @@ import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/permissions/permissions_provider.dart';
+import 'package:sayremind/core/profile/profile_providers.dart';
 import 'package:sayremind/core/settings/settings_providers.dart';
 import 'package:sayremind/core/speech/speech_input.dart';
 import 'package:sayremind/core/speech/speech_providers.dart';
@@ -20,6 +21,8 @@ import 'package:sayremind/services/api_client.dart';
 
 import 'fake_alarm_gateway.dart';
 import 'fake_alarm_sound_device.dart';
+import 'fake_avatar_image.dart';
+import 'memory_profile_store.dart';
 import 'memory_alarm_prefs_store.dart';
 import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
@@ -47,6 +50,7 @@ void main() {
     options.state,
     ai: options.ai,
     deleteFails: options.deleteFails,
+    hasAvatar: options.avatar != PreviewAvatar.none,
   );
   final store = MemoryReminderStore([
     if (options.cached)
@@ -63,8 +67,10 @@ void main() {
   final permissions = FakePermissionGateway(
     missing: {
       if (noMic) AppPermission.microphone,
-      AppPermission.fullScreen,
-      AppPermission.battery,
+      if (!options.allGranted) ...[
+        AppPermission.fullScreen,
+        AppPermission.battery,
+      ],
     },
   );
   final speech = FakeSpeechInput(
@@ -75,7 +81,10 @@ void main() {
     silentAfter: options.mic == PreviewMic.silent ? _silence : null,
   );
   // Vào sẵn phiên thì coi như đã xem hướng dẫn; đăng nhập từ đầu mới hiện
-  final guide = MemoryGuideStore(seen: options.signedIn);
+  final guide = MemoryGuideStore(
+    seen: options.signedIn || options.guide,
+    usageSeen: options.signedIn && !options.guide,
+  );
 
   runApp(
     ProviderScope(
@@ -92,6 +101,12 @@ void main() {
           PreviewGoogleAuthClient(fails: options.loginFails),
         ),
         reminderStoreProvider.overrideWithValue(store),
+        profileStoreProvider.overrideWithValue(MemoryProfileStore()),
+        avatarImageProvider.overrideWithValue(
+          (_) => options.avatar == PreviewAvatar.broken
+              ? const FakeAvatarImage.broken()
+              : const FakeAvatarImage(),
+        ),
         permissionGatewayProvider.overrideWithValue(permissions),
         guideStoreProvider.overrideWithValue(guide),
         alarmGatewayProvider.overrideWithValue(alarms),

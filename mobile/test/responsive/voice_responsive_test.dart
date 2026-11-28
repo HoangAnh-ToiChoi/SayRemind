@@ -44,7 +44,7 @@ void main() {
     );
     await pumpApp(tester, container);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nhấn và nói'));
+    await tester.tap(find.text('Nhấn để nói'));
     await tester.pumpAndSettle();
   }
 
@@ -111,7 +111,13 @@ void main() {
 
     expectUsable(tester, button('Lưu lịch'));
     expectUsable(tester, button('Hủy'));
-    for (final label in ['Nội dung', 'Hằng tháng', 'Tạo lịch mới?']) {
+    for (final label in [
+      'Việc cần nhắc',
+      'Hằng tháng',
+      '+ Thêm ghi chú',
+      'Chốt lịch này nhé?',
+      'Chạm để đổi ngày giờ',
+    ]) {
       await expectReachable(tester, find.text(label));
     }
   });
@@ -126,6 +132,13 @@ void main() {
 
     for (final key in ['titleField', 'noteField']) {
       final field = find.byKey(Key(key));
+      if (key == 'noteField') {
+        final add = find.text('+ Thêm ghi chú');
+        await tester.ensureVisible(add);
+        await tester.pumpAndSettle();
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+      }
       await tester.ensureVisible(field);
       await tester.pumpAndSettle();
       await tester.tap(field);
@@ -185,7 +198,8 @@ void main() {
     await say(tester);
     // Đổi sang lặp nên giờ đã qua không bị chặn
     expectUsable(tester, button('Lưu thay đổi'));
-    await expectReachable(tester, find.text('Sau khi sửa'));
+    await expectReachable(tester, find.text('Đổi thành'));
+    await expectReachable(tester, find.text('Đang là'));
     await expectReachable(tester, find.textContaining('Mang theo thẻ'));
   });
 

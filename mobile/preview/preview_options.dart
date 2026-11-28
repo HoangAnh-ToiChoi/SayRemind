@@ -7,6 +7,9 @@ enum PreviewAi { ok, down, quota, offline }
 /// `?mic=`: nghe được, chưa cho micro, im lặng hay máy không có bộ nhận giọng.
 enum PreviewMic { ok, denied, silent, unavailable }
 
+/// `?avatar=`: không có ảnh, ảnh giả tải được, hay đường dẫn ảnh tải hỏng.
+enum PreviewAvatar { none, photo, broken }
+
 /// Đọc từ URL của bản xem thử, ví dụ `?state=empty&auth=out`.
 /// Tham số đặt trước dấu `#`; giá trị lạ thì dùng mặc định (data, đã đăng nhập).
 class PreviewOptions {
@@ -20,6 +23,9 @@ class PreviewOptions {
     this.mic = PreviewMic.ok,
     this.deleteFails = false,
     this.unsent = false,
+    this.avatar = PreviewAvatar.none,
+    this.allGranted = false,
+    this.guide = false,
   });
 
   factory PreviewOptions.fromUri(Uri uri) {
@@ -35,6 +41,11 @@ class PreviewOptions {
       mic: PreviewMic.values.asNameMap()[query['mic']] ?? PreviewMic.ok,
       deleteFails: query['delete'] == 'fail',
       unsent: query['unsent'] == '1',
+      avatar:
+          PreviewAvatar.values.asNameMap()[query['avatar']] ??
+          PreviewAvatar.none,
+      allGranted: query['perm'] == 'ok',
+      guide: query['guide'] == '1',
     );
   }
 
@@ -58,4 +69,12 @@ class PreviewOptions {
 
   /// `?unsent=1`: còn một nút Xong chưa gửi được (thử hộp đăng xuất).
   final bool unsent;
+
+  final PreviewAvatar avatar;
+
+  /// `?perm=ok`: mọi quyền đã bật. Mặc định thiếu toàn màn hình và pin.
+  final bool allGranted;
+
+  /// `?guide=1`: mở app vào hướng dẫn cách dùng.
+  final bool guide;
 }
