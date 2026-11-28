@@ -1,0 +1,68 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/core/recurrence/next_occurrence.dart';
+import 'package:sayremind/core/recurrence/wall_clock.dart';
+import 'package:sayremind/core/reminders/reminder.dart';
+import 'package:sayremind/core/reminders/reminder_draft.dart';
+import 'package:sayremind/screens/voice/helpers/diff_rows.dart';
+
+void main() {
+  final clock = WallClock('Asia/Ho_Chi_Minh');
+  final old = Reminder(
+    id: 'a',
+    title: 'Đi nha sĩ',
+    remindAt: DateTime.utc(2026, 12, 1, 8),
+  );
+
+  List<DiffRow> rows({
+    String title = 'Đi nha sĩ',
+    DateTime? at,
+    Repeat repeat = Repeat.none,
+    String? note,
+  }) => diffRows(
+    old,
+    ReminderDraft(
+      title: title,
+      remindAt: at ?? old.remindAt,
+      repeat: repeat,
+      note: note,
+    ),
+    clock,
+  );
+
+  test('chỉ đổi giờ: có tên để nhận ra lịch, thêm đúng dòng Giờ', () {
+    final result = rows(at: DateTime.utc(2026, 12, 1, 9));
+
+    expect(result.map((r) => r.label), ['Nội dung', 'Giờ']);
+    expect(result.first.changed, isFalse);
+    expect(result.last, (
+      label: 'Giờ',
+      before: '15:00',
+      after: '16:00',
+      changed: true,
+    ));
+  });
+
+  test('đổi ngày, kiểu lặp và ghi chú', () {
+    final result = rows(
+      at: DateTime.utc(2026, 12, 2, 8),
+      repeat: Repeat.weekly,
+      note: 'Mang sổ',
+    );
+
+    expect(result.map((r) => r.label), [
+      'Nội dung',
+      'Ngày',
+      'Lặp lại',
+      'Ghi chú',
+    ]);
+    expect(result.last.before, emptyValue);
+    expect(result.last.after, 'Mang sổ');
+  });
+
+  test('đổi tên thì dòng Nội dung được đánh dấu', () {
+    final result = rows(title: 'Khám răng');
+
+    expect(result.single.changed, isTrue);
+    expect(result.single.after, 'Khám răng');
+  });
+}

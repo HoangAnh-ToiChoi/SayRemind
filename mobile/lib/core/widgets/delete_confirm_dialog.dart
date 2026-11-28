@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import 'status_banner.dart';
 
 /// Hỏi lại trước khi xóa một lịch. Trả true khi người dùng bấm Xóa.
 Future<bool> confirmDeleteReminder(
@@ -11,20 +12,41 @@ Future<bool> confirmDeleteReminder(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => _DeleteDialog(title: title, when: when),
+    builder: (context) => DeleteReminderDialog(
+      title: title,
+      when: when,
+      onKeep: () => Navigator.pop(context, false),
+      onDelete: () => Navigator.pop(context, true),
+    ),
   );
   return confirmed ?? false;
 }
 
-class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.title, required this.when});
+/// Hộp hỏi xóa. Dùng trong hộp thoại hoặc đặt thẳng lên một màn.
+class DeleteReminderDialog extends StatelessWidget {
+  const DeleteReminderDialog({
+    super.key,
+    required this.title,
+    required this.when,
+    required this.onKeep,
+    required this.onDelete,
+    this.busy = false,
+    this.error,
+  });
 
   final String title;
   final String when;
+  final VoidCallback onKeep;
+  final VoidCallback onDelete;
+
+  /// Đang xóa: khóa hai nút.
+  final bool busy;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final message = error;
     return Dialog(
       insetPadding: const EdgeInsets.all(AppSizes.s24),
       child: SingleChildScrollView(
@@ -56,12 +78,13 @@ class _DeleteDialog extends StatelessWidget {
               'Báo thức của lịch này cũng bị hủy. Không hoàn tác được.',
               style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
+            if (message != null) StatusBanner(message: message),
             Row(
               spacing: AppSizes.s12,
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context, false),
+                    onPressed: busy ? null : onKeep,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.ink,
                     ),
@@ -70,11 +93,14 @@ class _DeleteDialog extends StatelessWidget {
                 ),
                 Expanded(
                   child: FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
+                    onPressed: busy ? null : onDelete,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.danger,
                     ),
-                    child: const Text('Xóa'),
+                    child: Text(
+                      busy ? 'Đang xóa…' : 'Xóa',
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],

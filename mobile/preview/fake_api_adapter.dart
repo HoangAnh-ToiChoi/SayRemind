@@ -4,21 +4,27 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import 'fake_ai_backend.dart';
 import 'fake_reminders_backend.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
 
 // Đủ lâu để thấy khung chờ ở trạng thái bình thường
 const _latency = Duration(milliseconds: 400);
+const _aiCommandPath = '/api/ai/command';
 
 /// Giả backend ở tầng mạng: ApiClient, interceptor và mọi service chạy code
 /// thật. Màn mới gọi đường dẫn nào thì thêm đường dẫn đó vào [_route].
 class PreviewApiAdapter implements HttpClientAdapter {
-  PreviewApiAdapter(this.state, {this.latency = _latency})
-    : _reminders = FakeRemindersBackend(empty: state == PreviewState.empty);
+  PreviewApiAdapter(
+    this.state, {
+    this.latency = _latency,
+    this.ai = PreviewAi.ok,
+  }) : _reminders = FakeRemindersBackend(empty: state == PreviewState.empty);
 
   final PreviewState state;
   final Duration latency;
+  final PreviewAi ai;
   final FakeRemindersBackend _reminders;
 
   @override
@@ -35,6 +41,7 @@ class PreviewApiAdapter implements HttpClientAdapter {
     if (state == PreviewState.error) {
       return _failure(500, 'SERVER_ERROR', 'Máy chủ đang lỗi.');
     }
+    if (options.uri.path == _aiCommandPath) return _command(options);
     final reminder = _reminders.handle(
       options.method,
       options.uri.path,
@@ -47,6 +54,24 @@ class PreviewApiAdapter implements HttpClientAdapter {
     return error == null
         ? _success(reminder.data)
         : _failure(reminder.status, error, reminder.message);
+  }
+
+  ResponseBody _command(RequestOptions options) {
+    if (ai == PreviewAi.offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'bản xem thử giả mất mạng',
+      );
+    }
+    if (ai == PreviewAi.down) {
+      return _failure(502, 'AI_UNAVAILABLE', 'Trợ lý AI đang lỗi.');
+    }
+    if (ai == PreviewAi.quota) {
+      return _failure(429, 'AI_QUOTA_EXCEEDED', 'Bạn đã hết lượt AI hôm nay.');
+    }
+    final body = options.data;
+    final text = body is Map ? '${body['text']}' : '';
+    return _success(fakeAiCommand(text, _reminders.openRows, DateTime.now()));
   }
 
   ResponseBody _route(String request) {

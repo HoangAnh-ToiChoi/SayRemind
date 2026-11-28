@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
-import '../providers/reminder_form_state.dart';
+import '../../../core/reminders/form/reminder_form_state.dart';
 
 /// Đáy form: banner lỗi gửi (nếu có) và nút lưu.
 class SubmitBar extends StatelessWidget {

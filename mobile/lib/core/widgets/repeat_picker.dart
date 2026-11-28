@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/format/date_labels.dart';
-import '../../../core/recurrence/next_occurrence.dart';
-import '../../../theme/app_colors.dart';
-import '../../../theme/app_sizes.dart';
+import '../format/date_labels.dart';
+import '../recurrence/next_occurrence.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
 import 'labeled_field.dart';
 
 /// Bốn kiểu lặp, lưới 2×2.

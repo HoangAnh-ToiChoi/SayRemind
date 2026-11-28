@@ -8,7 +8,10 @@ import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
 import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
+import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/permissions/permissions_provider.dart';
+import 'package:sayremind/core/speech/speech_input.dart';
+import 'package:sayremind/core/speech/speech_providers.dart';
 import 'package:sayremind/core/tts/tts_providers.dart';
 import 'package:sayremind/services/api_client.dart';
 
@@ -19,17 +22,21 @@ import 'fake_google_auth_client.dart';
 import 'fake_local_notifier.dart';
 import 'fake_permissions.dart';
 import 'fake_speaker.dart';
+import 'fake_speech_input.dart';
 import 'memory_reminder_store.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
+import 'speech_panel.dart';
 
 import 'package:sayremind/core/reminders/reminder.dart';
+
+const _silence = Duration(seconds: 3);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final options = PreviewOptions.fromUri(Uri.base);
   // Giữ một backend giả suốt phiên xem thử: lịch đã thêm / sửa / xóa còn đó
-  final backend = PreviewApiAdapter(options.state);
+  final backend = PreviewApiAdapter(options.state, ai: options.ai);
   final store = MemoryReminderStore([
     if (options.cached)
       ...sampleReminders(DateTime.now()).map(Reminder.fromJson),
@@ -39,7 +46,21 @@ void main() {
     alreadyRinging: options.ring ? sampleRingingAlarm(DateTime.now()) : null,
   );
 
-  final permissions = FakePermissionGateway();
+  final noMic = options.mic == PreviewMic.denied;
+  final permissions = FakePermissionGateway(
+    missing: {
+      if (noMic) AppPermission.microphone,
+      AppPermission.fullScreen,
+      AppPermission.battery,
+    },
+  );
+  final speech = FakeSpeechInput(
+    micAllowed: () => permissions.isGranted(AppPermission.microphone),
+    failure: options.mic == PreviewMic.unavailable
+        ? SpeechFailure.unavailable
+        : null,
+    silentAfter: options.mic == PreviewMic.silent ? _silence : null,
+  );
   // Vào sẵn phiên thì coi như đã xem hướng dẫn; đăng nhập từ đầu mới hiện
   final guide = MemoryGuideStore(seen: options.signedIn);
 
@@ -62,6 +83,7 @@ void main() {
         guideStoreProvider.overrideWithValue(guide),
         alarmGatewayProvider.overrideWithValue(alarms),
         speakerProvider.overrideWithValue(FakeSpeaker()),
+        speechInputProvider.overrideWithValue(speech),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
         apiClientProvider.overrideWith(
           (ref) => ApiClient(
@@ -74,7 +96,7 @@ void main() {
           ),
         ),
       ],
-      child: const SayRemindApp(),
+      child: PreviewSpeechFrame(speech: speech, child: const SayRemindApp()),
     ),
   );
 }

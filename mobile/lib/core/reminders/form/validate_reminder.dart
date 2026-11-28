@@ -1,6 +1,6 @@
-import '../../../core/recurrence/next_occurrence.dart';
-import '../../../core/reminders/reminder.dart';
-import '../../../core/reminders/reminder_draft.dart';
+import '../../recurrence/next_occurrence.dart';
+import '../reminder.dart';
+import '../reminder_draft.dart';
 
 const titleMaxLength = 120;
 const noteMaxLength = 500;

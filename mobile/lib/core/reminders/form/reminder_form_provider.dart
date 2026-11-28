@@ -1,44 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/clock/clock_providers.dart';
-import '../../../core/recurrence/next_occurrence.dart';
-import '../../../core/recurrence/wall_clock.dart';
-import '../../../core/reminders/reminder.dart';
-import '../../../core/reminders/reminder_draft.dart';
-import '../../../core/reminders/reminders_provider.dart';
-import '../../../core/timezone/device_timezone.dart';
 import '../../../services/api_exception.dart';
-import '../helpers/validate_reminder.dart';
+import '../../clock/clock_providers.dart';
+import '../../recurrence/next_occurrence.dart';
+import '../../recurrence/wall_clock.dart';
+import '../../timezone/device_timezone.dart';
+import '../reminder.dart';
+import '../reminder_draft.dart';
+import '../reminders_provider.dart';
+import 'form_seed.dart';
 import 'reminder_form_state.dart';
+import 'validate_reminder.dart';
 
-/// Tham số là lịch đang sửa; null là tạo mới. Nơi gọi giữ nguyên một đối
-/// tượng suốt đời màn để dữ liệu đang nhập không bị đặt lại.
+/// Nơi gọi giữ nguyên các đối tượng trong [FormSeed] suốt đời màn để dữ liệu
+/// đang nhập không bị đặt lại.
 final reminderFormProvider = NotifierProvider.autoDispose
-    .family<ReminderFormNotifier, ReminderFormState, Reminder?>(
+    .family<ReminderFormNotifier, ReminderFormState, FormSeed>(
       ReminderFormNotifier.new,
     );
 
 class ReminderFormNotifier extends Notifier<ReminderFormState> {
-  ReminderFormNotifier(this.original);
+  ReminderFormNotifier(this.seed);
 
-  final Reminder? original;
+  final FormSeed seed;
+
+  Reminder? get original => seed.original;
 
   late WallClock _clock;
-  // Giờ lúc mở form: chưa đổi thì giữ đúng mốc cũ, không quy đổi lại
+  // Mốc và giờ lúc mở form: chưa đổi thì giữ đúng mốc cũ, không quy đổi lại
+  DateTime? _anchor;
   late DateTime _initialWall;
 
   @override
   ReminderFormState build() {
     _clock = ref.watch(wallClockProvider);
-    final existing = original;
-    _initialWall = existing == null
-        ? _nextFullHour()
-        : _clock.wallTimeOf(existing.remindAt);
+    final anchor = _anchor = seed.initial?.remindAt ?? original?.remindAt;
+    _initialWall = anchor == null ? _nextFullHour() : _clock.wallTimeOf(anchor);
+    final source = openingDraft(seed, _initialWall);
     return ReminderFormState(
-      title: existing?.title ?? '',
-      note: existing?.note ?? '',
+      title: source.title,
+      note: source.note ?? '',
       wall: _initialWall,
-      repeat: existing?.repeat ?? Repeat.none,
+      repeat: source.repeat,
     );
   }
 
@@ -73,27 +76,27 @@ class ReminderFormNotifier extends Notifier<ReminderFormState> {
     ),
   );
 
-  ReminderDraft _draft() {
-    final existing = original;
-    final unchanged = existing != null && state.wall == _initialWall;
+  /// Lịch theo đúng những gì đang nhập.
+  ReminderDraft get draft {
+    final anchor = _anchor;
+    final unchanged = anchor != null && state.wall == _initialWall;
     final note = state.note.trim();
     return ReminderDraft(
       title: state.title.trim(),
       note: note.isEmpty ? null : note,
-      remindAt: unchanged ? existing.remindAt : _clock.toUtc(state.wall),
+      remindAt: unchanged ? anchor : _clock.toUtc(state.wall),
       repeat: state.repeat,
     );
   }
 
+  ReminderErrors check(DateTime now) =>
+      validateReminder(draft, now: now, original: original);
+
   /// Trả true khi đã lưu xong và có thể đóng form.
   Future<bool> save() async {
     if (state.busy != null) return false;
-    final draft = _draft();
-    final errors = validateReminder(
-      draft,
-      now: ref.read(clockProvider)(),
-      original: original,
-    );
+    final draft = this.draft;
+    final errors = check(ref.read(clockProvider)());
     if (errors.title != null || errors.time != null) {
       state = state.copyWith(titleError: errors.title, timeError: errors.time);
       return false;

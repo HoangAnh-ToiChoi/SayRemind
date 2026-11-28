@@ -8,6 +8,7 @@ import 'constants/routes.dart';
 import 'core/alarm/alarm_providers.dart';
 import 'core/auth_storage/auth_providers.dart';
 import 'core/permissions/permissions_provider.dart';
+import 'core/reminders/manual_entry.dart';
 import 'screens/alarm/alarm_screen.dart';
 import 'screens/alarm_check/alarm_check_screen.dart';
 import 'screens/login/login_screen.dart';
@@ -15,6 +16,7 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
+import 'screens/voice/voice_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
 String? authRedirect(AuthStatus status, String location) {
@@ -55,11 +57,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.permissions,
         builder: (context, state) => const PermissionsScreen(),
       ),
-      _placeholder(Routes.voice, 'Đang nghe'),
+      GoRoute(
+        path: Routes.voice,
+        builder: (context, state) => const VoiceScreen(),
+      ),
       // Phải đứng trước reminderDetail, nếu không "new" bị hiểu là id
       GoRoute(
         path: Routes.reminderNew,
-        builder: (context, state) => const ReminderFormScreen(),
+        builder: (context, state) {
+          final extra = state.extra;
+          return ReminderFormScreen(
+            prefill: extra is ManualEntry ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: Routes.reminderDetail,
