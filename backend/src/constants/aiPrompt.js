@@ -50,12 +50,6 @@ Cách hiểu giờ tiếng Việt:
 - remind_at phải là ISO 8601 có offset của múi giờ trên, ví dụ 2026-01-31T15:00:00+07:00.
 - Câu đặt lịch thiếu giờ thì KHÔNG tự đoán: dùng answer, reason "thieu_gio".`;
 
-const SUMMARY_INSTRUCTION = `Bạn là trợ lý của ứng dụng nhắc hẹn SayRemind.
-${DATA_RULE}
-Hãy tóm tắt các lịch trong "lich" của ngày "ngay" ("hom_nay" là ngày hiện tại) thành 2 đến 4 câu tiếng Việt thân thiện để đọc to.
-Giữ đúng giờ trong trường "gio", không thêm lịch không có trong dữ liệu.
-Chỉ trả về văn bản thường: không markdown, không gạch đầu dòng, không emoji.`;
-
 const answerChoice = {
   kind: { type: 'string', enum: Object.values(ANSWER_KINDS), description: 'Loại, xem mục PHẠM VI' },
   reason: { type: 'string', enum: Object.keys(CLARIFY_REPLIES), description: 'Chỉ dùng khi kind = hoi_lai' },
@@ -95,4 +89,4 @@ const TOOL_DECLARATIONS = Object.freeze([
   },
 ]);
 
-export { DATA_TAG, commandInstruction, SUMMARY_INSTRUCTION, TOOL_DECLARATIONS };
+export { DATA_TAG, commandInstruction, TOOL_DECLARATIONS };

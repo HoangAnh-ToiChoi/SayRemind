@@ -34,7 +34,6 @@ Nhật ký máy chủ ghi địa chỉ IP, thời điểm, loại yêu cầu, đ
 | Supabase (cơ sở dữ liệu) | Dữ liệu trong bảng ở mục 1 | Khi bạn dùng app |
 | Railway (dự kiến dùng để chạy máy chủ) | Máy chủ chạy ở đây nên yêu cầu và nhật ký đi qua hạ tầng của họ | Khi bạn dùng app |
 | Google Gemini (AI), khi bạn nói một câu | Câu chữ bạn nói; ngày giờ hiện tại và múi giờ; tối đa 100 lịch chưa xong gần hiện tại nhất, trong khoảng từ 7 ngày trước tới 31 ngày tới (mã lịch, tiêu đề, giờ, kiểu lặp, lần nhắc kế tiếp) | Mỗi lệnh giọng nói |
-| Google Gemini, khi tóm tắt | Ngày hôm nay; tiêu đề và giờ của tối đa 100 việc trong ngày | Mỗi lần tải màn tóm tắt mà hôm đó có lịch |
 | Nhà cung cấp dịch vụ nhận giọng nói / đọc văn bản trên máy | Âm thanh bạn nói; chữ cần đọc (tùy dịch vụ) | Khi dùng giọng nói hoặc đọc to |
 
 SayRemind không đưa email, tên, ảnh hay ghi chú đã lưu vào dữ liệu gửi cho Gemini. Nếu bạn nói những thông tin đó trong câu lệnh, hoặc viết vào tiêu đề lịch, chúng sẽ đi cùng câu hoặc tiêu đề.

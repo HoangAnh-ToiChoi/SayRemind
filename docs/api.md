@@ -20,7 +20,7 @@ Viết theo code trong `backend/src/`. Tài liệu lệch code thì code là đ�
 | GET | `/api/settings` | có | – |
 | PATCH | `/api/settings` | có | – |
 | POST | `/api/ai/command` | có | ai (và quota 50 lượt/ngày) |
-| POST | `/api/ai/summary` | có | ai (và quota 50 lượt/ngày) |
+| POST | `/api/ai/summary` | có | ai (không gọi AI, không tính quota) |
 
 ## Quy ước chung
 
@@ -407,9 +407,9 @@ Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 400 `INVALID_REFERENCE`.
 
 ## AI
 
-AI **chỉ đề xuất**, không ghi lịch. Người dùng xác nhận xong, client gọi `/api/reminders`.
+AI **chỉ đề xuất**, không ghi lịch, và không viết chữ trả lời: mọi câu người dùng đọc do server ghép. Người dùng xác nhận xong, client gọi `/api/reminders`.
 
-Quota: **50 lượt / user / ngày**, tính chung cho hai endpoint, ngày theo giờ Việt Nam ở server (reset 00:00), không theo `timezone` client gửi. Lượt bị trừ **trước** khi gọi Gemini, nên request trả 502 vẫn mất lượt. Request không qua validation không mất lượt.
+Quota: **50 lượt / user / ngày**, chỉ tính cho `/ai/command`, ngày theo giờ Việt Nam ở server (reset 00:00), không theo `timezone` client gửi. Lượt bị trừ **trước** khi gọi Gemini, nên request trả 502 vẫn mất lượt. Request không qua validation không mất lượt.
 
 Khi nhận `AI_UNAVAILABLE` hoặc `AI_QUOTA_EXCEEDED`, app chuyển sang form tay.
 
@@ -431,7 +431,7 @@ Giờ hiện tại do server lấy; client gửi `now` cũng bị bỏ qua. Serv
 | `create` | `title`, `remind_at`, `repeat`, `note` (có thể vắng hoặc `null`) |
 | `update` | `id`, chỉ các trường đổi (`title`, `note`, `remind_at`, `repeat`; ít nhất một), và `current` |
 | `delete` | `id`, `current` |
-| `answer` | `text` (câu do model viết bị cắt ở 1000 ký tự) |
+| `answer` | `text` do server ghép (câu mẫu hoặc danh sách lịch), cắt ở 1000 ký tự. Không hiểu hoặc ngoài phạm vi: `"Bạn muốn đặt lịch gì không?"` |
 
 `current` = `{ id, title, remind_at, repeat, next_at }` (không có `note`). `payload.remind_at` là chuỗi ISO có offset do model sinh (đã qua kiểm dạng); server **không** kiểm quá khứ ở đây, app phải cảnh báo trước khi lưu.
 
@@ -475,10 +475,10 @@ Giờ hiện tại do server lấy; client gửi `now` cũng bị bỏ qua. Serv
 ```
 
 ```json
-{ "success": true, "data": { "action": "answer", "payload": { "text": "Bạn muốn nhắc lúc mấy giờ?" } }, "message": "OK" }
+{ "success": true, "data": { "action": "answer", "payload": { "text": "Bạn muốn được nhắc lúc mấy giờ? Nói lại cả câu giúp nhé." } }, "message": "OK" }
 ```
 
-Model đề xuất sửa / xóa với `id` không nằm trong danh sách đã gửi → `action: "answer"`, `text` là `"Không tìm thấy lịch phù hợp."`.
+Model đề xuất sửa / xóa với `id` không nằm trong danh sách đã gửi → `action: "answer"`, `text` là câu hỏi lại về tên lịch.
 
 Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 429 `AI_QUOTA_EXCEEDED` · 429 `TOO_MANY_REQUESTS` · 502 `AI_UNAVAILABLE` · 400 `INVALID_REFERENCE` (tài khoản đã xóa mà token còn hạn). Hai loại 429 phân biệt bằng `error`.
 
@@ -493,20 +493,20 @@ Cần auth. Rate limit: chung + ai.
 
 Lấy mọi lần kêu của lịch chưa xong trong ngày đó (00:00–24:00 theo `timezone`).
 
-200: `items` sắp theo giờ; `text` do model viết bị cắt ở 1000 ký tự.
+200: `items` sắp theo giờ; `text` do server ghép (đọc tối đa 10 lịch đầu, cắt ở 1000 ký tự). Không gọi AI.
 
 ```json
 {
   "success": true,
   "data": {
-    "text": "Hôm nay bạn có một việc: đi nha sĩ lúc 15:00.",
+    "text": "Hôm nay bạn có 1 lịch: 15:00 Đi nha sĩ.",
     "items": [{ "id": "3b1d9a40-2222-4d55-8e66-abcdefabcdef", "title": "Đi nha sĩ", "time": "2026-11-28T08:00:00.000Z" }]
   },
   "message": "OK"
 }
 ```
 
-Ngày không có lịch: **không** gọi Gemini, **không** trừ lượt (hết lượt vẫn nhận 200):
+Ngày không có lịch:
 
 ```json
 { "success": true, "data": { "text": "Hôm nay bạn không có lịch nào.", "items": [] }, "message": "OK" }
@@ -514,4 +514,4 @@ Ngày không có lịch: **không** gọi Gemini, **không** trừ lượt (hế
 
 Nếu `date` không phải hôm nay, `text` là `"Ngày này bạn không có lịch nào."`.
 
-Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 429 `AI_QUOTA_EXCEEDED` · 429 `TOO_MANY_REQUESTS` · 502 `AI_UNAVAILABLE` · 400 `INVALID_REFERENCE`. Khi 502, response không kèm `items`; app đọc danh sách từ bản lưu trên máy.
+Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 429 `TOO_MANY_REQUESTS`. Khi lỗi mạng hoặc server, app đọc danh sách từ bản lưu trên máy.

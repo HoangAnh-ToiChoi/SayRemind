@@ -21,13 +21,6 @@ class GeminiService {
     return { name, args };
   }
 
-  async generateText({ systemInstruction, contents }) {
-    const response = await this.#generate(contents, { systemInstruction });
-    const text = response.text?.trim();
-    if (!text) throw this.#unavailable('EmptyText');
-    return text;
-  }
-
   async #generate(contents, config) {
     // Tạo client ngoài try: thiếu khóa là lỗi cấu hình (500), không được giả dạng AI bận
     const client = this.#createClient();
