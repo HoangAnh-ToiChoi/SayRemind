@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../recurrence/next_occurrence.dart';
 import '../reminders/reminder.dart';
 import 'alarm_gateway.dart';
 import 'alarm_rules.dart';
+import 'alarm_sync.dart';
 import 'scheduled_alarm.dart';
 
 export 'alarm_rules.dart'
@@ -11,6 +11,11 @@ export 'alarm_rules.dart'
 
 const snoozeDuration = Duration(minutes: 10);
 const testAlarmDelay = Duration(seconds: 10);
+
+/// Chuông đã tắt nhưng chưa đặt được lần kêu sau.
+class AlarmRearmException implements Exception {
+  const AlarmRearmException();
+}
 
 /// Luật đặt báo thức. Mỗi lịch chỉ đặt một lần kêu kế tiếp.
 class AlarmScheduler {
@@ -60,61 +65,16 @@ class AlarmScheduler {
     final generation = _generation;
     return _enqueue(() async {
       if (generation != _generation) return;
-      final handled = await _clearOutdated(reminders);
-      final ids = await _alarmIds();
-      final now = _now;
-      for (final reminder in reminders) {
-        if (reminder.done || handled.contains(reminder.id)) continue;
-        final at = nextOccurrence(
-          remindAt: reminder.remindAt,
-          repeat: reminder.repeat,
-          after: now,
-          timezone: _timezone,
-        );
-        if (at == null) continue;
+      await syncAlarms(
+        _gateway,
+        reminders,
+        alarmIds: _alarmIds,
+        timezone: _timezone,
+        now: _now,
         // Đã đăng xuất giữa chừng thì thôi
-        if (generation != _generation) return;
-        await _trySet(
-          ScheduledAlarm.forReminder(
-            reminder,
-            id: ids[reminder.id] ?? fallbackAlarmId(reminder.id),
-            at: at,
-          ),
-        );
-      }
-    });
-  }
-
-  /// Hủy báo thức cũ; trả id các lịch không cần đặt lại.
-  Future<Set<String>> _clearOutdated(List<Reminder> reminders) async {
-    final ringing = await _gateway.ringingIds();
-    final byId = {for (final r in reminders) r.id: r};
-    final now = _now;
-    final handled = <String>{};
-
-    for (final alarm in await _gateway.scheduled()) {
-      if (isInFlight(alarm, ringing, now) ||
-          alarm.reminderId == testAlarmReminderId) {
-        handled.add(alarm.reminderId);
-        continue;
-      }
-      final reminder = byId[alarm.reminderId];
-      if (reminder == null || !keepsSnooze(alarm, reminder, now)) {
-        await _gateway.stop(alarm.id);
-        continue;
-      }
-      handled.add(alarm.reminderId);
-      // Đặt lại để tiêu đề, ghi chú mới được cập nhật
-      await _trySet(
-        ScheduledAlarm.forReminder(
-          reminder,
-          id: alarm.id,
-          at: alarm.at,
-          snoozed: true,
-        ),
+        isCancelled: () => generation != _generation,
       );
-    }
-    return handled;
+    });
   }
 
   /// Báo thức của [reminderId] đang kêu hoặc đã tới giờ; null nếu không có.
@@ -130,30 +90,76 @@ class AlarmScheduler {
     return null;
   }
 
-  Future<void> snooze(ScheduledAlarm alarm) => _enqueue(() async {
-    await _gateway.stop(alarm.id);
-    await _gateway.set(
-      alarm.copyWith(at: _now.add(snoozeDuration), snoozed: true),
-    );
+  Future<bool> hasRinging() async {
+    await start();
+    return (await _gateway.ringingIds()).isNotEmpty;
+  }
+
+  /// Chuông đang kêu của một lịch khác [reminderId]; null nếu không có.
+  Future<ScheduledAlarm?> otherRinging(String reminderId) async {
+    await start();
+    final ringing = await _gateway.ringingIds();
+    if (ringing.isEmpty) return null;
+    for (final alarm in await _gateway.scheduled()) {
+      if (alarm.reminderId != reminderId && ringing.contains(alarm.id)) {
+        return alarm;
+      }
+    }
+    return null;
+  }
+
+  /// Tắt mọi tiếng đang kêu khi không mở được màn của lịch. Đọc được lịch
+  /// thì vẫn đặt lần lặp kế tiếp.
+  Future<void> silenceRinging() => _enqueue(() async {
+    final ringing = await _gateway.ringingIds();
+    final known = await _scheduledOrEmpty();
+    for (final id in ringing) {
+      await _gateway.stop(id);
+      for (final alarm in known.where((alarm) => alarm.id == id)) {
+        final next = followingAlarm(alarm, _now, _timezone);
+        if (next != null) await trySetAlarm(_gateway, next);
+      }
+    }
   });
+
+  // Danh sách hỏng không được chặn việc tắt chuông
+  Future<List<ScheduledAlarm>> _scheduledOrEmpty() async {
+    try {
+      return await _gateway.scheduled();
+    } on Object catch (error) {
+      debugPrint('Không đọc được báo thức: ${error.runtimeType}');
+      return const [];
+    }
+  }
+
+  /// Trả giờ sẽ kêu lại.
+  Future<DateTime> snooze(ScheduledAlarm alarm) async {
+    final at = _now.add(snoozeDuration);
+    final later = alarm.copyWith(at: at, snoozed: true);
+    await _enqueue(() => _stopThenSet(alarm.id, later));
+    return at;
+  }
 
   /// Tắt chuông; lịch lặp thì đặt luôn lần kế tiếp.
-  Future<void> finish(ScheduledAlarm alarm) => _enqueue(() async {
-    await _gateway.stop(alarm.id);
-    final next = followingAlarm(alarm, _now, _timezone);
-    if (next != null) await _gateway.set(next);
-  });
+  Future<void> finish(ScheduledAlarm alarm) => _enqueue(
+    () => _stopThenSet(alarm.id, followingAlarm(alarm, _now, _timezone)),
+  );
+
+  // Tắt được chuông mà đặt lại hỏng thì ném lỗi riêng: bấm lại cũng vô ích,
+  // màn báo thức phải cho người dùng rời đi
+  Future<void> _stopThenSet(int id, ScheduledAlarm? next) async {
+    await _gateway.stop(id);
+    if (next == null) return;
+    try {
+      await _gateway.set(next);
+    } on Object catch (error) {
+      debugPrint('Không đặt lại được báo thức: ${error.runtimeType}');
+      throw const AlarmRearmException();
+    }
+  }
 
   Future<ScheduledAlarm> scheduleTest() async {
-    final at = _now.add(testAlarmDelay);
-    final alarm = ScheduledAlarm(
-      id: testAlarmId,
-      reminderId: testAlarmReminderId,
-      at: at,
-      remindAt: at,
-      title: 'Thử báo thức',
-      note: 'Nghe được chuông này là máy đã sẵn sàng.',
-    );
+    final alarm = testAlarm(_now.add(testAlarmDelay));
     await _enqueue(() => _gateway.set(alarm));
     return alarm;
   }
@@ -161,15 +167,6 @@ class AlarmScheduler {
   Future<void> cancelAll() {
     _generation++;
     return _enqueue(_gateway.stopAll);
-  }
-
-  // Một lịch đặt hỏng không được làm mất báo thức của các lịch còn lại
-  Future<void> _trySet(ScheduledAlarm alarm) async {
-    try {
-      await _gateway.set(alarm);
-    } on Object catch (error) {
-      debugPrint('Không đặt được báo thức: ${error.runtimeType}');
-    }
   }
 
   // Chạy lần lượt để hai lần đồng bộ không đan vào nhau

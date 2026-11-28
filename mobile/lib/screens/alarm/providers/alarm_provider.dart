@@ -55,10 +55,11 @@ class AlarmNotifier extends AsyncNotifier<ScheduledAlarm?> {
     if (isRealOneTime) unawaited(complete(alarm.reminderId));
   }
 
-  Future<void> snooze() async {
+  /// Trả giờ sẽ kêu lại.
+  Future<DateTime?> snooze() async {
     final alarm = state.value;
-    if (alarm == null) return;
+    if (alarm == null) return null;
     _speaking?.cancel();
-    await ref.read(alarmSchedulerProvider).snooze(alarm);
+    return ref.read(alarmSchedulerProvider).snooze(alarm);
   }
 }

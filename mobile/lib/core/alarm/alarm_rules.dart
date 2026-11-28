@@ -10,6 +10,16 @@ const testAlarmReminderId = 'alarm-test';
 // Vừa tới giờ mà chuông chưa kịp lên thì chưa coi là lỡ, cũng chưa được hủy
 const _ringGrace = Duration(minutes: 1);
 
+/// Chuông của nút "Thử kêu".
+ScheduledAlarm testAlarm(DateTime at) => ScheduledAlarm(
+  id: testAlarmId,
+  reminderId: testAlarmReminderId,
+  at: at,
+  remindAt: at,
+  title: 'Thử báo thức',
+  note: 'Nghe được chuông này là máy đã sẵn sàng.',
+);
+
 /// Báo thức đang kêu, vừa tới giờ, hoặc đang xếp hàng: không được đụng vào.
 /// Máy xếp hàng báo thức tới giờ lúc đang có chuông khác kêu và không liệt kê
 /// nó trong [ringing], nên khi có chuông thì mọi cái đã tới giờ đều phải giữ.
