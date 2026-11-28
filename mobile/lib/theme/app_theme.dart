@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_icons.dart';
 import 'app_sizes.dart';
 import 'app_text.dart';
+import 'page_transitions.dart';
 
 abstract final class AppTheme {
   static const _scheme = ColorScheme.light(
@@ -42,6 +44,14 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       textTheme: _textTheme(),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {TargetPlatform.android: SlideUpPageTransitionsBuilder()},
+      ),
+      // Nút quay lại, đóng do Flutter tự thêm cũng dùng cùng bộ icon
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(AppIcons.back),
+        closeButtonIconBuilder: (_) => const Icon(AppIcons.close),
+      ),
       appBarTheme: AppBarThemeData(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,

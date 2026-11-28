@@ -8,6 +8,7 @@ import '../../../core/format/date_labels.dart';
 import '../../../core/timezone/device_timezone.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 class ListHeader extends ConsumerWidget {
   const ListHeader({super.key, this.inScroll = false});
@@ -55,7 +56,7 @@ class ListHeader extends ConsumerWidget {
               side: const BorderSide(color: AppColors.line),
               fixedSize: const Size.square(AppSizes.roundButton),
             ),
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(AppIcons.settings),
           ),
         ],
       ),

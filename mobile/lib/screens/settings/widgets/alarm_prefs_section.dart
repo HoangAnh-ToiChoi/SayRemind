@@ -8,6 +8,8 @@ import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../helpers/alarm_prefs_labels.dart';
 import 'alarm_style_dialog.dart';
+import '../../../theme/app_icons.dart';
+import '../../../core/widgets/slide_in.dart';
 
 /// Chuông báo thức và kiểu báo của máy này. Luôn có giá trị mặc định nên không
 /// có trạng thái rỗng.
@@ -52,7 +54,7 @@ class _Tiles extends ConsumerWidget {
     Future<void> chooseStyle() async {
       final style = await showDialog<AlarmStyle>(
         context: context,
-        builder: (_) => AlarmStyleDialog(selected: prefs.style),
+        builder: (_) => SlideIn(child: AlarmStyleDialog(selected: prefs.style)),
       );
       if (style == null || !context.mounted) return;
       await run(() => notifier().setStyle(style));
@@ -64,24 +66,18 @@ class _Tiles extends ConsumerWidget {
         children: [
           ListTile(
             onTap: () => run(notifier().chooseSound),
-            leading: const Icon(
-              Icons.music_note_rounded,
-              color: AppColors.brand,
-            ),
+            leading: const Icon(AppIcons.sound, color: AppColors.brand),
             title: const Text('Chuông báo thức'),
             subtitle: Text(soundLabel(prefs)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const Icon(AppIcons.next),
           ),
           const Divider(height: 1),
           ListTile(
             onTap: chooseStyle,
-            leading: const Icon(
-              Icons.vibration_rounded,
-              color: AppColors.brand,
-            ),
+            leading: const Icon(AppIcons.vibrate, color: AppColors.brand),
             title: const Text('Kiểu báo'),
             subtitle: Text(styleLabel(prefs.style)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const Icon(AppIcons.next),
           ),
         ],
       ),

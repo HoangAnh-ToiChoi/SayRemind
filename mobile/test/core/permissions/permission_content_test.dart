@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/permissions/permission_content.dart';
+import 'package:sayremind/theme/app_icons.dart';
 
 void main() {
   test('mỗi quyền có đủ chữ; nút là Cho phép hoặc Mở cài đặt', () {
@@ -24,10 +24,10 @@ void main() {
     final off = permissionStatusView(granted: false);
 
     expect(on.label, 'Đã bật');
-    expect(on.icon, Icons.check_rounded);
+    expect(on.icon, AppIcons.check);
     expect(on.canEnable, isFalse);
     expect(off.label, 'Chưa bật');
-    expect(off.icon, Icons.priority_high_rounded);
+    expect(off.icon, AppIcons.warning);
     expect(off.canEnable, isTrue);
   });
 

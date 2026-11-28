@@ -4,6 +4,7 @@ import '../../../core/permissions/app_permission.dart';
 import '../../../core/permissions/permission_content.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 class PermissionStep extends StatelessWidget {
   const PermissionStep({
@@ -81,7 +82,7 @@ class _Mark extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.rAppMark),
       ),
       child: Icon(
-        granted ? Icons.check_rounded : icon,
+        granted ? AppIcons.check : icon,
         size: AppSizes.appMarkIcon,
         color: granted ? AppColors.success : AppColors.brandStrong,
       ),

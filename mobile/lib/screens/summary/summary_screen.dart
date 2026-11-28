@@ -8,6 +8,7 @@ import '../../core/timezone/device_timezone.dart';
 import '../../core/widgets/home_back_button.dart';
 import '../../core/widgets/mic_button.dart';
 import '../../core/widgets/skeleton_card.dart';
+import '../../core/widgets/slide_in.dart';
 import '../../core/widgets/status_banner.dart';
 import '../../services/api_exception.dart';
 import '../../theme/app_sizes.dart';
@@ -49,11 +50,13 @@ class SummaryScreen extends ConsumerWidget {
         children: [
           switch (summary) {
             AsyncValue(isLoading: true) => const SkeletonList(),
-            AsyncValue(:final value?) => SummaryContent(
-              summary: value,
-              today: today,
-              onReplay: () => notifier().replay(),
-              onRetry: () => notifier().retry(),
+            AsyncValue(:final value?) => SlideIn(
+              child: SummaryContent(
+                summary: value,
+                today: today,
+                onReplay: () => notifier().replay(),
+                onRetry: () => notifier().retry(),
+              ),
             ),
             AsyncValue(:final error) => StatusBanner(
               title: 'Chưa tải được tóm tắt',

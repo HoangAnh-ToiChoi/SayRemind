@@ -6,6 +6,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../../../theme/app_text.dart';
 import '../helpers/spoken_text.dart';
+import '../../../theme/app_icons.dart';
 
 /// Giờ, tiêu đề, ghi chú. Giờ và tiêu đề luôn thấy ngay: màn thấp thì thu nhỏ
 /// giờ, bỏ chuông; chỉ ghi chú và câu đang đọc phải cuộn.
@@ -120,7 +121,7 @@ class _Bell extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: const Icon(
-        Icons.notifications_active_outlined,
+        AppIcons.ringing,
         size: AppSizes.emptyMarkIcon,
         color: AppColors.brand,
       ),

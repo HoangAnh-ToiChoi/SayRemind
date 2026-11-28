@@ -12,6 +12,8 @@ import 'package:sayremind/services/api_exception.dart';
 import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/pump_app.dart';
 
+import 'package:sayremind/theme/app_icons.dart';
+
 const title = Key('titleField');
 
 void main() {
@@ -85,7 +87,7 @@ void main() {
     await tester.tap(find.text('13:00'));
     await tester.pumpAndSettle();
     // Bộ chọn giờ ở chế độ nhập số
-    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.tap(find.byIcon(AppIcons.keyboard));
     await tester.pumpAndSettle();
     final inputs = find.descendant(
       of: find.byType(Dialog),

@@ -4,6 +4,7 @@ import '../../../core/alarm/alarm_prefs.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../helpers/alarm_prefs_labels.dart';
+import '../../../theme/app_icons.dart';
 
 /// Hộp giữa màn hình chọn kiểu báo; chọn là đóng và trả kiểu được chọn.
 class AlarmStyleDialog extends StatelessWidget {
@@ -35,9 +36,7 @@ class AlarmStyleDialog extends StatelessWidget {
                   ),
                   onTap: () => Navigator.pop(context, style),
                   leading: Icon(
-                    style == selected
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_off_rounded,
+                    style == selected ? AppIcons.radioOn : AppIcons.radioOff,
                   ),
                   title: Text(styleLabel(style)),
                 ),

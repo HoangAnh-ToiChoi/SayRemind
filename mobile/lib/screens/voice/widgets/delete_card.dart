@@ -9,6 +9,7 @@ import '../../../core/reminders/form/reminder_form_provider.dart';
 import '../../../core/reminders/reminder.dart';
 import '../../../core/timezone/device_timezone.dart';
 import '../../../core/widgets/delete_confirm_dialog.dart';
+import '../../../core/widgets/slide_in.dart';
 
 /// Hỏi lại trước khi xóa lịch AI đề xuất; lỗi hiện ngay trên hộp.
 class DeleteCardView extends ConsumerStatefulWidget {
@@ -60,15 +61,17 @@ class _DeleteCardViewState extends ConsumerState<DeleteCardView> {
     final busy = form.busy != null;
     return PopScope(
       canPop: !busy,
-      child: DeleteReminderDialog(
-        heard: widget.heard,
-        title: widget.reminder.title,
-        when: _when(),
-        repeat: widget.reminder.repeat,
-        busy: busy,
-        error: form.submitError,
-        onKeep: widget.onKeep,
-        onDelete: _delete,
+      child: SlideIn(
+        child: DeleteReminderDialog(
+          heard: widget.heard,
+          title: widget.reminder.title,
+          when: _when(),
+          repeat: widget.reminder.repeat,
+          busy: busy,
+          error: form.submitError,
+          onKeep: widget.onKeep,
+          onDelete: _delete,
+        ),
       ),
     );
   }

@@ -18,6 +18,7 @@ import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import 'submit_bar.dart';
+import '../../../theme/app_icons.dart';
 
 class ReminderFormView extends ConsumerWidget {
   const ReminderFormView({
@@ -83,7 +84,7 @@ class ReminderFormView extends ConsumerWidget {
                         title: notice.title,
                         message: notice.message,
                         kind: StatusKind.warning,
-                        icon: Icons.mic_off_outlined,
+                        icon: AppIcons.micOff,
                       ),
                     if (short && submitError != null)
                       RevealedBanner(message: submitError, onRetry: retry),
@@ -138,7 +139,7 @@ class ReminderFormView extends ConsumerWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.danger,
                         ),
-                        icon: const Icon(Icons.delete_outline_rounded),
+                        icon: const Icon(AppIcons.delete),
                         label: const Text('Xóa lịch'),
                       ),
                   ],

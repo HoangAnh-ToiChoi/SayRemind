@@ -5,6 +5,7 @@ import '../../../constants/routes.dart';
 import '../../../core/widgets/mic_button.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 /// Thanh dưới: thêm bằng tay và nút mic (hành động chính của màn).
 class BottomActions extends StatelessWidget {
@@ -41,7 +42,7 @@ class BottomActions extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSizes.rCard),
                   ),
                 ),
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(AppIcons.add),
               ),
               Expanded(
                 child: MicButton(onPressed: () => context.push(Routes.voice)),

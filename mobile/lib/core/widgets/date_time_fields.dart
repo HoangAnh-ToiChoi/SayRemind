@@ -4,6 +4,8 @@ import '../format/date_labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import 'labeled_field.dart';
+import '../../theme/app_icons.dart';
+import 'slide_in.dart';
 
 // Chọn trước tối đa ngần này năm
 const _yearsAhead = 5;
@@ -13,9 +15,13 @@ Future<TimeOfDay?> pickTime24(BuildContext context, int hour, int minute) =>
     showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: hour, minute: minute),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child ?? const SizedBox.shrink(),
+      switchToInputEntryModeIcon: const Icon(AppIcons.keyboard),
+      switchToTimerEntryModeIcon: const Icon(AppIcons.time),
+      builder: (context, child) => SlideIn(
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
 
@@ -46,6 +52,9 @@ class DateTimeFields extends StatelessWidget {
       // Lịch đã lỡ có ngày trong quá khứ: bộ chọn vẫn phải chứa nó
       firstDate: selected.isBefore(first) ? selected : first,
       lastDate: selected.isAfter(last) ? selected : last,
+      switchToInputEntryModeIcon: const Icon(AppIcons.edit),
+      switchToCalendarEntryModeIcon: const Icon(AppIcons.calendar),
+      builder: (_, child) => SlideIn(child: child ?? const SizedBox.shrink()),
     );
     if (picked != null) onDate(picked);
   }

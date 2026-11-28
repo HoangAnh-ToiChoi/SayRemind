@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../helpers/countdown_label.dart';
 import '../helpers/group_reminders.dart';
+import '../../../theme/app_icons.dart';
 
 class NextUpBanner extends StatelessWidget {
   const NextUpBanner({
@@ -35,7 +36,7 @@ class NextUpBanner extends StatelessWidget {
       child: Row(
         spacing: AppSizes.s12,
         children: [
-          const Icon(Icons.schedule_rounded, color: AppColors.brand),
+          const Icon(AppIcons.time, color: AppColors.brand),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
