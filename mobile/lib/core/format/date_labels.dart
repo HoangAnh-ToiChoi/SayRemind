@@ -21,9 +21,14 @@ String dayMonthLabel(DateTime wall) => '${_two(wall.day)}/${_two(wall.month)}';
 /// "29/11/2026"
 String dateLabel(DateTime wall) => '${dayMonthLabel(wall)}/${wall.year}';
 
-/// "Thứ Bảy, 28/11"
+/// "Thứ Bảy, 28 tháng 11"
 String headerDateLabel(DateTime wall) =>
-    '${_longDays[wall.weekday - 1]}, ${dayMonthLabel(wall)}';
+    '${_longDays[wall.weekday - 1]}, ${wall.day} tháng ${wall.month}';
+
+/// "CN 29/11"; khác năm của [today] thì "CN 29/11/2027". Luôn có thứ và ngày.
+String weekdayDateLabel(DateTime wall, DateTime today) =>
+    '${_shortDays[wall.weekday - 1]} '
+    '${wall.year == today.year ? dayMonthLabel(wall) : dateLabel(wall)}';
 
 /// "CN 29/11, 15:00"
 String fullDateTimeLabel(DateTime wall) =>

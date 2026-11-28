@@ -1,4 +1,4 @@
-import '../../../core/alarm/alarm_prefs.dart';
+import 'alarm_prefs.dart';
 
 /// Câu báo sau khi đặt chuông thử, đúng với kiểu báo đang chọn.
 String testAlarmMessage(AlarmStyle style) {

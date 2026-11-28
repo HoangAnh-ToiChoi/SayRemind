@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/reminder_card.dart';
+import 'reminder_card.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
@@ -48,10 +48,17 @@ class SummaryContent extends StatelessWidget {
             size: AppSizes.emptyMarkIcon,
             color: AppColors.brand,
           ),
-        Text(
-          summary.text,
-          textAlign: empty ? TextAlign.center : TextAlign.start,
-          style: text.titleMedium,
+        Container(
+          padding: const EdgeInsets.all(AppSizes.s20),
+          decoration: BoxDecoration(
+            color: AppColors.brandSoft,
+            borderRadius: BorderRadius.circular(AppSizes.rPanel),
+          ),
+          child: Text(
+            summary.text,
+            textAlign: empty ? TextAlign.center : TextAlign.start,
+            style: text.titleMedium,
+          ),
         ),
         Align(
           alignment: empty ? Alignment.center : Alignment.centerLeft,

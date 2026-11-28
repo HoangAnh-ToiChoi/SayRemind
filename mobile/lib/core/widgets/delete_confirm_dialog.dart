@@ -4,9 +4,11 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import '../format/date_labels.dart';
 import '../recurrence/next_occurrence.dart';
+import 'sheet_actions.dart';
+import 'slide_in.dart';
+import 'speech_bubble.dart';
 import 'status_banner.dart';
 import '../../theme/app_icons.dart';
-import 'slide_in.dart';
 
 /// Hỏi lại trước khi xóa một lịch. Trả true khi người dùng bấm Xóa.
 Future<bool> confirmDeleteReminder(
@@ -64,70 +66,93 @@ class DeleteReminderDialog extends StatelessWidget {
     final said = heard;
     final muted = text.bodySmall?.copyWith(color: AppColors.inkMuted);
     return Dialog(
-      insetPadding: const EdgeInsets.all(AppSizes.s24),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSizes.s24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSizes.s16,
-          children: [
-            if (said != null) Text('Bạn nói: "$said"', style: muted),
-            const CircleAvatar(
-              radius: AppSizes.s24,
-              backgroundColor: AppColors.dangerSoft,
-              child: Icon(AppIcons.delete, color: AppColors.danger),
-            ),
-            Text('Xóa lịch này?', style: text.titleLarge),
-            Text.rich(
-              TextSpan(
+      insetPadding: const EdgeInsets.all(AppSizes.s16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.modalMaxWidth),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.s20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSizes.s12,
+            children: [
+              if (said != null) SpeechBubble(said),
+              Row(
+                spacing: AppSizes.s12,
                 children: [
-                  TextSpan(text: title, style: text.titleSmall),
-                  TextSpan(text: ' · $when'),
+                  const CircleAvatar(
+                    radius: AppSizes.s24,
+                    backgroundColor: AppColors.dangerSoft,
+                    child: Icon(AppIcons.delete, color: AppColors.danger),
+                  ),
+                  Expanded(
+                    child: Text('Xóa lịch này?', style: text.titleLarge),
+                  ),
                 ],
               ),
-              style: text.bodyMedium,
-            ),
-            Text('Lặp lại: ${repeatLabel(repeat)}', style: text.bodyMedium),
-            // "Xóa lịch ngày mai" của lịch lặp là mất cả chuỗi, phải nói trước
-            if (repeat != Repeat.none)
+              _Target(title: title, when: when, repeat: repeat),
+              // "Xóa lịch ngày mai" của lịch lặp là mất cả chuỗi, phải nói
+              // trước
+              if (repeat != Repeat.none)
+                Text(
+                  'Xóa sẽ bỏ cả mọi lần nhắc sau này, không chỉ lần này.',
+                  style: text.bodyMedium?.copyWith(color: AppColors.dangerInk),
+                ),
               Text(
-                'Xóa sẽ bỏ cả mọi lần nhắc sau này, không chỉ lần này.',
-                style: text.bodyMedium?.copyWith(color: AppColors.dangerInk),
+                'Báo thức của lịch này cũng bị hủy. Không hoàn tác được.',
+                style: muted,
               ),
-            Text(
-              'Báo thức của lịch này cũng bị hủy. Không hoàn tác được.',
-              style: muted,
-            ),
-            if (message != null) StatusBanner(message: message),
-            Row(
-              spacing: AppSizes.s12,
+              if (message != null) StatusBanner(message: message),
+              SheetActions(
+                secondaryLabel: 'Giữ lại',
+                onSecondary: busy ? null : onKeep,
+                primaryLabel: busy ? 'Đang xóa…' : 'Xóa',
+                onPrimary: busy ? null : onDelete,
+                danger: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Target extends StatelessWidget {
+  const _Target({
+    required this.title,
+    required this.when,
+    required this.repeat,
+  });
+
+  final String title;
+  final String when;
+  final Repeat repeat;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.s16),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSizes.rField),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSizes.s4,
+        children: [
+          Text.rich(
+            TextSpan(
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: busy ? null : onKeep,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
-                    ),
-                    child: const Text('Giữ lại', textAlign: TextAlign.center),
-                  ),
-                ),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: busy ? null : onDelete,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.danger,
-                    ),
-                    child: Text(
-                      busy ? 'Đang xóa…' : 'Xóa',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
+                TextSpan(text: title, style: text.titleMedium),
+                TextSpan(text: ' · $when'),
               ],
             ),
-          ],
-        ),
+            style: text.bodyMedium,
+          ),
+          Text('Lặp lại: ${repeatLabel(repeat)}', style: text.bodyMedium),
+        ],
       ),
     );
   }

@@ -20,7 +20,6 @@ abstract final class AppIcons {
   static const IconData time = LucideIcons.clock;
   static const IconData readAloud = LucideIcons.volume2;
   static const IconData vibrate = LucideIcons.vibrate;
-  static const IconData settings = LucideIcons.settings;
   static const IconData radioOff = LucideIcons.circle;
   static const IconData radioOn = LucideIcons.circleDot;
   static const IconData privacy = LucideIcons.shieldAlert;
@@ -35,4 +34,7 @@ abstract final class AppIcons {
   static const IconData keyboard = LucideIcons.keyboard;
   static const IconData edit = LucideIcons.pencil;
   static const IconData calendar = LucideIcons.calendar;
+  static const IconData backup = LucideIcons.cloudUpload;
+  static const IconData protect = LucideIcons.shieldCheck;
+  static const IconData person = LucideIcons.user;
 }

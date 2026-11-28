@@ -28,14 +28,21 @@ abstract final class AppTheme {
     scrim: AppColors.scrim,
   );
 
-  static final _buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AppSizes.rButton),
-  );
+  static const _buttonShape = StadiumBorder();
 
   static const _buttonSize = Size(
     AppSizes.minTouch,
     AppSizes.buttonHeightSheet,
   );
+
+  /// Bóng mờ của ô nổi (việc kế tiếp, hộp lớn).
+  static const softShadow = [
+    BoxShadow(
+      color: AppColors.shadow,
+      blurRadius: AppSizes.elevationBlur,
+      offset: Offset(0, AppSizes.elevationOffset),
+    ),
+  ];
 
   static ThemeData light() {
     return ThemeData(
@@ -57,7 +64,8 @@ abstract final class AppTheme {
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: AppText.title.copyWith(color: AppColors.ink),
+        shape: const Border(bottom: BorderSide(color: AppColors.headerLine)),
+        titleTextStyle: AppText.screenTitle.copyWith(color: AppColors.ink),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -70,7 +78,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: _buttonSize,
           shape: _buttonShape,
-          side: const BorderSide(color: AppColors.line),
+          side: const BorderSide(color: AppColors.lineStrong),
           textStyle: AppText.button,
         ),
       ),
@@ -87,8 +95,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.rCard),
-          side: const BorderSide(color: AppColors.line),
+          borderRadius: BorderRadius.circular(AppSizes.rField),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -126,7 +133,7 @@ abstract final class AppTheme {
   );
 
   static OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppSizes.rButton),
+    borderRadius: BorderRadius.circular(AppSizes.rField),
     borderSide: BorderSide(color: color),
   );
 

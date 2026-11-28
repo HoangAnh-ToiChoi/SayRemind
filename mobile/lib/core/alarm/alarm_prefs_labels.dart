@@ -1,5 +1,5 @@
-import '../../../core/alarm/alarm_prefs.dart';
-import '../../../core/alarm/alarm_prefs_provider.dart';
+import 'alarm_prefs.dart';
+import 'alarm_prefs_provider.dart';
 
 /// Dòng phụ của mục Chuông báo thức.
 String soundLabel(AlarmPrefs prefs) {

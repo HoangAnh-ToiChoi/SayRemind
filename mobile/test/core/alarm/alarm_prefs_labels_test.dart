@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/alarm/alarm_prefs_provider.dart';
-import 'package:sayremind/screens/settings/helpers/alarm_prefs_labels.dart';
+import 'package:sayremind/core/alarm/alarm_prefs_labels.dart';
 
 void main() {
   const custom = AlarmSound.custom(title: 'Gió', path: '/p', sourceUri: 'u');

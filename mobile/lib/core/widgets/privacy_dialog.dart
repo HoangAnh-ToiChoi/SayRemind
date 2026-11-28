@@ -1,30 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../theme/app_sizes.dart';
-import '../constants/privacy.dart';
-import '../../../theme/app_icons.dart';
-import '../../../core/widgets/slide_in.dart';
+import '../../constants/privacy.dart';
+import '../../theme/app_sizes.dart';
+import 'slide_in.dart';
 
-class PrivacyTile extends StatelessWidget {
-  const PrivacyTile({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        onTap: () => showDialog<void>(
-          context: context,
-          builder: (_) => const SlideIn(child: PrivacyDialog()),
-        ),
-        leading: const Icon(AppIcons.privacy),
-        title: const Text('Chính sách quyền riêng tư'),
-        trailing: const Icon(AppIcons.next),
-      ),
-    );
-  }
-}
+/// Mở từ màn đăng nhập và Cài đặt.
+Future<void> showPrivacyDialog(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (_) => const SlideIn(child: PrivacyDialog()),
+);
 
 /// Tóm tắt dữ liệu app dùng; có địa chỉ trang đầy đủ thì cho sao chép.
 class PrivacyDialog extends StatelessWidget {

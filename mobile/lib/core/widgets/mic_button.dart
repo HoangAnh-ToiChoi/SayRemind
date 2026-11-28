@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_sizes.dart';
 import '../../theme/app_icons.dart';
+import '../../theme/app_sizes.dart';
+import '../../theme/app_text.dart';
 
-/// Nút "Nhấn và nói": hành động chính của danh sách và màn tóm tắt.
+/// Nút "Nhấn để nói": hành động chính của danh sách và màn tóm tắt.
 class MicButton extends StatelessWidget {
   const MicButton({super.key, required this.onPressed});
 
@@ -16,9 +17,11 @@ class MicButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         shape: const StadiumBorder(),
         minimumSize: const Size.fromHeight(AppSizes.micButtonHeight),
+        textStyle: AppText.subtitle,
+        iconSize: AppSizes.s24,
       ),
       icon: const Icon(AppIcons.mic),
-      label: const Text('Nhấn và nói'),
+      label: const Text('Nhấn để nói'),
     );
   }
 }
