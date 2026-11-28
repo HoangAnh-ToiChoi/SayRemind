@@ -15,7 +15,7 @@ void main() {
   List<String> ids(List<ReminderEntry> entries) =>
       entries.map((e) => e.reminder.id).toList();
 
-  test('chia nhóm và xếp theo giờ, lịch lỡ đứng đầu nhóm cuối', () {
+  test('việc kế tiếp tách riêng, không lặp lại bên dưới', () {
     final groups = group([
       reminderAt('maiMot', const Duration(days: 2)),
       reminderAt('toiNay', const Duration(hours: 8)),
@@ -24,12 +24,12 @@ void main() {
       reminderAt('tuan', const Duration(days: 3), repeat: Repeat.weekly),
     ]);
 
-    expect(ids(groups.today), ['chieuNay', 'toiNay']);
-    expect(ids(groups.upcoming), ['maiMot']);
-    expect(ids(groups.repeatingOrMissed), ['lo', 'tuan']);
-    expect(groups.repeatingOrMissed.first.missed, isTrue);
-    expect(groups.lastTitle, 'Lặp lại hoặc đã lỡ');
     expect(groups.next?.reminder.id, 'chieuNay');
+    expect(ids(groups.today), ['toiNay']);
+    expect(ids(groups.missed), ['lo']);
+    expect(groups.missed.single.missed, isTrue);
+    // Sắp tới gồm cả lịch lặp, xếp theo giờ
+    expect(ids(groups.upcoming), ['maiMot', 'tuan']);
   });
 
   test('lịch lặp tính theo lần kế tiếp', () {
@@ -40,10 +40,10 @@ void main() {
       reminderAt('quaRoi', const Duration(hours: -25), repeat: Repeat.daily),
     ]);
 
-    expect(ids(groups.today), ['conHomNay']);
-    expect(ids(groups.repeatingOrMissed), ['quaRoi']);
-    expect(groups.repeatingOrMissed.single.missed, isFalse);
-    expect(groups.lastTitle, 'Lặp lại');
+    expect(groups.next?.reminder.id, 'conHomNay');
+    expect(groups.today, isEmpty);
+    expect(ids(groups.upcoming), ['quaRoi']);
+    expect(groups.upcoming.single.missed, isFalse);
   });
 
   test('ranh giới ngày theo múi giờ, không theo UTC', () {
@@ -53,7 +53,7 @@ void main() {
       reminderAt('sauNuaDem', const Duration(hours: 12, minutes: 30)),
     ]);
 
-    expect(ids(groups.today), ['truocNuaDem']);
+    expect(groups.next?.reminder.id, 'truocNuaDem');
     expect(ids(groups.upcoming), ['sauNuaDem']);
   });
 
@@ -63,8 +63,7 @@ void main() {
       Reminder(id: 'xong', title: 'x', remindAt: testNow, done: true),
     ]);
 
-    expect(ids(groups.repeatingOrMissed), ['dungGio']);
-    expect(groups.lastTitle, 'Đã lỡ');
+    expect(ids(groups.missed), ['dungGio']);
     expect(groups.next, isNull);
   });
 

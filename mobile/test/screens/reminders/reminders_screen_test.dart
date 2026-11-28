@@ -39,9 +39,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SkeletonCard), findsWidgets);
-    expect(find.text('Lịch của bạn'), findsOneWidget);
-    expect(find.text('Thứ Bảy, 28/11'), findsOneWidget);
-    expect(find.text('Nhấn và nói'), findsOneWidget);
+    expect(find.text('Hôm nay'), findsOneWidget);
+    expect(find.text('Thứ Bảy, 28 tháng 11'), findsOneWidget);
+    expect(find.text('Nhấn để nói'), findsOneWidget);
   });
 
   testWidgets('rỗng', (tester) async {
@@ -87,10 +87,15 @@ void main() {
     await pumpApp(tester, testContainer(service: service));
     await tester.pumpAndSettle();
 
-    expect(find.text('Việc kế tiếp · còn 3 giờ'), findsOneWidget);
-    expect(find.text('Đi nha sĩ · 15:00'), findsOneWidget);
-    expect(find.text('HÔM NAY'), findsOneWidget);
-    expect(find.text('LẶP LẠI HOẶC ĐÃ LỠ'), findsOneWidget);
+    expect(find.text('VIỆC KẾ TIẾP'), findsOneWidget);
+    expect(find.text('còn 3 giờ'), findsOneWidget);
+    expect(find.text('15:00'), findsOneWidget);
+    // Việc kế tiếp chỉ nằm ở ô lớn, không lặp lại bên dưới
+    expect(find.text('Đi nha sĩ'), findsOneWidget);
+    expect(find.text('Hôm nay · Một lần'), findsOneWidget);
+    expect(find.text('Còn lại hôm nay'), findsNothing);
+    expect(find.text('Đã lỡ'), findsOneWidget);
+    expect(find.text('Sắp tới'), findsOneWidget);
     expect(find.text('Đã lỡ · Một lần'), findsOneWidget);
     expect(find.text('Hằng tháng'), findsOneWidget);
   });
@@ -171,7 +176,7 @@ void main() {
     await pumpApp(tester, testContainer(service: service));
     await tester.pumpAndSettle();
 
-    await tester.fling(find.text('HÔM NAY'), const Offset(0, 400), 1000);
+    await tester.fling(find.text('VIỆC KẾ TIẾP'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
     expect(service.calls, ['list', 'list']);
@@ -190,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReminderFormScreen), findsNothing);
 
-    await tester.tap(find.byTooltip('Thêm bằng tay'));
+    await tester.tap(find.byTooltip('Ghi lịch bằng tay'));
     await tester.pumpAndSettle();
     expect(find.text('Thêm lịch'), findsOneWidget);
   });
