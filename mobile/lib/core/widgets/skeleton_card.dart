@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_colors.dart';
-import '../../../theme/app_sizes.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
 
 /// Khung chờ cùng dáng với thẻ lịch.
 class SkeletonCard extends StatelessWidget {

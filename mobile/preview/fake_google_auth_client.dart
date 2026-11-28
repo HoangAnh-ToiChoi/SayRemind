@@ -18,4 +18,7 @@ class PreviewGoogleAuthClient implements GoogleAuthClient {
     }
     return 'preview-id-token';
   }
+
+  @override
+  Future<void> signOut() async {}
 }

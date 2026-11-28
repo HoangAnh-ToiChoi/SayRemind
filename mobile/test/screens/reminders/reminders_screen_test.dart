@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/screens/reminder_form/reminder_form_screen.dart';
-import 'package:sayremind/screens/reminders/widgets/skeleton_card.dart';
+import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../../preview/memory_reminder_store.dart';
@@ -128,6 +128,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.calls, ['list', 'delete nhaSi']);
     expect(find.text('Chưa có lịch nào'), findsOneWidget);
+  });
+
+  testWidgets('hộp xóa tay của lịch lặp nói mọi lần sau cũng mất', (
+    tester,
+  ) async {
+    final service = FakeReminderService([
+      reminderAt('a', const Duration(hours: 2), repeat: Repeat.weekly),
+    ]);
+    await pumpApp(tester, testContainer(service: service));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(Dismissible), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Lặp lại: Hằng tuần'), findsOneWidget);
+    expect(find.textContaining('mọi lần nhắc sau này'), findsOneWidget);
   });
 
   testWidgets('xóa lỗi mạng: thẻ ở lại, báo kèm thử lại', (tester) async {

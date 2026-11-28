@@ -112,7 +112,7 @@ class AlarmScheduler {
   /// thì vẫn đặt lần lặp kế tiếp.
   Future<void> silenceRinging() => _enqueue(() async {
     final ringing = await _gateway.ringingIds();
-    final known = await _scheduledOrEmpty();
+    final known = await _readScheduled() ?? const [];
     for (final id in ringing) {
       await _gateway.stop(id);
       for (final alarm in known.where((alarm) => alarm.id == id)) {
@@ -122,40 +122,47 @@ class AlarmScheduler {
     }
   });
 
-  // Danh sách hỏng không được chặn việc tắt chuông
-  Future<List<ScheduledAlarm>> _scheduledOrEmpty() async {
+  // Danh sách hỏng không được chặn việc tắt chuông; null là không đọc được
+  Future<List<ScheduledAlarm>?> _readScheduled() async {
     try {
       return await _gateway.scheduled();
     } on Object catch (error) {
       debugPrint('Không đọc được báo thức: ${error.runtimeType}');
-      return const [];
+      return null;
     }
   }
 
-  /// Trả giờ sẽ kêu lại.
-  Future<DateTime> snooze(ScheduledAlarm alarm) async {
+  /// Trả giờ sẽ kêu lại; null nếu báo thức đã bị hủy nên không đặt lại.
+  Future<DateTime?> snooze(ScheduledAlarm alarm) async {
     final at = _now.add(snoozeDuration);
     final later = alarm.copyWith(at: at, snoozed: true);
-    await _enqueue(() => _stopThenSet(alarm.id, later));
-    return at;
+    final kept = await _enqueue(() => _stopThenSet(alarm.id, later));
+    return kept ? at : null;
   }
 
-  /// Tắt chuông; lịch lặp thì đặt luôn lần kế tiếp.
-  Future<void> finish(ScheduledAlarm alarm) => _enqueue(
+  /// Tắt chuông; lịch lặp thì đặt luôn lần kế tiếp. Trả false nếu báo thức đã
+  /// bị hủy trước đó.
+  Future<bool> finish(ScheduledAlarm alarm) => _enqueue(
     () => _stopThenSet(alarm.id, followingAlarm(alarm, _now, _timezone)),
   );
 
   // Tắt được chuông mà đặt lại hỏng thì ném lỗi riêng: bấm lại cũng vô ích,
   // màn báo thức phải cho người dùng rời đi
-  Future<void> _stopThenSet(int id, ScheduledAlarm? next) async {
+  Future<bool> _stopThenSet(int id, ScheduledAlarm? next) async {
+    // Hỏi trước khi tắt vì tắt là xóa khỏi danh sách. Đang kêu vẫn còn trong
+    // đó; không còn nghĩa là đã bị hủy (đăng xuất, xóa tài khoản)
+    final known = await _readScheduled();
     await _gateway.stop(id);
-    if (next == null) return;
+    if (known != null && !known.any((alarm) => alarm.id == id)) return false;
+    if (next == null) return true;
     try {
+      if (known == null) throw StateError('Không rõ báo thức còn không');
       await _gateway.set(next);
     } on Object catch (error) {
       debugPrint('Không đặt lại được báo thức: ${error.runtimeType}');
       throw const AlarmRearmException();
     }
+    return true;
   }
 
   Future<ScheduledAlarm> scheduleTest() async {
@@ -170,10 +177,10 @@ class AlarmScheduler {
   }
 
   // Chạy lần lượt để hai lần đồng bộ không đan vào nhau
-  Future<void> _enqueue(Future<void> Function() task) {
+  Future<T> _enqueue<T>(Future<T> Function() task) {
     final result = _queue.then((_) async {
       await start();
-      await task();
+      return task();
     });
     _queue = result.then<void>((_) {}, onError: (_) {});
     return result;

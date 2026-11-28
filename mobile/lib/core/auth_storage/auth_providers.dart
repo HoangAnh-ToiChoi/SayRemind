@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../clock/clock_providers.dart';
 import 'auth_storage.dart';
 import 'secure_auth_storage.dart';
 
@@ -37,9 +38,50 @@ class AuthStatusNotifier extends Notifier<AuthStatus> {
   }
 }
 
-Future<AuthStatus> readInitialAuthStatus(AuthStorage storage) async {
+/// Server vừa từ chối cả phiên. Đang chờ xóa tài khoản (hoặc đăng xuất) thì
+/// đó là đã xóa: coi như đăng xuất để xóa máy, còn lại chỉ là hết phiên.
+final deadSessionProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    final storage = ref.read(authStorageProvider);
+    final auth = ref.read(authStatusProvider.notifier);
+    final now = ref.read(clockProvider)();
+    if (await _readPending(storage, now) == PendingCleanup.none) {
+      auth.markSessionExpired();
+      return;
+    }
+    try {
+      await storage.savePending(PendingCleanup.wipe);
+    } on PlatformException catch (error) {
+      debugPrint('Không ghi được cờ xóa: ${error.code}');
+    }
+    auth.markSignedOut();
+  };
+});
+
+Future<PendingCleanup> _readPending(AuthStorage storage, DateTime now) async {
   try {
-    if (await storage.read() != null) return AuthStatus.signedIn;
+    return await activePending(storage, now);
+  } on PlatformException catch (error) {
+    debugPrint('Không đọc được cờ xóa: ${error.code}');
+    return PendingCleanup.none;
+  }
+}
+
+Future<AuthStatus> readInitialAuthStatus(
+  AuthStorage storage, {
+  DateTime? now,
+}) async {
+  try {
+    final pending = await activePending(storage, now ?? DateTime.now().toUtc());
+    final tokens = await storage.read();
+    // Tắt app trước khi xóa xong. Mất token giữa lúc xóa tài khoản cũng vậy
+    if (pending == PendingCleanup.wipe ||
+        (pending == PendingCleanup.deleteAttempt && tokens == null)) {
+      await storage.savePending(PendingCleanup.wipe);
+      await storage.clear();
+      return AuthStatus.signedOut;
+    }
+    if (tokens != null) return AuthStatus.signedIn;
     // Đăng xuất thì xóa cả chủ dữ liệu, nên còn chủ nghĩa là phiên đã chết
     final owner = await storage.readOwner();
     return owner == null ? AuthStatus.signedOut : AuthStatus.expired;

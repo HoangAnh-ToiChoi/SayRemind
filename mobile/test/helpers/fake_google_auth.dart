@@ -17,6 +17,16 @@ class FakeGoogleAuth implements GoogleAuthClient {
     calls++;
     return result();
   }
+
+  int signOuts = 0;
+  Exception? signOutFailure;
+
+  @override
+  Future<void> signOut() async {
+    signOuts++;
+    final error = signOutFailure;
+    if (error != null) throw error;
+  }
 }
 
 class FakeAuthService implements AuthService {
@@ -29,6 +39,32 @@ class FakeAuthService implements AuthService {
   Future<AuthTokens> Function() result;
   String userId = 'user-1';
   final List<String> idTokens = [];
+
+  /// Các lệnh `logout`, `delete` đã nhận.
+  final List<String> calls = [];
+
+  /// Khác null thì [logout], [deleteAccount] ném lỗi này.
+  Exception? failure;
+
+  /// Khác null thì [logout], [deleteAccount] chờ nó xong.
+  Future<void>? gate;
+
+  /// Chạy khi có lời gọi, để chen việc khác vào giữa chừng.
+  void Function()? onCall;
+
+  @override
+  Future<void> logout() => _call('logout');
+
+  @override
+  Future<void> deleteAccount() => _call('delete');
+
+  Future<void> _call(String name) async {
+    calls.add(name);
+    onCall?.call();
+    await gate;
+    final error = failure;
+    if (error != null) throw error;
+  }
 
   @override
   Future<LoginResult> loginWithGoogle(String idToken) async {

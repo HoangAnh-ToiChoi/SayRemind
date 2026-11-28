@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import '../core/auth_storage/auth_storage.dart';
@@ -7,6 +9,7 @@ import 'api_exception.dart';
 const _authHeader = 'Authorization';
 const _retriedKey = 'retriedAfterRefresh';
 const _refreshPath = '/auth/refresh';
+const _accountPath = '/auth/me';
 const _publicPaths = {'/auth/google', _refreshPath};
 // Gửi lại cũng vô ích: giữ token này thì người dùng kẹt, phải đăng nhập lại
 const _rejectedCodes = {'ACCESS_TOKEN_INVALID', 'ACCESS_TOKEN_MISSING'};
@@ -23,7 +26,9 @@ class TokenRefreshInterceptor extends Interceptor {
   });
 
   final AuthStorage storage;
-  final void Function() onSignedOut;
+
+  /// Được chờ: trạng thái phải đổi xong trước khi lỗi tới nơi gọi.
+  final FutureOr<void> Function() onSignedOut;
 
   /// Dio chính, dùng để gửi lại request.
   final Dio client;
@@ -71,7 +76,15 @@ class TokenRefreshInterceptor extends Interceptor {
         code == 'ACCESS_TOKEN_EXPIRED' && options.extra[_retriedKey] != true;
     try {
       if (_rejectedCodes.contains(code)) await _endRejectedSession(sentHeader);
+      // Chính lệnh xóa tài khoản phải refresh: refresh đó bỏ cờ chờ, mà lệnh
+      // sắp gửi lại vẫn cần cờ phòng khi mất câu trả lời hay tắt app
+      final attemptAt = _isAccountDelete(options)
+          ? await storage.readAttemptAt()
+          : null;
       if (!canRefresh || !await _renewFor(sentHeader)) return handler.next(err);
+      if (attemptAt != null) {
+        await storage.savePending(PendingCleanup.deleteAttempt, at: attemptAt);
+      }
       options.extra[_retriedKey] = true;
       options.headers.remove(_authHeader);
       handler.resolve(await client.fetch<Object?>(options));
@@ -81,6 +94,9 @@ class TokenRefreshInterceptor extends Interceptor {
       handler.next(DioException(requestOptions: options, error: error));
     }
   }
+
+  bool _isAccountDelete(RequestOptions options) =>
+      options.method == 'DELETE' && options.path == _accountPath;
 
   /// Token chỉ đi tới đúng máy chủ của mình, kể cả khi request dùng URL đầy đủ.
   bool _needsToken(RequestOptions options) {
@@ -100,7 +116,7 @@ class TokenRefreshInterceptor extends Interceptor {
     }
     final latest = await storage.read();
     if (latest == null) {
-      onSignedOut();
+      await onSignedOut();
       return false;
     }
     // Khác phiên thì bỏ: không chạy lệnh của tài khoản cũ bằng tài khoản mới
@@ -131,6 +147,8 @@ class TokenRefreshInterceptor extends Interceptor {
     // Đăng xuất / đăng nhập lại trong lúc chờ thì bỏ cặp vừa nhận
     if (!await _isCurrent(tokens)) return;
     await storage.save(fresh);
+    // Server chỉ cấp token mới khi tài khoản còn
+    await forgetDeleteAttempt(storage);
     if (tokens.accessToken != _rotatedTo) _rotatedHeaders.clear();
     _rotatedHeaders.add(_bearer(tokens.accessToken));
     _rotatedTo = fresh.accessToken;
@@ -141,13 +159,13 @@ class TokenRefreshInterceptor extends Interceptor {
     // Phản hồi trễ của phiên cũ không được đăng xuất phiên mới
     if (tokens != null && sentHeader != _bearer(tokens.accessToken)) return;
     await storage.clear();
-    onSignedOut();
+    await onSignedOut();
   }
 
   Future<void> _endSession(AuthTokens used) async {
     if (!await _isCurrent(used)) return;
     await storage.clear();
-    onSignedOut();
+    await onSignedOut();
   }
 
   Future<bool> _isCurrent(AuthTokens used) async {

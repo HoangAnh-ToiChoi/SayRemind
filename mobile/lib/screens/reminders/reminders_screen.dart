@@ -10,7 +10,7 @@ import 'widgets/bottom_actions.dart';
 import 'widgets/empty_reminders.dart';
 import 'widgets/list_header.dart';
 import 'widgets/reminder_list.dart';
-import 'widgets/skeleton_card.dart';
+import '../../core/widgets/skeleton_card.dart';
 
 const _errorTitle = 'Không tải được lịch mới';
 

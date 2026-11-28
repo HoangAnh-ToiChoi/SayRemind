@@ -40,6 +40,30 @@ Map<String, Object?> fakeAiCommand(
   };
 }
 
+/// Trả `{text, items}` đúng dạng POST /api/ai/summary, gồm các lịch kêu hôm
+/// nay (giờ của trình duyệt).
+Map<String, Object?> fakeAiSummary(
+  List<Map<String, Object?>> rows,
+  DateTime now,
+) {
+  final today = now.toLocal();
+  final items = [
+    for (final row in rows)
+      if (DateTime.parse('${row['remind_at']}').toLocal() case final at
+          when at.year == today.year &&
+              at.month == today.month &&
+              at.day == today.day)
+        {'id': row['id'], 'title': row['title'], 'time': row['remind_at']},
+  ];
+  final titles = items.map((item) => item['title']).join(', ');
+  return {
+    'text': items.isEmpty
+        ? 'Hôm nay bạn không có lịch nào.'
+        : 'Hôm nay bạn có ${items.length} việc: $titles.',
+    'items': items,
+  };
+}
+
 /// Giờ hẹn là 15:00 ngày mai; câu có "hôm qua" thì ra giờ đã qua để thử cảnh
 /// báo, có "hằng ngày" thì lặp.
 Map<String, Object?> _create(String text, String said, DateTime now) {

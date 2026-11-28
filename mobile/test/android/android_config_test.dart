@@ -39,6 +39,20 @@ void main() {
     expect(queries, contains('android.speech.RecognitionService'));
   });
 
+  test('hai receiver hẹn thông báo được khai và không mở cho app khác', () {
+    for (final name in [
+      'ScheduledNotificationReceiver',
+      'ScheduledNotificationBootReceiver',
+    ]) {
+      final receiver = tagWith(
+        manifest,
+        'com.dexterous.flutterlocalnotifications.$name',
+      );
+
+      expect(receiver, contains('android:exported="false"'), reason: name);
+    }
+  });
+
   for (final section in ['cloud-backup', 'device-transfer']) {
     test('$section không mang theo token, bản lưu và file', () {
       final rules = read('res/xml/data_extraction_rules.xml');

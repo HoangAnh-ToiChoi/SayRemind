@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../format/date_labels.dart';
+import '../recurrence/next_occurrence.dart';
 import 'status_banner.dart';
 
 /// Hỏi lại trước khi xóa một lịch. Trả true khi người dùng bấm Xóa.
@@ -9,12 +11,14 @@ Future<bool> confirmDeleteReminder(
   BuildContext context, {
   required String title,
   required String when,
+  required Repeat repeat,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => DeleteReminderDialog(
       title: title,
       when: when,
+      repeat: repeat,
       onKeep: () => Navigator.pop(context, false),
       onDelete: () => Navigator.pop(context, true),
     ),
@@ -28,16 +32,22 @@ class DeleteReminderDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.when,
+    required this.repeat,
     required this.onKeep,
     required this.onDelete,
+    this.heard,
     this.busy = false,
     this.error,
   });
 
   final String title;
   final String when;
+  final Repeat repeat;
   final VoidCallback onKeep;
   final VoidCallback onDelete;
+
+  /// Câu người dùng đã nói, khi hộp mở từ thẻ giọng nói.
+  final String? heard;
 
   /// Đang xóa: khóa hai nút.
   final bool busy;
@@ -47,6 +57,8 @@ class DeleteReminderDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final message = error;
+    final said = heard;
+    final muted = text.bodySmall?.copyWith(color: AppColors.inkMuted);
     return Dialog(
       insetPadding: const EdgeInsets.all(AppSizes.s24),
       child: SingleChildScrollView(
@@ -56,6 +68,7 @@ class DeleteReminderDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSizes.s16,
           children: [
+            if (said != null) Text('Bạn nói: "$said"', style: muted),
             const CircleAvatar(
               radius: AppSizes.s24,
               backgroundColor: AppColors.dangerSoft,
@@ -74,9 +87,16 @@ class DeleteReminderDialog extends StatelessWidget {
               ),
               style: text.bodyMedium,
             ),
+            Text('Lặp lại: ${repeatLabel(repeat)}', style: text.bodyMedium),
+            // "Xóa lịch ngày mai" của lịch lặp là mất cả chuỗi, phải nói trước
+            if (repeat != Repeat.none)
+              Text(
+                'Xóa sẽ bỏ cả mọi lần nhắc sau này, không chỉ lần này.',
+                style: text.bodyMedium?.copyWith(color: AppColors.dangerInk),
+              ),
             Text(
               'Báo thức của lịch này cũng bị hủy. Không hoàn tác được.',
-              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+              style: muted,
             ),
             if (message != null) StatusBanner(message: message),
             Row(

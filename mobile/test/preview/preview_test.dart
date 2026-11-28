@@ -6,11 +6,14 @@ import 'package:sayremind/core/speech/speech_input.dart';
 import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_client.dart';
 import 'package:sayremind/services/api_exception.dart';
+import 'package:sayremind/services/auth_service.dart';
+import 'package:sayremind/services/settings_service.dart';
 import 'package:sayremind/services/reminder_service.dart';
 
 import '../../preview/fake_api_adapter.dart';
 import '../../preview/fake_auth_storage.dart';
 import '../../preview/fake_google_auth_client.dart';
+import '../../preview/fake_reminders_backend.dart';
 import '../../preview/fake_speech_input.dart';
 import '../../preview/preview_options.dart';
 import '../../preview/speech_panel.dart';
@@ -218,6 +221,83 @@ void main() {
       final last = events.whereType<SpeechWords>().last;
       expect((last.text, last.isFinal), ('mai họp', true));
       expect(find.byType(TextField), findsNothing);
+    });
+  });
+
+  group('tóm tắt, cài đặt và tài khoản giả', () {
+    test('đọc ?delete=fail và ?unsent=1', () {
+      PreviewOptions read(String query) =>
+          PreviewOptions.fromUri(Uri.parse('http://x/?$query'));
+
+      expect(read('delete=fail').deleteFails, isTrue);
+      expect(read('unsent=1').unsent, isTrue);
+      expect(read('').deleteFails, isFalse);
+      expect(read('').unsent, isFalse);
+    });
+
+    test('cài đặt sửa được và nhớ trong phiên xem thử', () async {
+      final service = ApiSettingsService(build(PreviewState.data));
+
+      await service.update({'summary_time': '06:30'});
+
+      expect((await service.get()).summaryTime, '06:30');
+    });
+
+    test('tóm tắt đọc được bằng service thật', () async {
+      final data = await ApiAiService(build(PreviewState.data)).summary('UTC');
+      final empty = await ApiAiService(build(PreviewState.empty))
+          .summary('UTC');
+
+      expect(data.text, startsWith('Hôm nay bạn'));
+      expect(empty.items, isEmpty);
+    });
+
+    test('?ai=down cũng làm tóm tắt lỗi', () async {
+      final service = ApiAiService(
+        ApiClient(
+          storage: MemoryAuthStorage(signedIn: true),
+          onSignedOut: () {},
+          baseUrl: 'https://preview.invalid/api',
+          adapter: PreviewApiAdapter(
+            PreviewState.data,
+            ai: PreviewAi.down,
+            latency: Duration.zero,
+          ),
+        ),
+      );
+
+      await expectLater(service.summary('UTC'), throwsA(isA<ApiException>()));
+    });
+
+    test('đăng xuất, xóa tài khoản thành công và thất bại', () async {
+      final ok = ApiAuthService(build(PreviewState.data));
+      await ok.logout();
+      await ok.deleteAccount();
+
+      final failing = ApiAuthService(
+        ApiClient(
+          storage: MemoryAuthStorage(signedIn: true),
+          onSignedOut: () {},
+          baseUrl: 'https://preview.invalid/api',
+          adapter: PreviewApiAdapter(
+            PreviewState.data,
+            deleteFails: true,
+            latency: Duration.zero,
+          ),
+        ),
+      );
+      await expectLater(failing.deleteAccount(), throwsA(isA<ApiException>()));
+    });
+
+    test('?unsent=1: nút Xong giả giữ nguyên trong hàng chờ', () async {
+      final service = ApiReminderService(build(PreviewState.data));
+
+      await expectLater(
+        service.markDone(unsentDoneId),
+        throwsA(
+          isA<ApiException>().having((e) => e.isTemporary, 'tạm thời', isTrue),
+        ),
+      );
     });
   });
 

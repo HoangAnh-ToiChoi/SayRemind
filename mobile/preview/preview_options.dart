@@ -18,6 +18,8 @@ class PreviewOptions {
     this.ring = false,
     this.ai = PreviewAi.ok,
     this.mic = PreviewMic.ok,
+    this.deleteFails = false,
+    this.unsent = false,
   });
 
   factory PreviewOptions.fromUri(Uri uri) {
@@ -31,6 +33,8 @@ class PreviewOptions {
       ring: query['ring'] == '1',
       ai: PreviewAi.values.asNameMap()[query['ai']] ?? PreviewAi.ok,
       mic: PreviewMic.values.asNameMap()[query['mic']] ?? PreviewMic.ok,
+      deleteFails: query['delete'] == 'fail',
+      unsent: query['unsent'] == '1',
     );
   }
 
@@ -48,4 +52,10 @@ class PreviewOptions {
 
   final PreviewAi ai;
   final PreviewMic mic;
+
+  /// `?delete=fail`: xóa tài khoản bị server từ chối.
+  final bool deleteFails;
+
+  /// `?unsent=1`: còn một nút Xong chưa gửi được (thử hộp đăng xuất).
+  final bool unsent;
 }

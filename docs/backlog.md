@@ -17,3 +17,4 @@
 - 2026-11-28 · Khởi động lại máy trễ hơn 15 phút thì gói alarm bỏ báo thức, chỉ biết khi mở app (androidStaleAfter) · giữ nguyên vì spec cho phép báo "lỡ hẹn" lúc mở app; chủ dự án có thể đổi.
 - 2026-11-28 · Thông báo của chuông đang kêu không có nút tắt · cố ý để lịch lặp được đặt lần kế tiếp từ màn báo thức.
 - 2026-11-28 · Thông báo trên màn khóa hiện tên lịch và ghi chú · chưa có tùy chọn ẩn nội dung riêng tư.
+- 2026-11-28 · Mở chính sách quyền riêng tư bằng trình duyệt từ màn Cài đặt (cần thêm gói url_launcher) · chưa có trang công khai; hiện app hiện bản tóm tắt và cho sao chép địa chỉ.

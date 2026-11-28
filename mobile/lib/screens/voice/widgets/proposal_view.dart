@@ -44,6 +44,7 @@ class ProposalView extends StatelessWidget {
       ),
       DeleteCard(:final reminder) => DeleteCardView(
         key: ObjectKey(card),
+        heard: heard,
         reminder: reminder,
         onKeep: onClose,
         onDeleted: () => onFinished('Đã xóa lịch.'),

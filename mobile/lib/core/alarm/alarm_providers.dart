@@ -6,6 +6,7 @@ import '../clock/clock_providers.dart';
 import '../format/date_labels.dart';
 import '../local_db/local_db_providers.dart';
 import '../notifications/notification_providers.dart';
+import '../session/local_data_wiper.dart';
 import '../timezone/device_timezone.dart';
 import 'alarm_gateway.dart';
 import 'alarm_package_gateway.dart';
@@ -31,7 +32,10 @@ final alarmBootstrapProvider = Provider<void>((ref) {
   final scheduler = ref.watch(alarmSchedulerProvider);
   final notifier = ref.watch(localNotifierProvider);
   final clock = ref.watch(wallClockProvider);
+  final wiped = ref.read(startupWipeProvider.future);
   unawaited(() async {
+    // Vừa xóa dữ liệu còn sót thì không được báo lỡ hẹn của người cũ
+    if (await wiped) return;
     for (final alarm in await scheduler.start()) {
       final time = fullDateTimeLabel(clock.wallTimeOf(alarm.at));
       await notifier.show(

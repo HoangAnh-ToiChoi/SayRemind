@@ -2,6 +2,9 @@
 abstract interface class GoogleAuthClient {
   /// Trả null khi người dùng tự hủy; lỗi thật ném [GoogleAuthException].
   Future<String?> requestIdToken();
+
+  /// Quên tài khoản đã chọn, để lần đăng nhập sau được chọn lại.
+  Future<void> signOut();
 }
 
 class GoogleAuthException implements Exception {

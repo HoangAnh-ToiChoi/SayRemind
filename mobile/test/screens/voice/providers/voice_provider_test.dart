@@ -306,6 +306,20 @@ void main() {
     expect(ai.sent.single.$1, 'mai họp');
   });
 
+  for (final action in ['delete', 'update']) {
+    test('$action: tải lại để tra lịch mà lỗi thì báo lỗi mạng', () async {
+      ai.proposal = action == 'delete'
+          ? deleteProposal('moi')
+          : updateProposal('moi');
+      await open();
+      reminders.failure = ApiException.network;
+
+      await say('x');
+
+      expect((card() as AnswerCard).text, ApiException.network.message);
+    });
+  }
+
   test('rời màn lúc đang nghe thì tắt micro', () async {
     await open();
 

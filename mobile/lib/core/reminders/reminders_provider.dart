@@ -7,8 +7,10 @@ import '../../services/api_exception.dart';
 import '../../services/reminder_service.dart';
 import '../alarm/alarm_providers.dart';
 import '../auth_storage/auth_providers.dart';
+import '../auth_storage/auth_storage.dart';
 import '../local_db/local_db_providers.dart';
 import '../local_db/reminder_cache.dart';
+import '../notifications/notification_providers.dart';
 import 'fetch_reminders.dart';
 import 'reminder.dart';
 import 'reminder_mutations.dart';
@@ -84,8 +86,16 @@ class RemindersNotifier extends AsyncNotifier<RemindersState>
     }
   }
 
-  Future<List<Reminder>> _fetch(ReminderCache cache, int generation) =>
-      fetchReminders(service, cache, generation, () => _changes);
+  Future<List<Reminder>> _fetch(ReminderCache cache, int generation) {
+    final storage = ref.read(authStorageProvider);
+    return fetchReminders(
+      service,
+      cache,
+      generation,
+      () => _changes,
+      onAccountAlive: () => forgetDeleteAttempt(storage),
+    );
+  }
 
   void _arm(List<Reminder> items) {
     // Hết phiên thì danh sách ở đây rỗng hoặc dở dang: đồng bộ theo nó sẽ hủy
@@ -93,6 +103,7 @@ class RemindersNotifier extends AsyncNotifier<RemindersState>
     if (!ref.mounted || ref.read(authStatusProvider) != AuthStatus.signedIn) {
       return;
     }
+    unawaited(ref.read(summaryNotificationSchedulerProvider).reschedule());
     unawaited(
       ref.read(alarmSchedulerProvider).syncAll(items).catchError((
         Object error,

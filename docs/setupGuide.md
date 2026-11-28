@@ -88,7 +88,10 @@ flutter build web -t preview/main_preview.dart --no-web-resources-cdn
 node preview/serve.mjs
 ```
 
-Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, `?login=fail` (thử lỗi đăng nhập), `?cache=1` (máy đã có bản lưu, dùng cùng `state=error`). Thêm / sửa / xóa chạy thật trong bộ nhớ, tải lại trang là về dữ liệu mẫu, ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
+Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, `?login=fail` (thử lỗi đăng nhập), `?cache=1` (máy đã có bản lưu, dùng cùng `state=error`), `?ring=1` (mở lúc chuông đang kêu), `?ai=ok|down|quota|offline` (cả câu nói lẫn tóm tắt; `?ai=down&cache=1` thử đọc lịch lưu trên máy), `?mic=ok|denied|silent|unavailable`, `?delete=fail` (xóa tài khoản lỗi), `?unsent=1` (còn nút Xong chưa gửi, thử hộp đăng xuất). Màn tóm tắt: `#/summary`. Thêm / sửa / xóa chạy thật trong bộ nhớ, tải lại trang là về dữ liệu mẫu, ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
+
+## Chính sách quyền riêng tư
+Màn Cài đặt có bản tóm tắt. Có trang đầy đủ rồi thì truyền thêm `--dart-define=PRIVACY_POLICY_URL=https://...` lúc build để hiện địa chỉ và nút sao chép.
 
 ## Build bản release
 Bản release bắt buộc dùng HTTPS: thiếu `API_BASE_URL` hoặc URL không phải `https://` thì app ném lỗi ngay lúc khởi động.
@@ -138,11 +141,16 @@ Bắt buộc trên máy thật trước mỗi bản phát hành, ít nhất mộ
 - [ ] Bật máy bay rồi bấm Xong: mở mạng, kéo làm mới, server nhận done.
 - [ ] Khởi động lại máy trước giờ hẹn (không mở app): vẫn kêu.
 - [ ] Khởi động lại máy, bật lên trễ không quá 15 phút so với giờ hẹn: vẫn kêu.
+- [ ] Bật tóm tắt sáng, tắt máy nhiều ngày qua vài giờ tóm tắt, bật lại (không mở app): thông báo tóm tắt cũ của các ngày đã qua không bắn dồn một lượt.
 - [ ] Đổi múi giờ máy sau khi đã đặt lịch, mở lại app, thoát ra: chuông vẫn kêu đúng mốc giờ cũ.
 - [ ] Android 13 trở lên: màn "Kiểm tra báo thức" hiện "Báo thức đúng giờ" là đã bật.
 - [ ] Tắt máy qua giờ hẹn hơn 15 phút, bật lại, mở app: có thông báo "Bạn đã lỡ: …", không kêu chuông.
 - [ ] Chế độ tiết kiệm pin: vẫn kêu đúng phút.
-- [ ] Đăng xuất: không còn báo thức nào kêu, thông báo bị xóa. (Bản hiện tại chưa có nút đăng xuất trong app; kiểm khi màn Cài đặt có nút.)
+- [ ] Đăng xuất (Cài đặt), cả lúc đang có chuông kêu: không còn báo thức nào kêu, thông báo bị xóa, kể cả tóm tắt sáng đã hẹn; đăng nhập lại được chọn tài khoản Google.
+- [ ] Xóa tài khoản lúc tắt mạng: báo lỗi, lịch và báo thức còn nguyên. Mở mạng xóa lại: máy sạch, về màn đăng nhập.
+- [ ] Tóm tắt sáng: đặt giờ nhắc sau 2 phút, tắt app hẳn: có thông báo liệt kê việc hôm nay; chạm vào mở màn tóm tắt và đọc to (thử cả khi app đang tắt hẳn).
+- [ ] Khởi động lại máy trước giờ tóm tắt (không mở app): thông báo vẫn hiện.
+- [ ] Đổi giờ nhắc hoặc tắt tóm tắt: không còn thông báo ở giờ cũ.
 - [ ] Hết phiên (thu hồi phiên ở server, ví dụ xóa dòng trong `user_sessions` rồi chờ access token hết hạn): màn đăng nhập báo hết phiên, báo thức đã đặt vẫn kêu, kể cả sau khi tắt mở app; Xong / Hoãn chạy, lịch lặp được đặt lần kế tiếp.
 - [ ] Sau khi hết phiên, đăng nhập lại đúng tài khoản: nút Xong bấm lúc hết phiên được gửi lên server. Đăng nhập tài khoản khác: không còn lịch, báo thức nào của người trước.
 - [ ] Gửi broadcast `com.gdelataillade.alarm.ACTION_STOP` bằng `adb shell am broadcast` lúc đang kêu (kèm `-n <package>/com.gdelataillade.alarm.alarm.AlarmReceiver`, máy không root): bị từ chối, chuông vẫn kêu.

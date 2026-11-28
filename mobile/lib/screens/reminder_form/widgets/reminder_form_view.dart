@@ -53,6 +53,7 @@ class ReminderFormView extends ConsumerWidget {
         when: fullDateTimeLabel(
           ref.read(wallClockProvider).wallTimeOf(reminder.remindAt),
         ),
+        repeat: reminder.repeat,
       );
       if (confirmed && context.mounted) await run(notifier.delete);
     }

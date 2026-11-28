@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../constants/routes.dart';
+import '../../../core/widgets/mic_button.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 
@@ -43,17 +44,7 @@ class BottomActions extends StatelessWidget {
                 icon: const Icon(Icons.add_rounded),
               ),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => context.push(Routes.voice),
-                  style: FilledButton.styleFrom(
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(
-                      AppSizes.micButtonHeight,
-                    ),
-                  ),
-                  icon: const Icon(Icons.mic_none_rounded),
-                  label: const Text('Nhấn và nói'),
-                ),
+                child: MicButton(onPressed: () => context.push(Routes.voice)),
               ),
             ],
           ),

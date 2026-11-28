@@ -10,6 +10,9 @@ typedef FakeResult = ({
 
 const _basePath = '/api/reminders';
 
+/// Nút Xong giả không bao giờ gửi được, cho `?unsent=1`.
+const unsentDoneId = 'preview-unsent';
+
 FakeResult _ok(Object? data) =>
     (status: 200, data: data, error: null, message: 'OK');
 
@@ -78,6 +81,10 @@ class FakeRemindersBackend {
   }
 
   FakeResult _markDone(String id) {
+    // Lỗi tạm thời: app giữ nút Xong trong hàng chờ
+    if (id == unsentDoneId) {
+      return _fail(503, 'SERVER_BUSY', 'Máy chủ đang bận.');
+    }
     final index = _indexOf(id);
     if (index < 0) return _notFound();
     if (_rows[index]['repeat'] != 'none') {
