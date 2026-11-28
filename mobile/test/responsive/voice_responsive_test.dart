@@ -98,7 +98,7 @@ void main() {
     await open(tester, gateway: gateway);
 
     expectUsable(tester, button('Cho phép micro'));
-    await expectReachable(tester, find.textContaining('SayRemind cần micro'));
+    await expectReachable(tester, find.textContaining('để SayRemind nghe'));
   });
 
   testOnPhones('thẻ tạo: nút Lưu dùng được, tới được mọi ô', (

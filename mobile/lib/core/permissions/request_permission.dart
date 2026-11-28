@@ -20,7 +20,7 @@ Future<void> requestPermission(
     messenger.showSnackBar(
       const SnackBar(
         content: Text(
-          'Không mở được. Hãy bật trong Cài đặt của máy, mục SayRemind.',
+          'Chưa mở được. Bạn bật trong Cài đặt của máy, mục SayRemind nhé.',
         ),
       ),
     );

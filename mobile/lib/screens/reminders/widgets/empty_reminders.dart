@@ -26,13 +26,12 @@ class EmptyReminders extends StatelessWidget {
             ),
           ),
           Text(
-            'Chưa có lịch nào',
+            'Bạn chưa có lịch nào',
             textAlign: TextAlign.center,
             style: text.titleLarge,
           ),
           Text(
-            'Bấm nút bên dưới rồi nói như nói với bạn bè: '
-            '“tối nay 8 giờ gọi cho mẹ”.',
+            'Bấm phía dưới để sắp xếp thời gian của bạn nhé.',
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
           ),

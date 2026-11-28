@@ -48,7 +48,7 @@ void main() {
     await pumpApp(tester, testContainer(service: FakeReminderService()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có lịch nào'), findsOneWidget);
+    expect(find.text('Bạn chưa có lịch nào'), findsOneWidget);
     expect(find.byType(SkeletonCard), findsNothing);
   });
 
@@ -132,7 +132,7 @@ void main() {
     await tester.tap(find.text('Xóa'));
     await tester.pumpAndSettle();
     expect(service.calls, ['list', 'delete nhaSi']);
-    expect(find.text('Chưa có lịch nào'), findsOneWidget);
+    expect(find.text('Bạn chưa có lịch nào'), findsOneWidget);
   });
 
   testWidgets('hộp xóa tay của lịch lặp nói mọi lần sau cũng mất', (
@@ -168,7 +168,7 @@ void main() {
     service.failure = null;
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa có lịch nào'), findsOneWidget);
+    expect(find.text('Bạn chưa có lịch nào'), findsOneWidget);
   });
 
   testWidgets('kéo xuống làm mới', (tester) async {

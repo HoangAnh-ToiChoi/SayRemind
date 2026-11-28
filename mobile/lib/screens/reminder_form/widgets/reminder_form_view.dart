@@ -99,7 +99,7 @@ class ReminderFormView extends ConsumerWidget {
                         textInputAction: TextInputAction.next,
                         onChanged: notifier.setTitle,
                         decoration: InputDecoration(
-                          hintText: 'Ví dụ: Gọi cho mẹ',
+                          hintText: 'Bạn muốn được nhắc việc gì?',
                           errorText: form.titleError,
                           counterText: '',
                         ),

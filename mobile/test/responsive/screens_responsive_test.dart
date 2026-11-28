@@ -102,7 +102,7 @@ void main() {
   testOnPhones('danh sách rỗng', (tester, size) async {
     await open(tester, service: FakeReminderService());
 
-    await expectReachable(tester, find.text('Chưa có lịch nào'));
+    await expectReachable(tester, find.text('Bạn chưa có lịch nào'));
     expectUsable(tester, find.text('Nhấn để nói'));
   });
 

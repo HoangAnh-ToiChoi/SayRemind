@@ -163,7 +163,7 @@ describe('POST /api/ai/command — 4 action', () => {
 
   it('answer → answer', async () => {
     const { json } = await command();
-    assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Bạn muốn nhắc lúc mấy giờ? Hãy nói lại cả câu kèm giờ.' } });
+    assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Bạn muốn được nhắc lúc mấy giờ? Nói lại cả câu giúp nhé.' } });
   });
 
   for (const [name, args] of [['update_reminder', { title: 'x' }], ['delete_reminder', {}]]) {
@@ -171,7 +171,7 @@ describe('POST /api/ai/command — 4 action', () => {
       toolResult = { name, args: { ...args, id: 'id-bia-ra' } };
       const { status, json } = await command();
       assert.equal(status, 200);
-      assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Chưa rõ bạn muốn nói lịch nào. Hãy nói lại kèm tên lịch.' } });
+      assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Bạn đang nói tới lịch nào vậy? Nói lại kèm tên lịch nhé.' } });
     });
   }
 });

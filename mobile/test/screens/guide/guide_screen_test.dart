@@ -148,10 +148,10 @@ void main() {
 
     usable('Tiếp theo');
     usable('Bỏ qua');
-    await lastPoint('Không tiện nói');
+    await lastPoint('không tiện nói');
     await tap(tester, 'Tiếp theo');
     usable('Tiếp theo');
-    await lastPoint('Cũng nói được');
+    await lastPoint('Muốn đổi, xóa');
     await tap(tester, 'Tiếp theo');
     usable('Bắt đầu dùng');
     await lastPoint('một lần để chắc máy kêu được');

@@ -6,7 +6,7 @@ import 'sound_wave.dart';
 import 'voice_buttons.dart';
 import 'voice_page.dart';
 
-const _example = 'Ví dụ: "Chiều mai 3 giờ nhắc tôi đi nha sĩ"';
+const _invite = 'Bạn cứ nói tự nhiên nhé.';
 
 class ListeningView extends StatelessWidget {
   const ListeningView({
@@ -38,7 +38,7 @@ class ListeningView extends StatelessWidget {
         Text('Đang nghe…', style: text.titleMedium),
         if (state.text.isEmpty)
           Text(
-            _example,
+            _invite,
             textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
           )

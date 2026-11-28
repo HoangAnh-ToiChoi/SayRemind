@@ -11,7 +11,7 @@ class ApiException implements Exception {
   static const unknownCode = 'UNKNOWN_ERROR';
 
   static const network = ApiException(
-    message: 'Không kết nối được máy chủ. Hãy kiểm tra mạng.',
+    message: 'Chưa kết nối được máy chủ. Bạn xem lại mạng nhé.',
     code: networkCode,
   );
 

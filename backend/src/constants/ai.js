@@ -40,11 +40,11 @@ const ANSWER_KINDS = Object.freeze({ SCHEDULE: 've_lich', CLARIFY: 'hoi_lai', OU
 
 // App không nhớ câu trước nên câu hỏi lại phải đề nghị nói cả câu
 const CLARIFY_REPLIES = Object.freeze({
-  thieu_gio: 'Bạn muốn nhắc lúc mấy giờ? Hãy nói lại cả câu kèm giờ.',
-  sang_hay_chieu: 'Buổi sáng hay buổi chiều tối? Hãy nói lại cả câu kèm buổi.',
-  chon_lich: 'Chưa rõ bạn muốn nói lịch nào. Hãy nói lại kèm tên lịch.',
-  nhieu_viec: 'Bạn nói từng việc một nhé.',
-  lap_chua_ho_tro: 'Chỉ lặp được hằng ngày, hằng tuần hoặc hằng tháng.',
+  thieu_gio: 'Bạn muốn được nhắc lúc mấy giờ? Nói lại cả câu giúp nhé.',
+  sang_hay_chieu: 'Bạn muốn nhắc buổi sáng hay chiều tối? Nói lại cả câu kèm buổi nhé.',
+  chon_lich: 'Bạn đang nói tới lịch nào vậy? Nói lại kèm tên lịch nhé.',
+  nhieu_viec: 'Mỗi lần một việc thôi, bạn nói từng việc nhé.',
+  lap_chua_ho_tro: 'Hiện lịch lặp được hằng ngày, hằng tuần hoặc hằng tháng thôi nhé.',
 });
 
 const REPEAT_LABELS = Object.freeze({ none: 'một lần', daily: 'hằng ngày', weekly: 'hằng tuần', monthly: 'hằng tháng' });
