@@ -35,7 +35,7 @@ class AlarmDetails extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 timeLabel(wall),
-                style: time.copyWith(color: AppColors.surface),
+                style: time.copyWith(color: AppColors.ink),
               ),
             ),
             gap,
@@ -47,7 +47,7 @@ class AlarmDetails extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: roomy ? 3 : 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.hero.copyWith(color: AppColors.surface),
+                style: AppText.hero.copyWith(color: AppColors.ink),
               ),
             ),
             Flexible(
@@ -103,7 +103,7 @@ class _Bell extends StatelessWidget {
       child: const Icon(
         Icons.notifications_active_outlined,
         size: AppSizes.emptyMarkIcon,
-        color: AppColors.surface,
+        color: AppColors.brand,
       ),
     );
   }

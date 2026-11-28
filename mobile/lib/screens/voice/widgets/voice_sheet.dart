@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 
-/// Thẻ trượt đáy: phần nội dung cuộn được, hàng nút luôn nằm trong tầm tay,
+/// Hộp giữa màn hình: phần nội dung cuộn được, hàng nút luôn nằm trong tầm tay,
 /// kể cả khi bàn phím đang mở.
 class VoiceSheet extends StatelessWidget {
   const VoiceSheet({
@@ -21,43 +21,47 @@ class VoiceSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Material(
-        color: AppColors.surface,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSizes.rSheet),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.screenPadding,
-                  AppSizes.s16,
-                  AppSizes.screenPadding,
-                  AppSizes.s8,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSizes.s16,
-                  children: [
-                    Text(
-                      'Bạn nói: "$heard"',
-                      style: text.bodySmall?.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.s16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.modalMaxWidth),
+          child: Material(
+            color: AppColors.surface,
+            elevation: AppSizes.s8,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(AppSizes.rSheet),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.screenPadding,
+                      AppSizes.s16,
+                      AppSizes.screenPadding,
+                      AppSizes.s8,
                     ),
-                    ...children,
-                  ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSizes.s16,
+                      children: [
+                        Text(
+                          'Bạn nói: "$heard"',
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                        ...children,
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                buttons,
+              ],
             ),
-            buttons,
-          ],
+          ),
         ),
       ),
     );

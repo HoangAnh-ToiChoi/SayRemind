@@ -13,6 +13,7 @@ abstract final class AppSizes {
   static const double rButton = 12;
   static const double rCard = 16;
   static const double rSheet = 24;
+  static const double modalMaxWidth = 480;
   static const double rPill = 999;
 
   static const double inputHeight = 52;

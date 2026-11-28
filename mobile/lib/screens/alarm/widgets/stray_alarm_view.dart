@@ -24,7 +24,7 @@ class StrayAlarmView extends StatelessWidget {
                 child: Text(
                   'Chuông đang kêu nhưng không mở được lịch này.',
                   textAlign: TextAlign.center,
-                  style: AppText.title.copyWith(color: AppColors.surface),
+                  style: AppText.title.copyWith(color: AppColors.ink),
                 ),
               ),
             ),
@@ -32,8 +32,8 @@ class StrayAlarmView extends StatelessWidget {
           FilledButton(
             onPressed: onSilence,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.alarmBg,
+              backgroundColor: AppColors.brand,
+              foregroundColor: AppColors.surface,
               minimumSize: const Size.fromHeight(AppSizes.alarmButtonHeight),
               textStyle: AppText.title,
             ),

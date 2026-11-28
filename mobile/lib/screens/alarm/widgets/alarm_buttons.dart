@@ -24,8 +24,8 @@ class AlarmButtons extends StatelessWidget {
         FilledButton(
           onPressed: onDone,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.alarmBg,
+            backgroundColor: AppColors.brand,
+            foregroundColor: AppColors.surface,
             minimumSize: size,
             shape: shape,
             textStyle: AppText.title,
@@ -35,7 +35,7 @@ class AlarmButtons extends StatelessWidget {
         OutlinedButton(
           onPressed: onSnooze,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.surface,
+            foregroundColor: AppColors.ink,
             side: const BorderSide(color: AppColors.alarmOutline),
             minimumSize: size,
             shape: shape,
