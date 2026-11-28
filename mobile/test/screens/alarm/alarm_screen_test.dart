@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/alarm/scheduled_alarm.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
@@ -11,6 +12,7 @@ import 'package:sayremind/services/api_exception.dart';
 
 import '../../../preview/fake_alarm_gateway.dart';
 import '../../../preview/fake_speaker.dart';
+import '../../../preview/memory_alarm_prefs_store.dart';
 import '../../../preview/memory_reminder_store.dart';
 import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/pump_app.dart';
@@ -28,6 +30,7 @@ void main() {
     AuthStatus status = AuthStatus.signedIn,
     ApiException? failure,
     bool small = false,
+    AlarmStyle style = AlarmStyle.ringAndVibrate,
   }) async {
     service = FakeReminderService([reminder])..failure = failure;
     gateway = MemoryAlarmGateway([
@@ -41,6 +44,7 @@ void main() {
       status: status,
       alarms: gateway,
       speaker: speaker,
+      alarmPrefs: MemoryAlarmPrefsStore(AlarmPrefs(style: style)),
     );
     await pumpApp(tester, container, small: small);
     await tester.pumpAndSettle();
@@ -71,6 +75,24 @@ void main() {
 
     expect(speaker.spoken, ['Tới giờ: Uống thuốc']);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chỉ rung: không đọc to và không ghi "Đang đọc"', (tester) async {
+    await open(tester, once, style: AlarmStyle.vibrateOnly);
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(find.text('Uống thuốc'), findsOneWidget);
+    expect(find.textContaining('Đang đọc'), findsNothing);
+    expect(speaker.spoken, isEmpty);
+  });
+
+  testWidgets('chỉ chuông: vẫn đọc to', (tester) async {
+    await open(tester, once, style: AlarmStyle.ringOnly);
+    expect(find.textContaining('Đang đọc'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(speaker.spoken, ['Tới giờ: Uống thuốc']);
   });
 
   testWidgets('Xong lịch một lần: tắt chuông, gọi API done', (tester) async {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../constants/routes.dart';
+import '../../core/alarm/alarm_prefs_provider.dart';
 import '../../core/alarm/alarm_providers.dart';
 import '../../core/alarm/alarm_scheduler.dart';
 import '../../core/timezone/device_timezone.dart';
@@ -111,6 +112,9 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
       if (nothing) unawaited(_resolveMissing());
     });
     final wallClock = ref.watch(wallClockProvider);
+    // Chưa đọc xong cài đặt thì chưa ghi "Đang đọc"
+    final readsAloud =
+        ref.watch(alarmPrefsProvider).value?.style.rings ?? false;
 
     Future<String?> done() async {
       await ref.read(provider.notifier).done();
@@ -139,6 +143,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
             _ => AlarmView(
               alarm: alarm,
               wall: wallClock.wallTimeOf(alarm.at),
+              readsAloud: readsAloud,
               onDone: () => _run(done),
               onSnooze: () => _run(snooze),
             ),

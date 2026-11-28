@@ -38,6 +38,25 @@ Future<void> syncAlarms(
   }
 }
 
+// Sát giờ quá thì đặt lại có thể làm lỡ hoặc cắt ngang chuông
+const _rearmMargin = Duration(seconds: 5);
+
+/// Đặt lại đúng giờ cũ mọi báo thức còn đủ xa. Chuông đang kêu, đang xếp hàng
+/// (đã tới giờ) và sắp kêu được để yên.
+Future<void> rearmAlarms(
+  AlarmGateway gateway,
+  DateTime now,
+  bool Function() isCancelled,
+) async {
+  final ringing = await gateway.ringingIds();
+  for (final alarm in await gateway.scheduled()) {
+    if (isCancelled()) return;
+    if (ringing.contains(alarm.id)) continue;
+    if (alarm.at.difference(now) < _rearmMargin) continue;
+    await trySetAlarm(gateway, alarm);
+  }
+}
+
 /// Hủy báo thức cũ; trả id các lịch không cần đặt lại.
 Future<Set<String>> _clearOutdated(
   AlarmGateway gateway,

@@ -10,6 +10,7 @@ class AlarmView extends StatelessWidget {
     super.key,
     required this.alarm,
     required this.wall,
+    required this.readsAloud,
     required this.onDone,
     required this.onSnooze,
   });
@@ -18,13 +19,14 @@ class AlarmView extends StatelessWidget {
 
   /// Giờ treo tường của lúc kêu.
   final DateTime wall;
+  final bool readsAloud;
   final VoidCallback onDone;
   final VoidCallback onSnooze;
 
   @override
   Widget build(BuildContext context) {
     final details = Expanded(
-      child: AlarmDetails(alarm: alarm, wall: wall),
+      child: AlarmDetails(alarm: alarm, wall: wall, readsAloud: readsAloud),
     );
     final buttons = AlarmButtons(onDone: onDone, onSnooze: onSnooze);
     return Padding(

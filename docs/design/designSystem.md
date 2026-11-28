@@ -76,6 +76,10 @@ Font **Be Vietnam Pro** (gói `google_fonts` hoặc nhúng file vào `assets/fon
 | `SkeletonCard` | khung chờ cùng kích thước ReminderCard | Đang tải |
 | `PermissionRow` | biểu tượng trạng thái + tên + lý do + nút Bật | Kiểm tra báo thức |
 | `StepProgress` | 5 vạch tiến trình | Hướng dẫn quyền |
+| `AlarmPrefsSection` | thẻ 2 dòng: "Chuông báo thức" (tên âm đang dùng) và "Kiểu báo", cách nhau bằng đường kẻ; đang tải dùng `SkeletonCard`, lỗi dùng `StatusBanner` | Cài đặt |
+| `AlarmStyleDialog` | hộp giữa màn hình, rộng tối đa 480: 3 dòng chọn một (đang chọn nền brandSoft, nút tròn đã chấm) + "Đóng"; chạm là chọn | Cài đặt |
+
+Kiểu "Chỉ rung": màn báo thức không hiện dòng "Đang đọc" và máy không đọc to. Chọn chuông dùng bộ chọn chuông của Android, app không vẽ màn riêng.
 
 ## Danh sách màn
 

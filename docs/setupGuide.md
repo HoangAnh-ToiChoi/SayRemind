@@ -97,7 +97,7 @@ Bắt buộc trước mỗi bản phát hành, trên ít nhất một máy Xiaom
 
 ### Báo thức
 
-- [ ] Đặt lịch sau 2 phút, khóa màn hình (máy có mã khóa): màn hình bật, chuông + rung; sau 3 giây chuông nhỏ lại, máy đọc "Tới giờ: …" nghe rõ (chỉnh âm lượng đa phương tiện), rồi chuông to lại.
+- [ ] Đặt lịch sau 2 phút, khóa màn hình (máy có mã khóa), cài đặt mặc định: màn hình bật, chuông báo thức của điện thoại + rung; sau 3 giây chuông nhỏ lại, máy đọc "Tới giờ: …" nghe rõ (chỉnh âm lượng đa phương tiện), rồi chuông to lại.
 - [ ] Lặp lại khi app đã tắt hẳn: màn báo thức vẫn hiện trên màn khóa (app không khai `showWhenLocked` trong manifest, phải kiểm kỹ).
 - [ ] Lúc chuông kêu trên màn khóa, bấm quay lại, vuốt, chạm thông báo khác: không vào được màn khác của app khi máy còn khóa. Sau khi bấm Xong, app không còn nổi trên màn khóa.
 - [ ] Bấm Xong lịch một lần: chuông tắt, lịch biến khỏi danh sách (kiểm cả trên server).
@@ -112,7 +112,23 @@ Bắt buộc trước mỗi bản phát hành, trên ít nhất một máy Xiaom
 - [ ] Android 13 trở lên: màn "Kiểm tra báo thức" hiện "Báo thức đúng giờ" đã bật.
 - [ ] Chế độ tiết kiệm pin: vẫn kêu đúng phút.
 
+### Chuông báo thức và kiểu báo
+
+Dùng nút "Thử kêu sau 10 giây" và một lịch thật.
+
+- [ ] Máy mới cài: kêu đúng chuông báo thức mặc định của điện thoại. Đổi chuông mặc định trong app Đồng hồ / Cài đặt máy: lần sau app kêu theo âm mới.
+- [ ] Cài đặt → Chuông báo thức: mở bộ chọn của máy, có mục mặc định, không có mục "Im lặng", âm đang dùng được đánh dấu. Bấm Hủy thì giữ nguyên.
+- [ ] Chọn một chuông hệ thống: tên đúng, kêu đúng âm đó, kể cả khi app tắt hẳn và sau khi khởi động lại máy.
+- [ ] Chọn một file nhạc tự thêm vào bộ chọn (nếu máy cho thêm), trên Android 13 trở lên và Android 10 trở xuống: hoặc kêu đúng, hoặc app báo "Không dùng được âm này" và dùng chuông mặc định. Không trường hợp nào im lặng. Chọn xong rồi xóa file gốc: vẫn kêu (app giữ bản sao).
+- [ ] Đặt chuông báo thức mặc định của máy là "Không có", rồi mở app và đặt lại lịch: kêu chuông kèm app, không im.
+- [ ] Đổi chuông hoặc kiểu báo khi đang có lịch chờ và một lần Hoãn: tất cả kêu theo cài đặt mới, giờ Hoãn giữ nguyên.
+- [ ] "Chỉ chuông": không rung (kiểm cả rung do thông báo). "Chuông và rung": có cả hai.
+- [ ] "Chỉ rung": rung liên tục tới khi bấm Xong / Hoãn, không có tiếng, không đọc to, màn không ghi "Đang đọc"; âm lượng báo thức của máy không đổi trước, trong và sau khi kêu. Thử cả khi khóa màn hình, app tắt hẳn, máy để im lặng, Không làm phiền, và đang phát nhạc (gói vẫn xin audio focus nên nhạc có thể bị nhỏ lại). Máy Xiaomi / Oppo: rung vẫn chạy.
+- [ ] Đăng xuất rồi đăng nhập lại, tắt mở app: chuông và kiểu báo còn nguyên.
+
 ### Khởi động lại máy
+
+- [ ] Khởi động lại và **chưa mở khóa** tới quá giờ hẹn: dự kiến **không kêu gì** (gói `alarm` chỉ đặt lại sau `BOOT_COMPLETED`, tức sau lần mở khóa đầu tiên, và dữ liệu của nó nằm trong vùng mã hóa theo mật khẩu). Mở khóa trong vòng 15 phút thì kêu muộn (Android 15 có thể trễ thêm khoảng 30 giây), đúng chuông đã chọn.
 
 - [ ] Khởi động lại trước giờ hẹn, không mở app: vẫn kêu.
 - [ ] Bật máy lên trễ không quá 15 phút so với giờ hẹn: vẫn kêu.

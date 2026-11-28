@@ -25,21 +25,29 @@ for (const { start, length, hz } of BEEPS) {
   }
 }
 
-const data = Buffer.from(samples.buffer);
-const header = Buffer.alloc(44);
-header.write('RIFF', 0);
-header.writeUInt32LE(36 + data.length, 4);
-header.write('WAVEfmt ', 8);
-header.writeUInt32LE(16, 16);
-header.writeUInt16LE(1, 20); // PCM
-header.writeUInt16LE(1, 22); // một kênh
-header.writeUInt32LE(RATE, 24);
-header.writeUInt32LE(RATE * 2, 28);
-header.writeUInt16LE(2, 32);
-header.writeUInt16LE(16, 34);
-header.write('data', 36);
-header.writeUInt32LE(data.length, 40);
+/** Đóng gói mẫu PCM 16 bit một kênh thành file WAV. */
+function wav(pcm) {
+  const data = Buffer.from(pcm.buffer);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // một kênh
+  header.writeUInt32LE(RATE, 24);
+  header.writeUInt32LE(RATE * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
 
 const folder = new URL('../assets/sounds/', import.meta.url);
 mkdirSync(fileURLToPath(folder), { recursive: true });
-writeFileSync(fileURLToPath(new URL('alarm.wav', folder)), Buffer.concat([header, data]));
+const save = (name, pcm) =>
+  writeFileSync(fileURLToPath(new URL(name, folder)), wav(pcm));
+save('alarm.wav', samples);
+// Kiểu "Chỉ rung": gói alarm luôn phát một file, nên phát file im lặng
+save('silent.wav', new Int16Array(RATE));

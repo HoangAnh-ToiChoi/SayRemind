@@ -10,12 +10,20 @@ import '../helpers/spoken_text.dart';
 /// Giờ, tiêu đề, ghi chú. Giờ và tiêu đề luôn thấy ngay: màn thấp thì thu nhỏ
 /// giờ, bỏ chuông; chỉ ghi chú và câu đang đọc phải cuộn.
 class AlarmDetails extends StatelessWidget {
-  const AlarmDetails({super.key, required this.alarm, required this.wall});
+  const AlarmDetails({
+    super.key,
+    required this.alarm,
+    required this.wall,
+    required this.readsAloud,
+  });
 
   final ScheduledAlarm alarm;
 
   /// Giờ treo tường của lúc kêu.
   final DateTime wall;
+
+  /// false ở kiểu "Chỉ rung": máy không đọc nên không ghi "Đang đọc".
+  final bool readsAloud;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +59,11 @@ class AlarmDetails extends StatelessWidget {
               ),
             ),
             Flexible(
-              child: _Extras(alarm: alarm, style: muted),
+              child: _Extras(
+                alarm: alarm,
+                style: muted,
+                readsAloud: readsAloud,
+              ),
             ),
           ],
         );
@@ -61,10 +73,15 @@ class AlarmDetails extends StatelessWidget {
 }
 
 class _Extras extends StatelessWidget {
-  const _Extras({required this.alarm, required this.style});
+  const _Extras({
+    required this.alarm,
+    required this.style,
+    required this.readsAloud,
+  });
 
   final ScheduledAlarm alarm;
   final TextStyle style;
+  final bool readsAloud;
 
   @override
   Widget build(BuildContext context) {
@@ -76,12 +93,14 @@ class _Extras extends StatelessWidget {
             const SizedBox(height: AppSizes.s12),
             Text(note, textAlign: TextAlign.center, style: style),
           ],
-          const SizedBox(height: AppSizes.s16),
-          Text(
-            'Đang đọc: “${spokenText(alarm.title)}”',
-            textAlign: TextAlign.center,
-            style: style,
-          ),
+          if (readsAloud) ...[
+            const SizedBox(height: AppSizes.s16),
+            Text(
+              'Đang đọc: “${spokenText(alarm.title)}”',
+              textAlign: TextAlign.center,
+              style: style,
+            ),
+          ],
         ],
       ),
     );

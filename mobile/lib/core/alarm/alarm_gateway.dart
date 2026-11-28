@@ -9,8 +9,11 @@ abstract interface class AlarmGateway {
   Future<List<ScheduledAlarm>> scheduled();
   Future<Set<int>> ringingIds();
 
-  /// Đặt báo thức; cùng mã thì thay cái cũ.
+  /// Đặt báo thức theo âm và kiểu báo đang chọn; cùng mã thì thay cái cũ.
   Future<void> set(ScheduledAlarm alarm);
+
+  /// File âm báo mà các báo thức đang đặt còn trỏ tới.
+  Future<Set<String>> soundPaths();
   Future<void> stop(int id);
   Future<void> stopAll();
 

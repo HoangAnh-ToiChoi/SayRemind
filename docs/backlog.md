@@ -29,3 +29,5 @@
 - 2026-11-28 · Trang web hướng dẫn xóa tài khoản (spec mục 15) chưa có · cần trước khi nộp CH Play.
 - 2026-11-28 · Câu "xóa toàn bộ dữ liệu" trong `privacy.dart` rộng hơn thực tế (log, sao lưu, dữ liệu đã gửi Google) · sửa cùng lúc làm trang chính sách.
 - 2026-11-28 · Gỡ quyền `ACCESS_NOTIFICATION_POLICY` do gói alarm gộp vào nếu không cần · cần build và thử máy.
+- 2026-11-28 · Chuông không kêu được trước lần mở khóa đầu tiên sau khởi động lại (cần receiver directBootAware nhận LOCKED_BOOT_COMPLETED và lưu báo thức, âm báo ở vùng device-protected) · nằm trong gói `alarm`, v1 chấp nhận.
+- 2026-11-28 · Âm báo chỉ được kiểm tra lúc đặt báo thức; gói `alarm` không tự đổi sang âm khác nếu lúc kêu không mở được (ví dụ người dùng đổi chuông mặc định của máy thành "Không có" sau khi đặt) · app đặt lại mỗi lần đồng bộ nên cửa sổ hở là từ lúc đổi tới lần mở app kế tiếp; muốn kín cần sửa gói.

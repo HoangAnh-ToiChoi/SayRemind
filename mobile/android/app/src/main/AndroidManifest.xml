@@ -17,8 +17,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- Gói alarm khai quyền này cho nhạc chuông lấy từ bộ nhớ máy; app chỉ
-         dùng chuông trong assets -->
+    <!-- Gói alarm khai quyền này cho nhạc chuông lấy từ bộ nhớ máy. App không
+         cần: âm người dùng chọn được chép vào bộ nhớ riêng của app, còn chuông
+         mặc định do hệ thống cấp -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:node="remove"/>
     <!-- Không sao lưu / chuyển máy kho token: máy khác không giải mã được.

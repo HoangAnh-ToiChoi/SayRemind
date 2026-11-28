@@ -17,13 +17,25 @@ class MemoryAlarmGateway implements AlarmGateway {
   /// Các lệnh đã nhận, ví dụ `set 1`, `stop 1`, `stopAll`.
   final List<String> calls = [];
 
+  /// File âm mà test coi là còn được báo thức nào đó dùng.
+  final Set<String> soundsInUse = {};
+
+  /// Giả lập máy không đọc được danh sách báo thức.
+  var failReads = false;
+
   final _rings = StreamController<ScheduledAlarm>.broadcast();
 
   @override
   Future<List<ScheduledAlarm>> start() async => alarms.values.toList();
 
   @override
-  Future<List<ScheduledAlarm>> scheduled() async => alarms.values.toList();
+  Future<List<ScheduledAlarm>> scheduled() async {
+    if (failReads) throw StateError('Không đọc được báo thức');
+    return alarms.values.toList();
+  }
+
+  @override
+  Future<Set<String>> soundPaths() async => {...soundsInUse};
 
   @override
   Future<Set<int>> ringingIds() async => {...ringing};

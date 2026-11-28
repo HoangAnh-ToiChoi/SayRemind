@@ -20,6 +20,8 @@ import 'package:sayremind/services/reminder_service.dart';
 import 'package:sayremind/services/settings_service.dart';
 
 import '../../preview/fake_alarm_gateway.dart';
+import '../../preview/fake_alarm_sound_device.dart';
+import '../../preview/memory_alarm_prefs_store.dart';
 import '../../preview/fake_local_notifier.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/fake_speaker.dart';
@@ -37,6 +39,8 @@ ProviderContainer testContainer({
   MemoryReminderStore? store,
   AuthStatus status = AuthStatus.signedIn,
   MemoryAlarmGateway? alarms,
+  FakeAlarmSoundDevice? soundDevice,
+  MemoryAlarmPrefsStore? alarmPrefs,
   FakeSpeaker? speaker,
   FakeLocalNotifier? notifier,
   FakePermissionGateway? permissions,
@@ -65,6 +69,12 @@ ProviderContainer testContainer({
         guide ?? MemoryGuideStore(seen: true),
       ),
       alarmGatewayProvider.overrideWithValue(alarms ?? MemoryAlarmGateway()),
+      alarmSoundDeviceProvider.overrideWithValue(
+        soundDevice ?? FakeAlarmSoundDevice(),
+      ),
+      alarmPrefsStoreProvider.overrideWithValue(
+        alarmPrefs ?? MemoryAlarmPrefsStore(),
+      ),
       settingsServiceProvider.overrideWithValue(
         settings ?? FakeSettingsService(),
       ),

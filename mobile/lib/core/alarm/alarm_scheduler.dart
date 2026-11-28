@@ -77,6 +77,18 @@ class AlarmScheduler {
     });
   }
 
+  /// Đặt lại các báo thức đang chờ để áp âm và kiểu báo mới, giữ nguyên giờ
+  /// (kể cả lần Hoãn). [cleanUp] nhận các file âm còn được dùng.
+  Future<void> rearm(Future<void> Function(Set<String> inUse) cleanUp) {
+    final generation = _generation;
+    return _enqueue(() async {
+      bool isCancelled() => generation != _generation;
+      if (isCancelled()) return;
+      await rearmAlarms(_gateway, _now, isCancelled);
+      await cleanUp(await _gateway.soundPaths());
+    });
+  }
+
   /// Báo thức của [reminderId] đang kêu hoặc đã tới giờ; null nếu không có.
   Future<ScheduledAlarm?> findActive(String reminderId) async {
     await start();

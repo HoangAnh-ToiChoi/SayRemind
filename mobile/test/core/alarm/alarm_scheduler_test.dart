@@ -253,4 +253,63 @@ void main() {
     expect(fallbackAlarmId('abc'), greaterThanOrEqualTo(0x40000000));
     expect(fallbackAlarmId('abc'), lessThan(testAlarmId));
   });
+
+  group('đặt lại khi đổi chuông, kiểu báo', () {
+    final reminder = reminderAt('a', const Duration(hours: 1));
+
+    test('đặt lại mọi báo thức đang chờ, giữ giờ Hoãn và chuông thử', () async {
+      final scheduler = build([
+        alarmOf(reminder, 1, const Duration(minutes: 7), snoozed: true),
+      ]);
+      await scheduler.scheduleTest();
+      gateway.calls.clear();
+
+      await scheduler.rearm((_) async {});
+
+      expect(gateway.calls, unorderedEquals(['set 1', 'set $testAlarmId']));
+      expect(gateway.alarms[1]?.at, testNow.add(const Duration(minutes: 7)));
+      expect(gateway.alarms[1]?.snoozed, isTrue);
+    });
+
+    test('không đụng chuông đang kêu, đang xếp hàng, sắp kêu', () async {
+      final scheduler = build([
+        alarmOf(reminder, 1, Duration.zero),
+        alarmOf(reminderAt('b', Duration.zero), 2, Duration.zero),
+        alarmOf(reminderAt('c', Duration.zero), 3, const Duration(seconds: 3)),
+      ]);
+      gateway.ringing.add(1);
+
+      await scheduler.rearm((_) async {});
+
+      expect(gateway.calls, isEmpty);
+      expect(gateway.ringing, {1});
+    });
+
+    test('dọn bản sao sau khi đặt lại, biết file nào còn dùng', () async {
+      final scheduler = build([alarmOf(reminder, 1, const Duration(hours: 1))]);
+      gateway.soundsInUse.add('/copies/old');
+      final seen = <Object>[];
+
+      await scheduler.rearm((inUse) async {
+        seen.addAll([...gateway.calls, ...inUse]);
+      });
+
+      expect(seen, ['set 1', '/copies/old']);
+    });
+
+    test(
+      'hủy hết (đăng xuất) thì lần đặt lại xếp hàng trước đó bỏ qua',
+      () async {
+        final scheduler = build([
+          alarmOf(reminder, 1, const Duration(hours: 1)),
+        ]);
+
+        final rearm = scheduler.rearm((_) async {});
+        await scheduler.cancelAll();
+        await rearm;
+
+        expect(gateway.calls, ['stopAll']);
+      },
+    );
+  });
 }
