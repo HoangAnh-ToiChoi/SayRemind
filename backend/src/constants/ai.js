@@ -14,7 +14,7 @@ const MAX_CONTEXT_REMINDERS = 100;
 
 const COMMAND_TEXT_MAX = 500;
 
-// Câu trả lời / tóm tắt để đọc to: dài hơn thì cắt
+// Câu trả lời để đọc to: dài hơn thì cắt
 const ANSWER_MAX_CHARS = 1000;
 
 // Chặn model sinh vô hạn. Để rộng vì model có "suy nghĩ" tính cả token đó vào giới hạn này
@@ -29,8 +29,6 @@ const TOOL_ACTIONS = Object.freeze({
 });
 
 const AI_REPLIES = Object.freeze({
-  NOTHING_TODAY: 'Hôm nay bạn không có lịch nào.',
-  NOTHING_THAT_DAY: 'Ngày này bạn không có lịch nào.',
   // Câu duy nhất khi không hiểu hoặc ngoài phạm vi
   DEFAULT: 'Mình chưa nghe rõ lịch của bạn, bạn có thể nói lại với mình không?',
 });

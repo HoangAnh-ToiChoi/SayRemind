@@ -23,7 +23,7 @@ Nhật ký máy chủ ghi địa chỉ IP, thời điểm, loại yêu cầu, đ
 - Khi bạn mở màn nói, app dùng **dịch vụ nhận giọng nói có sẵn trên điện thoại** để chuyển lời nói thành chữ. Âm thanh **có thể được gửi tới nhà cung cấp dịch vụ đó** (ví dụ Google hoặc hãng máy), theo chính sách của họ.
 - SayRemind không lưu file ghi âm và không gửi âm thanh lên máy chủ của mình.
 - Phần chữ (tối đa 500 ký tự) được gửi tới máy chủ SayRemind để xử lý. Máy chủ không lưu nguyên câu này vào cơ sở dữ liệu. Nội dung do AI đề xuất chỉ được lưu thành lịch khi bạn xác nhận. Khi đường giọng nói không đi tiếp được, câu chữ được điền sẵn vào biểu mẫu để bạn sửa và tự lưu.
-- Chữ cần đọc to (tiêu đề lịch, câu trả lời, bản tóm tắt) được đưa cho máy đọc văn bản trên điện thoại.
+- Chữ cần đọc to (tiêu đề lịch, câu trả lời) được đưa cho máy đọc văn bản trên điện thoại.
 
 ## 3. Dữ liệu gửi cho bên khác
 

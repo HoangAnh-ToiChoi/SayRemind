@@ -9,7 +9,6 @@ abstract final class Routes {
   static const reminderNew = '/reminder/new';
   static const reminderDetail = '/reminder/:id';
   static const alarm = '/alarm/:id';
-  static const summary = '/summary';
   static const settings = '/settings';
   static const alarmCheck = '/settings/alarm-check';
 

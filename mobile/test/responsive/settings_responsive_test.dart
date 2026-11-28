@@ -12,14 +12,12 @@ import 'package:sayremind/core/widgets/delete_confirm_dialog.dart';
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
 import 'package:sayremind/core/widgets/privacy_dialog.dart';
-import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../preview/fake_alarm_sound_device.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/memory_profile_store.dart';
 import '../../preview/memory_reminder_store.dart';
-import '../helpers/fake_ai_service.dart';
 import '../helpers/fake_google_auth.dart';
 import '../helpers/fake_reminder_service.dart';
 import '../helpers/fake_settings_service.dart';
@@ -34,21 +32,10 @@ void main() {
     for (var i = 1; i <= 4; i++)
       reminderAt('$i', Duration(hours: i), title: '$longTitle $i'),
   ];
-  final daily = DailySummary(
-    text:
-        'Hôm nay bạn có bốn việc, việc đầu tiên là đóng tiền điện lúc 13:00. '
-        'Nhớ chuẩn bị tiền mặt và hóa đơn của tháng trước.',
-    items: [
-      for (final item in items)
-        (id: item.id, title: item.title, time: item.remindAt),
-    ],
-  );
-
   Future<ProviderContainer> open(
     WidgetTester tester,
     String route, {
     FakeSettingsService? settings,
-    FakeAiService? ai,
     FakeAuthService? auth,
     MemoryReminderStore? store,
     FakeAlarmSoundDevice? soundDevice,
@@ -60,7 +47,6 @@ void main() {
       settings: settings,
       auth: auth,
       soundDevice: soundDevice,
-      ai: ai ?? (FakeAiService()..daily = daily),
       permissions: FakePermissionGateway(missing: {AppPermission.battery}),
     );
     await pumpApp(tester, container);
@@ -90,72 +76,6 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
-
-  testOnPhones('tóm tắt có dữ liệu: nút mic luôn dùng được', (
-    tester,
-    size,
-  ) async {
-    await open(tester, Routes.summary);
-
-    expectUsable(tester, find.text('Nhấn để nói').last);
-    await expectTappable(tester, find.text('Đọc lại'));
-    await tester.scrollUntilVisible(
-      find.text('$longTitle 4'),
-      100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await expectReachable(tester, find.text('$longTitle 4'));
-  });
-
-  testOnPhones('tóm tắt đang tải', (tester, size) async {
-    final gate = Completer<void>();
-    await open(
-      tester,
-      Routes.summary,
-      ai: FakeAiService()..gate = gate.future,
-      settle: false,
-    );
-
-    expect(find.byType(SkeletonList), findsOneWidget);
-    expectUsable(tester, find.text('Nhấn để nói').last);
-    gate.complete();
-    await tester.pumpAndSettle();
-  });
-
-  testOnPhones('tóm tắt trống', (tester, size) async {
-    await open(tester, Routes.summary, ai: FakeAiService());
-
-    await expectTappable(tester, find.text('Đọc lại'));
-    expectUsable(tester, find.text('Nhấn để nói').last);
-  });
-
-  testOnPhones('tóm tắt AI lỗi, đọc bản lưu: tới được Thử lại', (
-    tester,
-    size,
-  ) async {
-    await open(
-      tester,
-      Routes.summary,
-      ai: FakeAiService()..failure = ApiException.network,
-    );
-
-    await expectTappable(tester, find.text('Thử lại'));
-    expectUsable(tester, find.text('Nhấn để nói').last);
-  });
-
-  testOnPhones('tóm tắt lỗi, không có bản lưu', (tester, size) async {
-    final container = testContainer(
-      service: FakeReminderService(),
-      ai: FakeAiService()..failure = ApiException.network,
-    );
-    await pumpApp(tester, container);
-    await tester.pumpAndSettle();
-    unawaited(container.read(routerProvider).push(Routes.summary));
-    await tester.pumpAndSettle();
-
-    await expectTappable(tester, find.text('Thử lại'));
-    expectUsable(tester, find.text('Nhấn để nói').last);
-  });
 
   testOnPhones('cài đặt có dữ liệu: tới được mọi mục', (tester, size) async {
     await open(tester, Routes.settings);

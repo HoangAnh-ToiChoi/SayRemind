@@ -19,7 +19,6 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
 import 'screens/settings/settings_screen.dart';
-import 'screens/summary/summary_screen.dart';
 import 'screens/voice/voice_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
@@ -86,10 +85,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Chuông khác kêu khi đang mở một chuông: dựng màn mới
           return AlarmScreen(key: ValueKey(id), reminderId: id);
         },
-      ),
-      GoRoute(
-        path: Routes.summary,
-        builder: (context, state) => const SummaryScreen(),
       ),
       GoRoute(
         path: Routes.settings,

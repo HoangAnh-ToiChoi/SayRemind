@@ -91,7 +91,7 @@ Font đích là **Be Vietnam Pro**; hiện app vẫn dùng font hệ thống vì
 | `NextUpCard` | ô lớn việc kế tiếp: giờ rất lớn, đếm ngược; "Đánh dấu đã xong" chỉ cho lịch một lần | Danh sách |
 | `TimelineTile` | trục thời gian: giờ, chấm, thẻ; nhóm "Còn lại hôm nay", "Đã lỡ", "Sắp tới"; việc kế tiếp không lặp lại bên dưới | Danh sách |
 | `BottomActions` | ô cộng vuông bo góc canh phải ngay trên nút "Nhấn để nói" (màn thấp: đứng cạnh nhau) | Danh sách |
-| `MicButton` | viên thuốc cao 64, nền brand | Danh sách, Tóm tắt |
+| `MicButton` | viên thuốc cao 64, nền brand | Danh sách |
 | `UserAvatar` | ảnh Google tròn; dự phòng chữ cái đầu | Danh sách, Cài đặt |
 | `AppLogo` | dấu hiệu "chuông có sóng âm" vẽ bằng `CustomPainter`, cạnh tên app. Cùng hình với icon launcher (`mipmap-anydpi*`, nền `#1D4ED8`) và icon thanh trạng thái `drawable/ic_stat_sayremind` (trắng trên nền trong, được giữ bởi `res/raw/keep.xml`) | Đăng nhập |
 | `ConsentDialog` | giải thích vì sao cần đăng nhập, hiện trước khi gọi Google | Đăng nhập |
@@ -122,6 +122,5 @@ Kiểu "Chỉ rung": màn báo thức không hiện dòng "Đang đọc" và má
 | 5 | Thẻ xác nhận: tạo / sửa / xóa (+ trả lời đọc to) | hộp giữa trên `/voice` | ConfirmCreate, ConfirmUpdate, ConfirmDelete |
 | 6 | Form tạo / sửa tay | `/reminder/new`, `/reminder/:id` | Form |
 | 7 | Báo thức toàn màn hình | `/alarm/:id` | Alarm |
-| 8 | Tóm tắt buổi sáng | `/summary` | Summary |
-| 9 | Cài đặt | `/settings` | Settings |
-| 10 | Kiểm tra báo thức | `/settings/alarm-check` | AlarmCheck |
+| 8 | Cài đặt | `/settings` | Settings |
+| 9 | Kiểm tra báo thức | `/settings/alarm-check` | AlarmCheck |

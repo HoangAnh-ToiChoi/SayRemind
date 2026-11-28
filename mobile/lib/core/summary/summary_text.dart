@@ -1,4 +1,4 @@
-// Câu chữ của tóm tắt buổi sáng: thông báo và câu đọc khi AI không dùng được.
+// Câu chữ của thông báo tóm tắt buổi sáng.
 import '../format/date_labels.dart';
 import 'day_agenda.dart';
 
@@ -18,13 +18,4 @@ const _maxLines = 5;
     if (rest > 0) 'và $rest việc khác',
   ];
   return (title: 'Hôm nay có ${agenda.length} việc', body: lines.join('\n'));
-}
-
-/// Câu đọc danh sách thô.
-String spokenAgenda(List<({String title, DateTime wall})> items) {
-  if (items.isEmpty) return emptyDayText;
-  final lines = [
-    for (final item in items) 'Lúc ${timeLabel(item.wall)}, ${item.title}.',
-  ];
-  return 'Hôm nay bạn có ${items.length} việc. ${lines.join(' ')}';
 }

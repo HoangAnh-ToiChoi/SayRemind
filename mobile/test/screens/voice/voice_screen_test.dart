@@ -357,7 +357,7 @@ void main() {
 
     unawaited(
       GoRouter.of(tester.element(find.byType(VoiceScreen)))
-          .push(Routes.summary),
+          .push(Routes.settings),
     );
     await tester.pumpAndSettle();
 

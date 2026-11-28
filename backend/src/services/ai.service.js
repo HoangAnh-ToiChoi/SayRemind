@@ -29,16 +29,6 @@ class AiService {
     return this.#toProposal(TOOL_ACTIONS[call.name], args, input);
   }
 
-  // Không gọi AI nên không tính lượt: tiêu đề lịch không rời máy chủ và không thể biến thành lệnh
-  async summary(userId, { date, timezone }) {
-    const today = aiContextService.localDate(now(), timezone);
-    const day = date ?? today;
-    const rows = await reminderModel.listPending(userId);
-    const items = aiContextService.dayItems(rows, day, timezone);
-    const text = aiAnswerService.summary(items, { date: day, isToday: day === today, timezone });
-    return { text, items };
-  }
-
   // Ngày quota cố định theo giờ Việt Nam (reset 00:00), không theo timezone client gửi:
   // nếu theo client thì đổi timezone là mở được thêm ngày mới để lách giới hạn
   async #consumeQuota(userId, at) {

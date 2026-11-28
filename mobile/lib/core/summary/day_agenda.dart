@@ -2,7 +2,7 @@ import '../recurrence/next_occurrence.dart';
 import '../recurrence/wall_clock.dart';
 import '../reminders/reminder.dart';
 
-/// Một lần kêu trong ngày; [wall] là giờ treo tường để hiện và đọc.
+/// Một lần kêu trong ngày; [wall] là giờ treo tường để hiện.
 typedef AgendaEntry = ({Reminder reminder, DateTime at, DateTime wall});
 
 /// Các việc chưa xong trong ngày [wallDay] (chỉ dùng năm, tháng, ngày), kể cả

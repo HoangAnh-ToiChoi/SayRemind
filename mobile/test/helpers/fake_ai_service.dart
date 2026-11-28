@@ -14,23 +14,6 @@ class FakeAiService implements AiService {
   /// Các câu đã gửi, kèm múi giờ.
   final List<(String, String)> sent = [];
 
-  DailySummary daily = const DailySummary(
-    text: 'Hôm nay bạn không có lịch nào.',
-  );
-
-  /// Múi giờ của từng lần xin tóm tắt.
-  final List<String> summaryTimezones = [];
-
-  @override
-  Future<DailySummary> summary(String timezone) async {
-    summaryTimezones.add(timezone);
-    // Giữ giá trị lúc gọi: test đổi [failure] sau đó không ảnh hưởng
-    final error = failure;
-    await gate;
-    if (error != null) throw error;
-    return daily;
-  }
-
   @override
   Future<AiProposal> command(String text, String timezone) async {
     sent.add((text, timezone));

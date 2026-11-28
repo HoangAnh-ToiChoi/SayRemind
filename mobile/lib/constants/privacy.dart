@@ -8,7 +8,7 @@ const privacyPoints = [
       'app. Ảnh đại diện được tải từ máy chủ của Google.',
   'Lịch nhắc và cài đặt được lưu trên máy chủ của SayRemind.',
   'Chữ chuyển từ giọng nói và lịch liên quan được gửi tới Gemini của Google '
-      'để hiểu câu nói và tóm tắt.',
+      'để hiểu câu nói.',
   'Nhận dạng giọng nói do dịch vụ trên điện thoại thực hiện; âm thanh bạn nói '
       'có thể được gửi tới nhà cung cấp dịch vụ đó.',
   'App không bán dữ liệu của bạn.',
