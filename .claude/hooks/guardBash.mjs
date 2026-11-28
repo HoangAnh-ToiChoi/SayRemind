@@ -1,9 +1,9 @@
-// PreToolUse (Bash): chặn lệnh git trái quy trình CLAUDE.md.
+// PreToolUse (Bash, PowerShell): chặn lệnh git trái quy trình CLAUDE.md.
 import { checkGitCommand } from './lib/gitPolicy.mjs';
 import { emit, git, readHookInput } from './lib/hookIo.mjs';
 
 const command = readHookInput().tool_input?.command || '';
-if (!/\bgit\b/.test(command)) process.exit(0);
+if (!/\bgit\b/i.test(command)) process.exit(0);
 
 const reason = checkGitCommand(command, git(['branch', '--show-current']));
 if (reason) {

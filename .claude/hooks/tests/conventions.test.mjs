@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { checkFile, dartHelperTestPath, newFindings } from '../lib/conventions.mjs';
 import { checkGitCommand } from '../lib/gitPolicy.mjs';
@@ -63,6 +64,29 @@ test('git: cho phép quy trình chuẩn', () => {
   assert.equal(checkGitCommand('git push -u origin feat/a', 'feat/a'), null);
   assert.equal(checkGitCommand('git checkout dev && git merge --no-ff feat/a && git push origin dev', 'feat/a'), null);
   assert.equal(checkGitCommand('git add backend/.env.example', 'feat/a'), null);
+});
+
+test('git: chặn cả cú pháp PowerShell và lệnh nhiều dòng', () => {
+  assert.match(checkGitCommand('git status; if ($?) { git push origin main }', 'feat/a'), /main/);
+  assert.match(checkGitCommand('if ($?) { git checkout dev; git commit -m x }', 'feat/a'), /dev/);
+  assert.match(checkGitCommand('& git push -f origin dev', 'feat/a'), /force/);
+  assert.match(checkGitCommand('git.exe commit --no-verify -m x', 'feat/a'), /no-verify/);
+  assert.match(checkGitCommand('& "C:\\Program Files\\Git\\cmd\\git.exe" push origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand('git status\r\ngit push origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand('git push `\n  origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand("git commit -m @'\nmo ta\n'@ --no-verify", 'feat/a'), /no-verify/);
+});
+
+test('git: chữ trong thông điệp commit nhiều dòng không bị coi là lệnh', () => {
+  assert.equal(checkGitCommand("git commit -m @'\ntieu de\ngit push origin main\n'@", 'feat/a'), null);
+  assert.equal(checkGitCommand('git commit -m "tieu de\ngit push origin main"', 'feat/a'), null);
+  assert.equal(checkGitCommand("git commit -F - <<'EOF'\ntieu de\ngit push origin main\nEOF", 'feat/a'), null);
+});
+
+test('hook chặn lệnh chạy cho cả Bash và PowerShell', () => {
+  const settings = JSON.parse(readFileSync(new URL('../../settings.json', import.meta.url), 'utf8'));
+  const guard = settings.hooks.PreToolUse.find((h) => h.hooks.some((x) => x.command.includes('guardBash.mjs')));
+  for (const tool of ['Bash', 'PowerShell']) assert.match(tool, new RegExp(`^(${guard.matcher})$`));
 });
 
 test('file: chặn .env, khóa ký và google-services; hỏi khi sửa lint, analysis_options, migration đã commit', () => {
