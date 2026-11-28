@@ -17,7 +17,7 @@ const COMMAND_TEXT_MAX = 500;
 // Câu trả lời / tóm tắt để đọc to: dài hơn thì cắt
 const ANSWER_MAX_CHARS = 1000;
 
-// Chặn model sinh vô hạn. Để rộng vì model 2.5 tính cả token "suy nghĩ" vào giới hạn này
+// Chặn model sinh vô hạn. Để rộng vì model có "suy nghĩ" tính cả token đó vào giới hạn này
 const MAX_OUTPUT_TOKENS = 2048;
 
 // Tên tool Gemini được gọi → action trả cho app

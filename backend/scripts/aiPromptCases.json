@@ -8,6 +8,11 @@
     { "id": "44444444-4444-4444-8444-444444444444", "title": "Đi khám răng", "remind_at": "2026-12-02T08:30:00+07:00", "repeat": "none" }
   ],
   "cases": [
+    { "text": "Tối nay 8h nhắc tui đi ăn", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-28T20:00:00+07:00" } },
+    { "text": "Ngày mai 3h sáng nhắc tui dậy", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-29T03:00:00+07:00" } },
+    { "text": "Ngày mai 3h chiều nhắc tui đi họp", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-29T15:00:00+07:00" } },
+    { "text": "Mai 15h nhắc tui đi đón em", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-29T15:00:00+07:00" } },
+    { "text": "Ngày mai 3h nhắc tui dậy", "expect": { "action": "answer" } },
     { "text": "Nhắc tôi 3 giờ chiều nay đi lấy hàng", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-28T15:00:00+07:00" } },
     { "text": "Tối 8 giờ nhắc tôi gọi cho mẹ", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-28T20:00:00+07:00" } },
     { "text": "Mai 7 giờ sáng nhắc tôi đi chạy bộ", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-29T07:00:00+07:00" } },

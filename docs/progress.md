@@ -17,7 +17,8 @@ Backend lint sạch, contract test 241/241; `flutter analyze` 0 issue, `flutter 
 
 - Duyệt và merge PR `dev → main` (chủ dự án quyết).
 - `flutter build apk --debug`: **đã build được** ngày 2026-11-28 (`mobile/build/app/outputs/flutter-apk/app-debug.apk`). Manifest trong APK: `AlarmReceiver` `exported=false`, `allowBackup=false`. Chưa cài hay chạy trên máy nào.
-- Chưa chạy: migration trên Supabase thật, Gemini thật (`test:aiPrompts`), đăng nhập Google thật, deploy Railway, thử trên máy Android. Giao diện mới thử trên bản xem thử web với dữ liệu giả.
+- Gemini thật: ngày 2026-11-28 `test:aiPrompts` đúng 25/25 câu với `gemini-3.5-flash-lite` (phần hiểu câu lệnh; chưa thử tóm tắt buổi sáng). `gemini-2.5-flash` đã bị Google chặn với khóa mới; `gemini-3.8-flash` lúc thử bị quá tải, chậm hơn giới hạn 10 giây và hết hạn mức khóa.
+- Chưa chạy: migration trên Supabase thật, đăng nhập Google thật, deploy Railway, thử trên máy Android. Giao diện mới thử trên bản xem thử web với dữ liệu giả.
 - Semgrep, Gitleaks, OSV-Scanner: không cài, không chạy.
 
 Việc chủ dự án phải làm: `docs/setupGuide.md`. Chỗ còn hở: `docs/backlog.md`, `docs/security/threatModel.md`. `docs/blockers.md` không có mục nào.
