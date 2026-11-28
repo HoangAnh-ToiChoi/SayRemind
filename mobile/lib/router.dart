@@ -19,7 +19,6 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
 import 'screens/settings/settings_screen.dart';
-import 'screens/summary/providers/summary_provider.dart';
 import 'screens/summary/summary_screen.dart';
 import 'screens/voice/voice_screen.dart';
 
@@ -134,35 +133,28 @@ final routerProvider = Provider<GoRouter>((ref) {
     );
   }
 
-  // Chạm thông báo tóm tắt sáng. Chờ khung hình kế để router đã dựng xong,
-  // kể cả khi chính cú chạm đó mở app lên
-  void openSummary(String payload) {
+  // Thông báo buổi sáng chỉ để nhắc: chạm vào là về danh sách. Chờ khung hình
+  // kế để router đã dựng xong, kể cả khi chính cú chạm đó mở app lên
+  void openHome(String payload) {
     if (payload != summaryPayload) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (disposed || ref.read(authStatusProvider) != AuthStatus.signedIn) {
           return;
         }
-        // Không chen ngang chuông đang kêu
-        if (router.state.uri.path.startsWith(Routes.alarmPrefix)) return;
-        final opened = router.routerDelegate.currentConfiguration.matches.any(
-          (match) => match.matchedLocation == Routes.summary,
-        );
-        if (!opened) {
-          unawaited(router.push(Routes.summary));
+        final path = router.state.uri.path;
+        // Không chen ngang chuông đang kêu và phần hướng dẫn lần đầu
+        if (path.startsWith(Routes.alarmPrefix) ||
+            path == Routes.permissions ||
+            path == Routes.guide) {
           return;
         }
-        // Không chồng hai màn tóm tắt: quay về màn đã có rồi tải bản mới,
-        // vì nó có thể là của hôm trước
-        while (router.state.uri.path != Routes.summary && router.canPop()) {
-          router.pop();
-        }
-        ref.invalidate(summaryProvider);
+        router.go(Routes.home);
       })
       ..ensureVisualUpdate();
   }
 
-  final taps = ref.watch(localNotifierProvider).taps.listen(openSummary);
+  final taps = ref.watch(localNotifierProvider).taps.listen(openHome);
 
   final rings = ref
       .watch(alarmSchedulerProvider)

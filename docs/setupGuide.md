@@ -94,7 +94,7 @@ Bắt buộc trước mỗi bản phát hành, trên ít nhất một máy Xiaom
 - [ ] Nói tiếng Việt tạo, sửa, xóa, hỏi lịch: có thẻ xác nhận, chưa bấm thì chưa lưu; câu trả lời được đọc to.
 - [ ] Từ chối quyền micro, tắt mạng, máy không có dịch vụ nhận giọng nói: app có lối đi tiếp.
 - [ ] Mất mạng khi mở app: vẫn thấy bản lưu.
-- [ ] Đang nhập dở biểu mẫu thì chạm thông báo tóm tắt: ghi lại dữ liệu đang nhập có mất không (lỗi đã biết trong `backlog.md`).
+- [ ] Đang nhập dở biểu mẫu thì chạm thông báo tóm tắt: app về trang chủ, dữ liệu đang nhập bị bỏ.
 
 ### Báo thức
 
@@ -143,7 +143,8 @@ Dùng nút "Thử kêu sau 10 giây" và một lịch thật.
 
 ### Tóm tắt sáng
 
-- [ ] Đặt giờ tóm tắt sau 2 phút, tắt app hẳn: có thông báo liệt kê việc hôm nay; chạm vào mở màn tóm tắt và đọc to (thử cả khi app đang tắt hẳn).
+- [ ] Đặt giờ tóm tắt sau 2 phút, tắt app hẳn: có thông báo liệt kê việc hôm nay; chạm vào mở màn danh sách, không đọc to (thử cả khi app đang tắt hẳn).
+- [ ] Nghiêng ngang điện thoại ở vài màn: app vẫn đứng dọc.
 - [ ] Khởi động lại máy trước giờ tóm tắt, không mở app: thông báo vẫn hiện.
 - [ ] Đổi giờ hoặc tắt tóm tắt: không còn thông báo ở giờ cũ.
 - [ ] Tắt máy nhiều ngày qua vài giờ tóm tắt rồi bật lại, không mở app: thông báo cũ không bắn dồn một lượt.

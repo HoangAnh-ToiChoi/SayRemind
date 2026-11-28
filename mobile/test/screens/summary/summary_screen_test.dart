@@ -8,6 +8,7 @@ import 'package:sayremind/core/notifications/summary_notification_scheduler.dart
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
 import 'package:sayremind/screens/reminders/reminders_screen.dart';
+import 'package:sayremind/screens/settings/settings_screen.dart';
 import 'package:sayremind/screens/summary/summary_screen.dart';
 import 'package:sayremind/screens/voice/voice_screen.dart';
 import 'package:sayremind/services/ai_service.dart';
@@ -170,54 +171,44 @@ void main() {
     expect(speaker.stops, greaterThan(stops));
   });
 
-  testWidgets('chạm thông báo tóm tắt mở màn tóm tắt, chạm lần nữa không '
-      'chồng thêm', (tester) async {
+  // Thông báo buổi sáng chỉ để nhắc: chạm vào là về màn danh sách
+  testWidgets('chạm thông báo lúc đang ở màn khác: về trang chủ, không mở '
+      'tóm tắt, không đọc to', (tester) async {
+    final container = await open(tester, push: false);
+    unawaited(container.read(routerProvider).push(Routes.settings));
+    await tester.pumpAndSettle();
+
+    notifier.tap(summaryPayload);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RemindersScreen), findsOneWidget);
+    expect(find.byType(SettingsScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(SummaryScreen, skipOffstage: false), findsNothing);
+    expect(ai.summaryTimezones, isEmpty);
+    expect(speaker.spoken, isEmpty);
+  });
+
+  testWidgets('chạm thông báo lúc đang ở trang chủ, kể cả hai lần: vẫn một '
+      'trang chủ', (tester) async {
     final container = await open(tester, push: false);
 
     notifier.tap(summaryPayload);
-    await tester.pumpAndSettle();
     notifier.tap(summaryPayload);
     await tester.pumpAndSettle();
 
-    expect(find.byType(SummaryScreen), findsOneWidget);
-    container.read(routerProvider).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(SummaryScreen), findsNothing);
+    expect(find.byType(RemindersScreen, skipOffstage: false), findsOneWidget);
+    expect(container.read(routerProvider).canPop(), isFalse);
   });
 
-  testWidgets('chạm thông báo khi đang xem tóm tắt thì tải lại', (
-    tester,
-  ) async {
-    await open(tester);
-    await tester.pumpAndSettle();
-    ai.daily = const DailySummary(text: 'Bản mới.');
-
-    notifier.tap(summaryPayload);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Bản mới.'), findsOneWidget);
-    expect(speaker.spoken.last, 'Bản mới.');
-    expect(find.byType(SummaryScreen, skipOffstage: false), findsOneWidget);
-  });
-
-  testWidgets('tóm tắt đang nằm dưới màn khác: quay về nó, tải lại, không '
-      'chồng thêm', (tester) async {
-    final container = await open(tester);
-    await tester.pumpAndSettle();
+  testWidgets('thông báo lạ: ở yên màn đang xem', (tester) async {
+    final container = await open(tester, push: false);
     unawaited(container.read(routerProvider).push(Routes.settings));
     await tester.pumpAndSettle();
-    unawaited(container.read(routerProvider).push(Routes.alarmCheck));
-    await tester.pumpAndSettle();
-    ai.daily = const DailySummary(text: 'Bản mới.');
 
-    notifier.tap(summaryPayload);
+    notifier.tap('khac');
     await tester.pumpAndSettle();
 
-    expect(find.text('Bản mới.'), findsOneWidget);
-    expect(find.byType(SummaryScreen, skipOffstage: false), findsOneWidget);
-    container.read(routerProvider).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(SummaryScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(SettingsScreen), findsOneWidget);
   });
 
   testWidgets('mở thẳng không có màn phía sau: nút quay lại về trang chủ', (
@@ -233,9 +224,7 @@ void main() {
     expect(find.byType(RemindersScreen), findsOneWidget);
   });
 
-  testWidgets('chưa đăng nhập hoặc thông báo lạ: không mở tóm tắt', (
-    tester,
-  ) async {
+  testWidgets('chưa đăng nhập: chạm thông báo không đi đâu cả', (tester) async {
     await open(tester, push: false, status: AuthStatus.signedOut);
 
     notifier.tap(summaryPayload);
