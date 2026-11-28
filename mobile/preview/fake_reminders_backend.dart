@@ -27,12 +27,16 @@ class FakeRemindersBackend {
   final List<Map<String, Object?>> _rows = [];
   var _created = 0;
 
+  /// Các lịch chưa xong.
+  List<Map<String, Object?>> get openRows =>
+      _rows.where((r) => r['done'] != true).toList();
+
   /// Trả null nếu đường dẫn không thuộc nhóm lịch.
   FakeResult? handle(String method, String path, Object? body) {
     if (!path.startsWith(_basePath)) return null;
     final parts = path.substring(_basePath.length).split('/')..removeAt(0);
     return switch ((method, parts)) {
-      ('GET', []) => _ok(_rows.where((r) => r['done'] != true).toList()),
+      ('GET', []) => _ok(openRows),
       ('POST', []) => _create(_fields(body)),
       ('PATCH', [final id]) => _update(id, _fields(body)),
       ('PATCH', [final id, 'done']) => _markDone(id),

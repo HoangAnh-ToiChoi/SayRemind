@@ -1,14 +1,19 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/google_auth/google_auth_client.dart';
+import 'package:sayremind/core/reminders/reminder_draft.dart';
+import 'package:sayremind/core/speech/speech_input.dart';
+import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_client.dart';
 import 'package:sayremind/services/api_exception.dart';
-import 'package:sayremind/core/reminders/reminder_draft.dart';
 import 'package:sayremind/services/reminder_service.dart';
 
 import '../../preview/fake_api_adapter.dart';
 import '../../preview/fake_auth_storage.dart';
 import '../../preview/fake_google_auth_client.dart';
+import '../../preview/fake_speech_input.dart';
 import '../../preview/preview_options.dart';
+import '../../preview/speech_panel.dart';
 
 void main() {
   ApiClient build(PreviewState state) => ApiClient(
@@ -113,6 +118,106 @@ void main() {
         PreviewOptions.fromUri(Uri.parse('http://x/?cache=1')).cached,
         isTrue,
       );
+    });
+  });
+
+  group('giọng nói và AI giả', () {
+    ApiAiService ai({
+      PreviewAi? mode,
+      PreviewState state = PreviewState.data,
+    }) => ApiAiService(
+      ApiClient(
+        storage: MemoryAuthStorage(signedIn: true),
+        onSignedOut: () {},
+        baseUrl: 'https://preview.invalid/api',
+        adapter: PreviewApiAdapter(
+          state,
+          ai: mode ?? PreviewAi.ok,
+          latency: Duration.zero,
+        ),
+      ),
+    );
+
+    test('đọc ?ai= và ?mic=, giá trị lạ thì bình thường', () {
+      PreviewOptions read(String query) =>
+          PreviewOptions.fromUri(Uri.parse('http://x/?$query'));
+
+      expect(read('ai=down').ai, PreviewAi.down);
+      expect(read('ai=quota').ai, PreviewAi.quota);
+      expect(read('ai=offline').ai, PreviewAi.offline);
+      expect(read('ai=zzz').ai, PreviewAi.ok);
+      expect(read('mic=denied').mic, PreviewMic.denied);
+      expect(read('mic=silent').mic, PreviewMic.silent);
+      expect(read('mic=unavailable').mic, PreviewMic.unavailable);
+      expect(read('').mic, PreviewMic.ok);
+    });
+
+    final sentences = {
+      'Chiều mai nhắc tôi đi nha sĩ': 'create',
+      'Dời họp nhóm sang ngày mai': 'update',
+      'Xóa lịch gọi điện cho mẹ': 'delete',
+      'Hôm nay tôi có lịch gì?': 'answer',
+    };
+    for (final entry in sentences.entries) {
+      test('"${entry.key}" ra thẻ ${entry.value}', () async {
+        final proposal = await ai().command(entry.key, 'Asia/Ho_Chi_Minh');
+
+        expect(proposal.action, entry.value);
+      });
+    }
+
+    test('sửa và xóa nhắm đúng lịch được nhắc tên', () async {
+      final service = ai();
+
+      final update = await service.command('dời họp nhóm', 'UTC');
+      final delete = await service.command('xóa gọi điện cho mẹ', 'UTC');
+
+      expect(update.payload['id'], endsWith('2'));
+      expect(delete.payload['id'], endsWith('3'));
+    });
+
+    test('không còn lịch nào thì trả lời không tìm thấy', () async {
+      final proposal = await ai(state: PreviewState.empty)
+          .command('xóa lịch họp', 'UTC');
+
+      expect(proposal.action, 'answer');
+    });
+
+    final failures = {
+      PreviewAi.down: 'AI_UNAVAILABLE',
+      PreviewAi.quota: 'AI_QUOTA_EXCEEDED',
+      PreviewAi.offline: ApiException.networkCode,
+    };
+    for (final entry in failures.entries) {
+      test('ai=${entry.key.name} thành lỗi ${entry.value}', () async {
+        await expectLater(
+          ai(mode: entry.key).command('x', 'UTC'),
+          throwsA(
+            isA<ApiException>().having((e) => e.code, 'code', entry.value),
+          ),
+        );
+      });
+    }
+
+    testWidgets('ô gõ chỉ hiện khi đang nghe, bấm Nói thì gửi câu', (
+      tester,
+    ) async {
+      final speech = FakeSpeechInput();
+      final events = <SpeechEvent>[];
+      await tester.pumpWidget(
+        PreviewSpeechFrame(speech: speech, child: const SizedBox.expand()),
+      );
+      expect(find.byType(TextField), findsNothing);
+
+      await speech.start(events.add);
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'mai họp');
+      await tester.tap(find.text('Nói'));
+      await tester.pump(const Duration(seconds: 1));
+
+      final last = events.whereType<SpeechWords>().last;
+      expect((last.text, last.isFinal), ('mai họp', true));
+      expect(find.byType(TextField), findsNothing);
     });
   });
 
