@@ -52,7 +52,7 @@ describe('không hiểu hoặc ngoài phạm vi → chỉ hỏi muốn đặt l�
   }
 
   it('câu mặc định đúng nguyên văn', () => {
-    assert.equal(AI_REPLIES.DEFAULT, 'Bạn muốn đặt lịch gì không?');
+    assert.equal(AI_REPLIES.DEFAULT, 'Mình chưa nghe rõ lịch của bạn, bạn có thể nói lại với mình không?');
   });
 });
 
