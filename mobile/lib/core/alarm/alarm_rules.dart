@@ -10,6 +10,10 @@ const testAlarmReminderId = 'alarm-test';
 // Vừa tới giờ mà chuông chưa kịp lên thì chưa coi là lỡ, cũng chưa được hủy
 const _ringGrace = Duration(minutes: 1);
 
+/// Mã thông báo "lỡ hẹn". Mã báo thức đều dương và chuông đang kêu dùng đúng mã
+/// đó cho thông báo của nó, nên lỡ hẹn lấy dải âm để không đè nhau.
+int missedNotificationId(int alarmId) => -alarmId;
+
 /// Chuông của nút "Thử kêu".
 ScheduledAlarm testAlarm(DateTime at) => ScheduledAlarm(
   id: testAlarmId,

@@ -1,4 +1,5 @@
 import 'package:alarm/alarm.dart';
+import 'package:flutter/foundation.dart';
 
 import 'alarm_gateway.dart';
 import 'scheduled_alarm.dart';
@@ -39,7 +40,7 @@ class AlarmPackageGateway implements AlarmGateway {
 
   @override
   Future<void> set(ScheduledAlarm alarm) async {
-    final accepted = await Alarm.set(alarmSettings: _toSettings(alarm));
+    final accepted = await Alarm.set(alarmSettings: alarmSettingsFor(alarm));
     if (!accepted) throw StateError('Máy từ chối đặt báo thức ${alarm.id}');
   }
 
@@ -70,27 +71,30 @@ class AlarmPackageGateway implements AlarmGateway {
         id: settings.id,
         at: settings.dateTime,
       );
-
-  AlarmSettings _toSettings(ScheduledAlarm alarm) => AlarmSettings(
-    id: alarm.id,
-    dateTime: alarm.at.toLocal(),
-    assetAudioPath: _sound,
-    payload: alarm.toPayload(),
-    // Hai lịch trùng giờ: kêu lần lượt, không đè mất nhau
-    allowSameSecondScheduling: true,
-    // Vuốt app khỏi danh sách gần đây không được làm tắt chuông
-    androidStopAlarmOnTermination: false,
-    warningNotificationOnKill: false,
-    volumeSettings: VolumeSettings.staircaseFade(
-      volume: _volume,
-      fadeSteps: _fadeSteps,
-    ),
-    // Không có nút tắt trên thông báo: phải vào màn báo thức bấm Xong / Hoãn
-    // thì lịch lặp mới được đặt lần kế tiếp
-    notificationSettings: NotificationSettings(
-      title: alarm.title,
-      body: alarm.note ?? _fallbackBody,
-      androidStopAlarmOnDismiss: false,
-    ),
-  );
 }
+
+@visibleForTesting
+AlarmSettings alarmSettingsFor(ScheduledAlarm alarm) => AlarmSettings(
+  id: alarm.id,
+  // Gói lưu giờ bằng toIso8601String(): giờ địa phương không kèm độ lệch nên
+  // đổi múi giờ sẽ bị đọc thành mốc khác. Giờ UTC thì giữ nguyên mốc
+  dateTime: alarm.at.toUtc(),
+  assetAudioPath: _sound,
+  payload: alarm.toPayload(),
+  // Hai lịch trùng giờ: kêu lần lượt, không đè mất nhau
+  allowSameSecondScheduling: true,
+  // Vuốt app khỏi danh sách gần đây không được làm tắt chuông
+  androidStopAlarmOnTermination: false,
+  warningNotificationOnKill: false,
+  volumeSettings: VolumeSettings.staircaseFade(
+    volume: _volume,
+    fadeSteps: _fadeSteps,
+  ),
+  // Không có nút tắt trên thông báo: phải vào màn báo thức bấm Xong / Hoãn
+  // thì lịch lặp mới được đặt lần kế tiếp
+  notificationSettings: NotificationSettings(
+    title: alarm.title,
+    body: alarm.note ?? _fallbackBody,
+    androidStopAlarmOnDismiss: false,
+  ),
+);

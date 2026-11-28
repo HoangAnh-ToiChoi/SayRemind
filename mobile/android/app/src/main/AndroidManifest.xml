@@ -4,9 +4,10 @@
     <!-- Báo thức (package alarm + spec mục 10). Receiver khởi động máy và
          service phát chuông đã khai trong manifest của gói, tự được gộp vào -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
-    <!-- Android 12 chưa có USE_EXACT_ALARM -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
-        android:maxSdkVersion="32"/>
+    <!-- Android 12 chưa có USE_EXACT_ALARM. Không giới hạn phiên bản:
+         permission_handler chỉ hỏi quyền khi thấy nó trong manifest, thiếu thì
+         trên Android 13+ luôn báo là chưa cấp -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -57,6 +58,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Gói alarm để receiver này exported, app nào cũng gửi được lệnh tắt
+             chuông. Gói chỉ gọi nó bằng PendingIntent chỉ đích danh trong app -->
+        <receiver
+            android:name="com.gdelataillade.alarm.alarm.AlarmReceiver"
+            android:exported="false"
+            tools:replace="android:exported"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

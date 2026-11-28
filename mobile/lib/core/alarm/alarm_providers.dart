@@ -9,6 +9,7 @@ import '../notifications/notification_providers.dart';
 import '../timezone/device_timezone.dart';
 import 'alarm_gateway.dart';
 import 'alarm_package_gateway.dart';
+import 'alarm_rules.dart';
 import 'alarm_scheduler.dart';
 
 final alarmGatewayProvider = Provider<AlarmGateway>(
@@ -34,7 +35,7 @@ final alarmBootstrapProvider = Provider<void>((ref) {
     for (final alarm in await scheduler.start()) {
       final time = fullDateTimeLabel(clock.wallTimeOf(alarm.at));
       await notifier.show(
-        id: alarm.id,
+        id: missedNotificationId(alarm.id),
         title: 'Lỡ hẹn',
         body: 'Bạn đã lỡ: ${alarm.title} lúc $time',
       );
