@@ -9,6 +9,7 @@ import '../alarm/alarm_providers.dart';
 import '../auth_storage/auth_providers.dart';
 import '../local_db/local_db_providers.dart';
 import '../local_db/reminder_cache.dart';
+import '../notifications/notification_providers.dart';
 import 'fetch_reminders.dart';
 import 'reminder.dart';
 import 'reminder_mutations.dart';
@@ -93,6 +94,7 @@ class RemindersNotifier extends AsyncNotifier<RemindersState>
     if (!ref.mounted || ref.read(authStatusProvider) != AuthStatus.signedIn) {
       return;
     }
+    unawaited(ref.read(summaryNotificationSchedulerProvider).reschedule());
     unawaited(
       ref.read(alarmSchedulerProvider).syncAll(items).catchError((
         Object error,

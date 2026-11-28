@@ -17,6 +17,12 @@ import '../preview/fake_alarm_gateway.dart';
 import '../preview/fake_local_notifier.dart';
 import '../preview/fake_permissions.dart';
 import '../preview/memory_reminder_store.dart';
+import '../preview/memory_settings_store.dart';
+import 'helpers/fake_settings_service.dart';
+
+import 'package:sayremind/core/settings/settings_providers.dart';
+import 'package:sayremind/services/settings_service.dart';
+
 import 'helpers/fake_reminder_service.dart';
 
 import 'package:sayremind/screens/login/login_screen.dart';
@@ -33,6 +39,8 @@ void main() {
         reminderServiceProvider.overrideWithValue(FakeReminderService()),
         alarmGatewayProvider.overrideWithValue(MemoryAlarmGateway()),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
+        settingsServiceProvider.overrideWithValue(FakeSettingsService()),
+        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
         guideStoreProvider.overrideWithValue(MemoryGuideStore(seen: true)),
         nowProvider.overrideWithBuild((ref, notifier) => testNow),
       ],

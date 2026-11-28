@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/api_exception.dart';
 import '../auth_storage/auth_providers.dart';
 import '../local_db/local_db_providers.dart';
+import '../notifications/notification_providers.dart';
 import 'pending_done.dart';
 import 'reminders_provider.dart';
 
@@ -15,6 +16,7 @@ final completeReminderProvider = Provider<Future<void> Function(String id)>(
     if (ref.read(authStatusProvider) != AuthStatus.signedIn) {
       final cache = ref.read(reminderCacheProvider);
       await queueDone(cache, cache.generation, id);
+      await ref.read(summaryNotificationSchedulerProvider).reschedule();
       return;
     }
     // Giữ danh sách sống tới khi xong, kể cả khi chưa màn nào dùng nó
