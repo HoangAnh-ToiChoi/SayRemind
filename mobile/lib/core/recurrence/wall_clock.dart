@@ -3,21 +3,31 @@ import 'dart:math';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-// Nạp bảng múi giờ một lần, ở lần dùng đầu tiên
-final bool _zonesReady = () {
+bool _zonesLoaded = false;
+
+// Nạp bảng múi giờ một lần, ở lần dùng đầu tiên. Không đặt trong assert:
+// bản release bỏ hết assert
+void _loadZones() {
+  if (_zonesLoaded) return;
   tz_data.initializeTimeZones();
-  return true;
-}();
+  _zonesLoaded = true;
+}
 
 /// Đổi qua lại giữa mốc thời gian thật và giờ treo tường của một múi giờ.
 /// Giờ treo tường được biểu diễn bằng DateTime UTC để cộng trừ không dính DST.
 class WallClock {
   WallClock(String timezone) : _location = _find(timezone);
 
+  /// Tên múi giờ IANA có trong bảng hay không.
+  static bool isKnown(String timezone) {
+    _loadZones();
+    return tz.timeZoneDatabase.locations.containsKey(timezone);
+  }
+
   final tz.Location _location;
 
   static tz.Location _find(String timezone) {
-    assert(_zonesReady);
+    _loadZones();
     return tz.getLocation(timezone);
   }
 
