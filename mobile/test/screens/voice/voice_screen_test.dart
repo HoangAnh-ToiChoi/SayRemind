@@ -110,7 +110,7 @@ void main() {
 
     speech.say('mai đi nha sĩ');
     await tester.pump();
-    expect(find.textContaining('Đang hiểu'), findsOneWidget);
+    expect(find.textContaining('Đang sắp xếp lịch'), findsOneWidget);
     expect(find.textContaining('mai đi nha sĩ'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Đóng'));

@@ -17,7 +17,7 @@ class ThinkingView extends StatelessWidget {
       onClose: onClose,
       children: [
         const CircularProgressIndicator(semanticsLabel: 'Đang gửi'),
-        Text('Đang hiểu câu của bạn…', style: text.titleMedium),
+        Text('Đang sắp xếp lịch cho bạn…', style: text.titleMedium),
         SpeechBubble(heard),
       ],
     );
