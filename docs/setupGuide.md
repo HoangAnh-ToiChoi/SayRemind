@@ -78,6 +78,17 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
 ```
 
+## Xem thử giao diện trên trình duyệt
+Chỉ để test giao diện; API và token đều là giả (`mobile/preview/`).
+
+```bash
+cd mobile
+flutter build web -t preview/main_preview.dart --no-web-resources-cdn
+node preview/serve.mjs
+```
+
+Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
+
 ## Build bản release
 Bản release bắt buộc dùng HTTPS: thiếu `API_BASE_URL` hoặc URL không phải `https://` thì app ném lỗi ngay lúc khởi động.
 

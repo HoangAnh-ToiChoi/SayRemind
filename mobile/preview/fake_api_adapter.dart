@@ -1,0 +1,69 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+import 'preview_options.dart';
+import 'sample_data.dart';
+
+// Đủ lâu để thấy khung chờ ở trạng thái bình thường
+const _latency = Duration(milliseconds: 400);
+
+/// Giả backend ở tầng mạng: ApiClient, interceptor và mọi service chạy code
+/// thật. Màn mới gọi đường dẫn nào thì thêm đường dẫn đó vào [_route].
+class PreviewApiAdapter implements HttpClientAdapter {
+  PreviewApiAdapter(this.state, {this.latency = _latency});
+
+  final PreviewState state;
+  final Duration latency;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    // Không bao giờ trả lời: giữ màn ở trạng thái đang tải
+    if (state == PreviewState.loading) {
+      return Completer<ResponseBody>().future;
+    }
+    await Future<void>.delayed(latency);
+    if (state == PreviewState.error) {
+      return _failure(500, 'SERVER_ERROR', 'Máy chủ đang lỗi. Thử lại sau.');
+    }
+    return _route('${options.method} ${options.uri.path}');
+  }
+
+  ResponseBody _route(String request) {
+    final empty = state == PreviewState.empty;
+    final now = DateTime.now();
+    return switch (request) {
+      'GET /api/reminders' => _success(empty ? [] : sampleReminders(now)),
+      'GET /api/settings' => _success(sampleSettings),
+      'GET /api/auth/me' => _success(sampleUser),
+      'POST /api/auth/logout' => _success(null),
+      'POST /api/ai/summary' => _success(
+        empty ? emptySummary : sampleSummary(now),
+      ),
+      _ => _failure(404, 'NOT_FOUND', 'Bản xem thử chưa giả $request'),
+    };
+  }
+
+  ResponseBody _success(Object? data) =>
+      _json(200, {'success': true, 'data': data});
+
+  ResponseBody _failure(int status, String error, String message) =>
+      _json(status, {'success': false, 'error': error, 'message': message});
+
+  ResponseBody _json(int status, Object body) => ResponseBody.fromString(
+    jsonEncode(body),
+    status,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
