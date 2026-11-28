@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'constants/routes.dart';
 import 'core/alarm/alarm_providers.dart';
 import 'core/auth_storage/auth_providers.dart';
+import 'core/notifications/notification_providers.dart';
+import 'core/notifications/summary_notification_scheduler.dart';
 import 'core/permissions/permissions_provider.dart';
 import 'core/reminders/manual_entry.dart';
 import 'screens/alarm/alarm_screen.dart';
@@ -16,6 +18,7 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
+import 'screens/summary/summary_screen.dart';
 import 'screens/voice/voice_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
@@ -28,11 +31,6 @@ String? authRedirect(AuthStatus status, String location) {
     AuthStatus.signedIn => onLogin ? Routes.home : null,
   };
 }
-
-GoRoute _placeholder(String path, String title) => GoRoute(
-  path: path,
-  builder: (context, state) => PlaceholderScreen(title: title),
-);
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Báo cho router chạy lại redirect mà không phải dựng router mới
@@ -84,7 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           return AlarmScreen(key: ValueKey(id), reminderId: id);
         },
       ),
-      _placeholder(Routes.summary, 'Tóm tắt buổi sáng'),
+      GoRoute(
+        path: Routes.summary,
+        builder: (context, state) => const SummaryScreen(),
+      ),
       GoRoute(
         path: Routes.settings,
         builder: (context, state) => PlaceholderScreen(
@@ -122,6 +123,27 @@ final routerProvider = Provider<GoRouter>((ref) {
     );
   }
 
+  // Chạm thông báo tóm tắt sáng. Chờ khung hình kế để router đã dựng xong,
+  // kể cả khi chính cú chạm đó mở app lên
+  void openSummary(String payload) {
+    if (payload != summaryPayload) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (disposed || ref.read(authStatusProvider) != AuthStatus.signedIn) {
+          return;
+        }
+        final path = router.state.uri.path;
+        // Không chen ngang chuông đang kêu, không chồng hai màn tóm tắt
+        if (path == Routes.summary || path.startsWith(Routes.alarmPrefix)) {
+          return;
+        }
+        unawaited(router.push(Routes.summary));
+      })
+      ..ensureVisualUpdate();
+  }
+
+  final taps = ref.watch(localNotifierProvider).taps.listen(openSummary);
+
   final rings = ref
       .watch(alarmSchedulerProvider)
       .onRing
@@ -130,6 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(() {
     disposed = true;
     unawaited(rings.cancel());
+    unawaited(taps.cancel());
     router.dispose();
     authChanges.dispose();
   });

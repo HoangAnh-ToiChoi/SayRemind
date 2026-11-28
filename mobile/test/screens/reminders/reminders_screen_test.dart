@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/screens/reminder_form/reminder_form_screen.dart';
-import 'package:sayremind/screens/reminders/widgets/skeleton_card.dart';
+import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../../preview/memory_reminder_store.dart';

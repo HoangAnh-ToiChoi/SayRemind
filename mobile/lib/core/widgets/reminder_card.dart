@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/format/date_labels.dart';
-import '../../../theme/app_colors.dart';
-import '../../../theme/app_sizes.dart';
-import '../helpers/group_reminders.dart';
+import '../format/date_labels.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
 
+/// Giờ và ngày bên trái, tên và dòng phụ bên phải.
 class ReminderCard extends StatelessWidget {
   const ReminderCard({
     super.key,
-    required this.entry,
+    required this.wall,
     required this.today,
-    required this.onTap,
-    required this.onDone,
+    required this.title,
+    this.caption,
+    this.warning = false,
+    this.onTap,
+    this.onDone,
   });
 
-  final ReminderEntry entry;
-
-  /// Giờ treo tường hiện tại.
+  /// Giờ treo tường của lịch và của hiện tại.
+  final DateTime wall;
   final DateTime today;
-  final VoidCallback onTap;
+  final String title;
+  final String? caption;
 
-  /// Chỉ hiện nút "Xong" cho lịch đã lỡ.
-  final VoidCallback onDone;
+  /// Dòng phụ đang báo điều cần chú ý (lịch đã lỡ).
+  final bool warning;
+  final VoidCallback? onTap;
+
+  /// Có thì hiện nút "Xong".
+  final VoidCallback? onDone;
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +55,10 @@ class ReminderCard extends StatelessWidget {
   Widget _row(BuildContext context, {required bool narrow}) {
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: AppColors.inkMuted);
-    final repeat = repeatLabel(entry.reminder.repeat);
-    final done = entry.missed
-        ? OutlinedButton(onPressed: onDone, child: const Text('Xong'))
-        : null;
+    final done = onDone == null
+        ? null
+        : OutlinedButton(onPressed: onDone, child: const Text('Xong'));
+    final detail = caption;
     return Row(
       spacing: AppSizes.s12,
       children: [
@@ -64,8 +71,8 @@ class ReminderCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(timeLabel(entry.wall), style: text.titleMedium),
-              Text(cardDayLabel(entry.wall, today), style: muted),
+              Text(timeLabel(wall), style: text.titleMedium),
+              Text(cardDayLabel(wall, today), style: muted),
             ],
           ),
         ),
@@ -75,17 +82,18 @@ class ReminderCard extends StatelessWidget {
             spacing: AppSizes.s4,
             children: [
               Text(
-                entry.reminder.title,
+                title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: text.titleSmall,
               ),
-              Text(
-                entry.missed ? 'Đã lỡ · $repeat' : repeat,
-                style: entry.missed
-                    ? text.bodySmall?.copyWith(color: AppColors.warning)
-                    : muted,
-              ),
+              if (detail != null)
+                Text(
+                  detail,
+                  style: warning
+                      ? text.bodySmall?.copyWith(color: AppColors.warning)
+                      : muted,
+                ),
               if (narrow) ?done,
             ],
           ),

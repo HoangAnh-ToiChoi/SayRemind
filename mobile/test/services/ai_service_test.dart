@@ -63,4 +63,38 @@ void main() {
       ),
     );
   });
+
+  test('tóm tắt: gửi timezone, đọc câu và danh sách', () async {
+    final adapter = FakeAdapter(
+      (_) async => ok({
+        'text': 'Có một việc.',
+        'items': [
+          {'id': 'a', 'title': 'Họp', 'time': '2026-11-28T08:00:00.000Z'},
+        ],
+      }),
+    );
+
+    final summary = await build(adapter).summary('Asia/Ho_Chi_Minh');
+
+    expect(adapter.requests.single.path, '/ai/summary');
+    expect(adapter.requests.single.body, {'timezone': 'Asia/Ho_Chi_Minh'});
+    expect(summary.text, 'Có một việc.');
+    expect(summary.items.single.time, DateTime.utc(2026, 11, 28, 8));
+  });
+
+  test('tóm tắt sai dạng thành lỗi invalidResponse', () async {
+    for (final data in [
+      {'text': 'x'},
+      {
+        'text': 'x',
+        'items': [
+          {'id': 'a', 'title': 'b', 'time': 'mai'},
+        ],
+      },
+    ]) {
+      final service = build(FakeAdapter((_) async => ok(data)));
+
+      await expectLater(service.summary('UTC'), throwsA(isA<ApiException>()));
+    }
+  });
 }
