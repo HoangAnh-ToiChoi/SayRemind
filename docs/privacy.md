@@ -79,7 +79,7 @@ App được cấu hình để không đưa dữ liệu này vào sao lưu của
 
 Không còn dùng được app: yêu cầu xóa qua `[CẦN ĐIỀN: trang web hướng dẫn xóa tài khoản và địa chỉ liên hệ]`.
 
-**Đăng xuất** xóa dữ liệu và báo thức trên máy; dữ liệu trên máy chủ vẫn còn. Đăng xuất lúc mất mạng thì phiên trên máy chủ còn tới khi hết hạn (tối đa 30 ngày). Khi phiên **hết hạn** (bạn không tự đăng xuất), dữ liệu và báo thức vẫn ở trên máy để chuông tiếp tục kêu.
+**Đăng xuất** xóa dữ liệu và báo thức trên máy; dữ liệu trên máy chủ vẫn còn. Đăng xuất lúc mất mạng thì phiên trên máy chủ còn tới khi hết hạn (tối đa 7 ngày). Khi phiên **hết hạn** (bạn không tự đăng xuất), dữ liệu và báo thức vẫn ở trên máy để chuông tiếp tục kêu.
 
 ## 7. Bảo vệ dữ liệu
 
