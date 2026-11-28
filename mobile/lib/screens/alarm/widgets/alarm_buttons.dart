@@ -12,10 +12,6 @@ class AlarmButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = Size.fromHeight(AppSizes.alarmButtonHeight);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.rCard),
-    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -26,8 +22,7 @@ class AlarmButtons extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.brand,
             foregroundColor: AppColors.surface,
-            minimumSize: size,
-            shape: shape,
+            minimumSize: const Size.fromHeight(AppSizes.alarmButtonHeight),
             textStyle: AppText.title,
           ),
           child: const Text('Xong'),
@@ -35,10 +30,10 @@ class AlarmButtons extends StatelessWidget {
         OutlinedButton(
           onPressed: onSnooze,
           style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.surface,
             foregroundColor: AppColors.ink,
             side: const BorderSide(color: AppColors.alarmOutline),
-            minimumSize: size,
-            shape: shape,
+            minimumSize: const Size.fromHeight(AppSizes.alarmSecondaryHeight),
             textStyle: AppText.button,
           ),
           child: const Text('Hoãn 10 phút', textAlign: TextAlign.center),

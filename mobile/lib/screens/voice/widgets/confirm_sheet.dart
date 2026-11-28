@@ -10,7 +10,7 @@ import '../../../core/widgets/date_time_fields.dart';
 import '../../../core/widgets/revealed_banner.dart';
 import '../helpers/diff_rows.dart';
 import 'create_fields.dart';
-import 'diff_table.dart';
+import 'update_summary.dart';
 import 'voice_buttons.dart';
 import 'voice_sheet.dart';
 
@@ -72,7 +72,7 @@ class _ConfirmSheetState extends ConsumerState<ConfirmSheet> {
         ),
         children: [
           Text(
-            original == null ? 'Tạo lịch mới?' : 'Sửa lịch này?',
+            original == null ? 'Chốt lịch này nhé?' : 'Sửa lịch này nhé?',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           if (error != null) RevealedBanner(message: error, onRetry: _save),
@@ -85,7 +85,9 @@ class _ConfirmSheetState extends ConsumerState<ConfirmSheet> {
                     today: today,
                     timeError: timeError,
                   )
-                : DiffTable(rows: diffRows(original, notifier.draft, clock)),
+                : UpdateSummary(
+                    rows: diffRows(original, notifier.draft, clock, today),
+                  ),
           ),
           // Đề xuất sửa có giờ đã qua: cho chọn lại giờ ngay trên thẻ
           if (original != null && (_needsNewTime(now) || timeError != null))

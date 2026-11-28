@@ -27,6 +27,7 @@ void main() {
       note: note,
     ),
     clock,
+    DateTime.utc(2026, 11, 28),
   );
 
   test('chỉ đổi giờ: đủ Nội dung, Ngày, Giờ, Lặp lại; chỉ Giờ nhấn', () {
@@ -69,6 +70,12 @@ void main() {
     ]);
     expect(result.last.before, emptyValue);
     expect(result.last.after, 'Mang sổ');
+  });
+
+  test('ngày luôn kèm thứ', () {
+    final result = rows(at: DateTime.utc(2026, 12, 2, 8));
+
+    expect((result[1].before, result[1].after), ('T3 01/12', 'T4 02/12'));
   });
 
   test('đổi tên thì dòng Nội dung được đánh dấu', () {

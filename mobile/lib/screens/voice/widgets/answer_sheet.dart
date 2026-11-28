@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/app_colors.dart';
+import '../../../theme/app_sizes.dart';
 import 'voice_buttons.dart';
 import 'voice_sheet.dart';
 
@@ -31,7 +33,14 @@ class AnswerSheet extends StatelessWidget {
       children: [
         Semantics(
           liveRegion: true,
-          child: Text(answer, style: Theme.of(context).textTheme.titleMedium),
+          child: Container(
+            padding: const EdgeInsets.all(AppSizes.s20),
+            decoration: BoxDecoration(
+              color: AppColors.brandSoft,
+              borderRadius: BorderRadius.circular(AppSizes.rPanel),
+            ),
+            child: Text(answer, style: Theme.of(context).textTheme.titleMedium),
+          ),
         ),
       ],
     );

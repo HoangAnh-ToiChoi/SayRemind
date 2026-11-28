@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_text.dart';
 import '../../../core/reminders/form/reminder_form_state.dart';
 
 /// Đáy form: banner lỗi gửi (nếu có) và nút lưu.
@@ -30,7 +31,7 @@ class SubmitBar extends StatelessWidget {
     };
     return DecoratedBox(
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.line)),
+        border: Border(top: BorderSide(color: AppColors.headerLine)),
       ),
       child: SafeArea(
         top: false,
@@ -48,6 +49,7 @@ class SubmitBar extends StatelessWidget {
                   minimumSize: const Size.fromHeight(
                     AppSizes.buttonHeightBottom,
                   ),
+                  textStyle: AppText.subtitle,
                 ),
                 child: busy == null
                     ? Text(label)

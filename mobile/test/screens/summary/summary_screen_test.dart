@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
     final stops = speaker.stops;
 
-    await tester.tap(find.text('Nhấn và nói'));
+    await tester.tap(find.text('Nhấn để nói'));
     await tester.pumpAndSettle();
 
     expect(find.byType(VoiceScreen), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
     ai.gate = gate.future;
     await open(tester);
 
-    await tester.tap(find.text('Nhấn và nói').last);
+    await tester.tap(find.text('Nhấn để nói').last);
     await tester.pump(const Duration(milliseconds: 400));
     gate.complete();
     await tester.pumpAndSettle();

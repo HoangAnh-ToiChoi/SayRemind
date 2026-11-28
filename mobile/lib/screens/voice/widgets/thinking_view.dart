@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/speech_bubble.dart';
 import 'voice_page.dart';
 
 /// Chờ AI; máy chủ có thể đang thức dậy nên vẫn đóng được.
@@ -17,7 +18,7 @@ class ThinkingView extends StatelessWidget {
       children: [
         const CircularProgressIndicator(semanticsLabel: 'Đang gửi'),
         Text('Đang hiểu câu của bạn…', style: text.titleMedium),
-        Text('"$heard"', textAlign: TextAlign.center, style: text.bodyMedium),
+        SpeechBubble(heard),
       ],
     );
   }

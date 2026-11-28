@@ -6,11 +6,11 @@ import '../../constants/routes.dart';
 import '../../core/reminders/manual_entry.dart';
 import '../../core/reminders/reminder.dart';
 import '../../core/reminders/reminders_provider.dart';
+import '../../core/widgets/home_back_button.dart';
 import '../../core/widgets/status_banner.dart';
 import '../../services/api_exception.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/reminder_form_view.dart';
-import '../../theme/app_icons.dart';
 
 /// Tạo lịch ([reminderId] null) hoặc sửa lịch.
 class ReminderFormScreen extends ConsumerStatefulWidget {
@@ -53,11 +53,7 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          onPressed: _back,
-          icon: const Icon(AppIcons.back),
-        ),
+        leading: roundBackButton(tooltip: 'Quay lại', onPressed: _back),
         title: Text(id == null ? 'Thêm lịch' : 'Sửa lịch'),
       ),
       body: id == null || _original != null
