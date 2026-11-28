@@ -19,13 +19,25 @@ class ReminderCache {
   /// hồi về sau khi đã đăng xuất sẽ bị bỏ.
   int get generation => _generation;
 
-  Future<List<Reminder>> readAll() => _enqueue(() async {
-    if (!await _ensureCleared()) return const [];
+  Future<List<Reminder>> readAll() =>
+      _read(const [], (store) => store.readAll());
+
+  Future<Map<String, int>> alarmIds() =>
+      _read(const {}, (store) => store.alarmIds());
+
+  Future<List<String>> pendingDone() =>
+      _read(const [], (store) => store.pendingDone());
+
+  Future<T> _read<T>(
+    T fallback,
+    Future<T> Function(ReminderStore store) load,
+  ) => _enqueue(() async {
+    if (!await _ensureCleared()) return fallback;
     try {
-      return await _store.readAll();
+      return await load(_store);
     } on Exception catch (error) {
       debugPrint('Không đọc được bản lưu: ${error.runtimeType}');
-      return const [];
+      return fallback;
     }
   });
 

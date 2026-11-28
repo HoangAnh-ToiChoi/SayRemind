@@ -124,4 +124,18 @@ App đang dùng font hệ thống. Để nhúng font thiết kế:
 Tạo tài khoản nhà phát triển, tạo app, tạo khóa upload (`key.properties`, `*.jks` giữ ngoài git).
 
 ## Thử tay báo thức
-Trên máy thật: cấp quyền thông báo, báo thức chính xác, tắt tối ưu pin; đặt lịch sau 2 phút, khóa màn hình, kiểm tra chuông + rung + đọc to + nút Hoãn / Xong.
+
+Bắt buộc trên máy thật trước mỗi bản phát hành, ít nhất một máy Xiaomi hoặc Oppo. Chuẩn bị: cấp thông báo, báo thức chính xác, toàn màn hình, tắt tối ưu pin.
+
+- [ ] Đặt lịch sau 2 phút, khóa màn hình: màn hình bật, chuông + rung; sau 3 giây chuông nhỏ lại và máy đọc "Tới giờ: …" nghe rõ (chỉnh âm lượng đa phương tiện), rồi chuông to lại.
+- [ ] Bấm Xong lịch một lần: chuông tắt, lịch biến khỏi danh sách (kiểm cả trên server).
+- [ ] Bấm Xong lịch hằng ngày: lịch còn, hôm sau kêu tiếp.
+- [ ] Bấm Hoãn 10 phút, mở lại app trong lúc chờ: 10 phút sau vẫn kêu.
+- [ ] Đang kêu, vuốt thông báo và vuốt app khỏi "gần đây": chuông không tắt; chạm thông báo mở đúng màn báo thức.
+- [ ] Tắt app hẳn rồi chờ tới giờ: vẫn kêu.
+- [ ] Hai lịch cùng một phút: kêu lần lượt, không mất cái nào.
+- [ ] Bật máy bay rồi bấm Xong: mở mạng, kéo làm mới, server nhận done.
+- [ ] Khởi động lại máy trước giờ hẹn (không mở app): vẫn kêu.
+- [ ] Tắt máy qua giờ hẹn hơn 15 phút, bật lại, mở app: có thông báo "Bạn đã lỡ: …", không kêu chuông.
+- [ ] Chế độ tiết kiệm pin: vẫn kêu đúng phút.
+- [ ] Đăng xuất: không còn báo thức nào kêu.

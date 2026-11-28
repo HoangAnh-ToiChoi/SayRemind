@@ -39,3 +39,6 @@ flutter:
 
   uses-material-design: true
 
+  assets:
+    - assets/sounds/alarm.wav
+

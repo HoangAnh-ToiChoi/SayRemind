@@ -93,6 +93,46 @@ class SqfliteReminderStore implements ReminderStore {
   Future<void> delete(String id) async => _remove(await _open(), id);
 
   @override
+  Future<Map<String, int>> alarmIds() async {
+    final db = await _open();
+    final rows = await db.query(_reminders, columns: ['id', 'alarm_id']);
+    return {
+      for (final row in rows)
+        if (row case {'id': final String id, 'alarm_id': final int alarmId})
+          id: alarmId,
+    };
+  }
+
+  @override
+  Future<List<String>> pendingDone() async {
+    final db = await _open();
+    final rows = await db.query(_pendingDone, orderBy: 'created_at');
+    return [
+      for (final row in rows)
+        if (row['reminder_id'] case final String id) id,
+    ];
+  }
+
+  @override
+  Future<void> addPendingDone(String reminderId) async {
+    final db = await _open();
+    await db.insert(_pendingDone, {
+      'reminder_id': reminderId,
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  @override
+  Future<void> removePendingDone(String reminderId) async {
+    final db = await _open();
+    await db.delete(
+      _pendingDone,
+      where: 'reminder_id = ?',
+      whereArgs: [reminderId],
+    );
+  }
+
+  @override
   Future<void> clear() async {
     final db = await _open();
     await db.transaction((txn) async {

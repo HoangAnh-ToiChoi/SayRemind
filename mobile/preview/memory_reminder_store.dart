@@ -8,6 +8,27 @@ class MemoryReminderStore implements ReminderStore {
 
   final Map<String, Reminder> _items;
 
+  final Map<String, int> _alarmIds = {};
+  final Set<String> _pending = {};
+  var _lastAlarmId = 0;
+
+  @override
+  Future<Map<String, int>> alarmIds() async => {
+    for (final id in _items.keys)
+      id: _alarmIds.putIfAbsent(id, () => ++_lastAlarmId),
+  };
+
+  @override
+  Future<List<String>> pendingDone() async => _pending.toList();
+
+  @override
+  Future<void> addPendingDone(String reminderId) async =>
+      _pending.add(reminderId);
+
+  @override
+  Future<void> removePendingDone(String reminderId) async =>
+      _pending.remove(reminderId);
+
   @override
   Future<List<Reminder>> readAll() async => _items.values.toList();
 
@@ -26,5 +47,8 @@ class MemoryReminderStore implements ReminderStore {
   Future<void> delete(String id) async => _items.remove(id);
 
   @override
-  Future<void> clear() async => _items.clear();
+  Future<void> clear() async {
+    _items.clear();
+    _pending.clear();
+  }
 }

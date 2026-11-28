@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../services/api_exception.dart';
 import '../../services/reminder_service.dart';
+import '../alarm/alarm_providers.dart';
 import '../auth_storage/auth_providers.dart';
 import '../local_db/local_db_providers.dart';
 import '../local_db/reminder_cache.dart';
+import 'pending_done.dart';
 import 'reminder.dart';
 import 'reminder_draft.dart';
 import 'reminders_state.dart';
@@ -38,8 +41,12 @@ class RemindersNotifier extends AsyncNotifier<RemindersState> {
     final generation = cache.generation;
     final cached = await cache.readAll();
     if (cached.isEmpty) {
-      return RemindersState(items: await _fetch(cache, generation));
+      final items = await _fetch(cache, generation);
+      if (!_isStale(cache, generation)) _arm(items);
+      return RemindersState(items: items);
     }
+    // Mở app lúc mất mạng vẫn phải có báo thức theo bản lưu
+    _arm(cached);
     // Chạy sau khi trạng thái "có bản lưu" đã hiện lên
     unawaited(
       future.then((_) async {
@@ -64,6 +71,7 @@ class RemindersNotifier extends AsyncNotifier<RemindersState> {
       final items = await _fetch(cache, generation);
       if (_isStale(cache, generation)) return;
       state = AsyncData(RemindersState(items: items));
+      _arm(items);
     } on ApiException catch (error, stack) {
       if (_isStale(cache, generation)) return;
       final latest = state.value;
@@ -75,13 +83,31 @@ class RemindersNotifier extends AsyncNotifier<RemindersState> {
 
   Future<List<Reminder>> _fetch(ReminderCache cache, int generation) async {
     final service = _service;
+    await sendPendingDone(service, cache, generation);
     while (true) {
       final before = _changes;
-      final items = await service.list();
+      final listed = await service.list();
       if (before != _changes) continue;
+      // Lịch còn trong hàng chờ thì người dùng đã bấm Xong rồi
+      final pending = (await cache.pendingDone()).toSet();
+      final items = [
+        for (final item in listed)
+          if (!pending.contains(item.id)) item,
+      ];
       await cache.write(generation, (store) => store.replaceAll(items));
       return items;
     }
+  }
+
+  void _arm(List<Reminder> items) {
+    if (!ref.mounted) return;
+    unawaited(
+      ref.read(alarmSchedulerProvider).syncAll(items).catchError((
+        Object error,
+      ) {
+        debugPrint('Không đồng bộ được báo thức: ${error.runtimeType}');
+      }),
+    );
   }
 
   bool _isStale(ReminderCache cache, int generation) =>
@@ -97,9 +123,21 @@ class RemindersNotifier extends AsyncNotifier<RemindersState> {
     return _save(() => service.update(id, changes));
   }
 
-  Future<void> markDone(String id) {
+  /// Mất mạng vẫn tính là xong: xếp hàng chờ rồi gửi lại sau.
+  Future<void> markDone(String id) async {
     final service = _service;
-    return _save(() => service.markDone(id));
+    final cache = _cache;
+    final generation = cache.generation;
+    try {
+      await _save(() => service.markDone(id));
+    } on ApiException catch (error) {
+      if (!error.isNetwork) rethrow;
+      await cache.write(generation, (store) async {
+        await store.addPendingDone(id);
+        await store.delete(id);
+      });
+      if (!_isStale(cache, generation)) _show(id, null);
+    }
   }
 
   Future<void> remove(String id) async {
@@ -136,16 +174,18 @@ class RemindersNotifier extends AsyncNotifier<RemindersState> {
       unawaited(refresh());
       return;
     }
+    final items = [
+      for (final item in shown.items)
+        if (item.id != id) item,
+      ?replacement,
+    ];
     state = AsyncData(
       RemindersState(
-        items: [
-          for (final item in shown.items)
-            if (item.id != id) item,
-          ?replacement,
-        ],
+        items: items,
         syncing: shown.syncing,
         syncError: shown.syncError,
       ),
     );
+    _arm(items);
   }
 }

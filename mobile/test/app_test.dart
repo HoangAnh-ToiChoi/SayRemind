@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/app.dart';
+import 'package:sayremind/core/alarm/alarm_providers.dart';
+import 'package:sayremind/core/notifications/notification_providers.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/router.dart';
@@ -10,6 +12,8 @@ import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/screens/reminders/reminders_screen.dart';
 import 'package:sayremind/services/reminder_service.dart';
 
+import '../preview/fake_alarm_gateway.dart';
+import '../preview/fake_local_notifier.dart';
 import '../preview/memory_reminder_store.dart';
 import 'helpers/fake_reminder_service.dart';
 
@@ -25,6 +29,8 @@ void main() {
         initialAuthStatusProvider.overrideWithValue(status),
         reminderStoreProvider.overrideWithValue(MemoryReminderStore()),
         reminderServiceProvider.overrideWithValue(FakeReminderService()),
+        alarmGatewayProvider.overrideWithValue(MemoryAlarmGateway()),
+        localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
         nowProvider.overrideWithBuild((ref, notifier) => testNow),
       ],
     );

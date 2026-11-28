@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'constants/routes.dart';
+import 'core/alarm/alarm_providers.dart';
 import 'core/auth_storage/auth_providers.dart';
+import 'screens/alarm/alarm_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
@@ -56,14 +60,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             ReminderFormScreen(reminderId: state.pathParameters['id']),
       ),
-      _placeholder(Routes.alarm, 'Báo thức'),
+      GoRoute(
+        path: Routes.alarm,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          // Chuông khác kêu khi đang mở một chuông: dựng màn mới
+          return AlarmScreen(key: ValueKey(id), reminderId: id);
+        },
+      ),
       _placeholder(Routes.summary, 'Tóm tắt buổi sáng'),
       _placeholder(Routes.settings, 'Cài đặt'),
       _placeholder(Routes.alarmCheck, 'Kiểm tra báo thức'),
     ],
   );
 
+  final rings = ref
+      .watch(alarmSchedulerProvider)
+      .onRing
+      .listen((alarm) => router.go(Routes.alarmFor(alarm.reminderId)));
+
   ref.onDispose(() {
+    unawaited(rings.cancel());
     router.dispose();
     authChanges.dispose();
   });
