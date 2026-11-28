@@ -1,13 +1,13 @@
 # Tiến độ
 
-Cập nhật: 2026-11-28 · Mã nguồn: `dev` tại `0779b97`, tài liệu phát hành trên nhánh `docs/finalReview`.
+Cập nhật: 2026-11-28 · Mã nguồn và tài liệu phát hành đã nằm trên `dev`.
 
 ## Đã xong
 
 - Task 0 (harness), 1–8 (backend và tài liệu API), D (thiết kế): đã merge vào `dev`.
 - Task 9–12 (khung Flutter, đăng nhập, recurrence Dart, danh sách, form, bản lưu tạm): đã merge vào `dev`.
 - Task 13–16 (báo thức, quyền và kiểm tra báo thức, giọng nói và thẻ xác nhận, tóm tắt sáng, cài đặt, đăng xuất, xóa tài khoản): đã merge vào `dev`.
-- Task 17, phần tài liệu: `README.md`, `docs/privacy.md` (bản nháp), `docs/security/`, `docs/setupGuide.md`, `docs/backlog.md`. Nằm trên `docs/finalReview`, **chưa push, chưa merge**. (Kế hoạch ghi tên nhánh là `docs/release`.)
+- Task 17, phần tài liệu: `README.md`, `docs/privacy.md` (bản nháp), `docs/security/`, `docs/setupGuide.md`, `docs/backlog.md`. Đã merge vào `dev`, kèm bản sửa log lỗi 5xx của backend (contract test hiện 243/243). PR `dev → main` chờ chủ dự án duyệt.
 
 ## Kết quả kiểm tra tại `0779b97`
 
@@ -15,8 +15,7 @@ Backend lint sạch, contract test 241/241; `flutter analyze` 0 issue, `flutter 
 
 ## Chưa làm
 
-- Review và merge `docs/finalReview` vào `dev`, push.
-- Mở PR `dev → main` (**không tự merge**). Lúc cập nhật, `gh pr list --state all` không trả PR nào.
+- Duyệt và merge PR `dev → main` (chủ dự án quyết).
 - `flutter build apk --debug`: không có Android SDK.
 - Chưa chạy: migration trên Supabase thật, Gemini thật (`test:aiPrompts`), đăng nhập Google thật, deploy Railway, thử trên máy Android. Giao diện mới thử trên bản xem thử web với dữ liệu giả.
 - Semgrep, Gitleaks, OSV-Scanner: không cài, không chạy.
