@@ -6,7 +6,7 @@ import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/router.dart';
 import 'package:sayremind/screens/home/home_screen.dart';
-import 'package:sayremind/screens/placeholder/placeholder_screen.dart';
+import 'package:sayremind/screens/login/login_screen.dart';
 
 void main() {
   Future<ProviderContainer> pumpApp(
@@ -30,9 +30,8 @@ void main() {
   testWidgets('chưa đăng nhập mở màn đăng nhập, tiếng Việt', (tester) async {
     await pumpApp(tester, AuthStatus.signedOut);
 
-    expect(find.byType(PlaceholderScreen), findsOneWidget);
-    expect(find.text('Đăng nhập'), findsOneWidget);
-    final context = tester.element(find.byType(PlaceholderScreen));
+    expect(find.byType(LoginScreen), findsOneWidget);
+    final context = tester.element(find.byType(LoginScreen));
     expect(Localizations.localeOf(context), const Locale('vi'));
     // go_router phải nhận ra MaterialApp thì mới có chuyển trang kiểu Material
     expect(ModalRoute.of(context)?.settings, isA<MaterialPage<void>>());
@@ -46,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsNothing);
-    expect(find.text('Đăng nhập'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('/reminder/new không bị hiểu là lịch có id "new"', (

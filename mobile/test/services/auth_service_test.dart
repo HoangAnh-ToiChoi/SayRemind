@@ -1,0 +1,50 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/services/api_client.dart';
+import 'package:sayremind/services/api_exception.dart';
+import 'package:sayremind/services/auth_service.dart';
+
+import '../helpers/fake_adapter.dart';
+import '../helpers/fake_auth_storage.dart';
+
+void main() {
+  AuthService build(FakeAdapter adapter) => ApiAuthService(
+    ApiClient(
+      storage: FakeAuthStorage(),
+      onSignedOut: () {},
+      baseUrl: 'http://test/api',
+      adapter: adapter,
+    ),
+  );
+
+  test('gửi idToken tới /auth/google và trả cặp token', () async {
+    final adapter = FakeAdapter(
+      (_) async => ok({
+        'accessToken': 'a',
+        'refreshToken': 'r',
+        'user': {'id': 'u'},
+      }),
+    );
+
+    final tokens = await build(adapter).loginWithGoogle('id-token');
+
+    expect(adapter.requests.single.path, '/auth/google');
+    expect(adapter.requests.single.body, {'idToken': 'id-token'});
+    expect(tokens.accessToken, 'a');
+    expect(tokens.refreshToken, 'r');
+  });
+
+  test('phản hồi thiếu token thành INVALID_RESPONSE', () async {
+    final adapter = FakeAdapter((_) async => ok({'accessToken': 'a'}));
+
+    await expectLater(
+      build(adapter).loginWithGoogle('id-token'),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.code,
+          'code',
+          ApiException.invalidResponseCode,
+        ),
+      ),
+    );
+  });
+}

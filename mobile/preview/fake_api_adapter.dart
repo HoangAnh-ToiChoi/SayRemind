@@ -42,6 +42,11 @@ class PreviewApiAdapter implements HttpClientAdapter {
       'GET /api/reminders' => _success(empty ? [] : sampleReminders(now)),
       'GET /api/settings' => _success(sampleSettings),
       'GET /api/auth/me' => _success(sampleUser),
+      'POST /api/auth/google' => _success({
+        'accessToken': 'preview-access',
+        'refreshToken': 'preview-refresh',
+        'user': sampleUser,
+      }),
       'POST /api/auth/logout' => _success(null),
       'POST /api/ai/summary' => _success(
         empty ? emptySummary : sampleSummary(now),

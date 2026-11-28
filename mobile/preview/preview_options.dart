@@ -4,7 +4,11 @@ enum PreviewState { data, empty, error, loading }
 /// Đọc từ URL của bản xem thử, ví dụ `?state=empty&auth=out`.
 /// Tham số đặt trước dấu `#`; giá trị lạ thì dùng mặc định (data, đã đăng nhập).
 class PreviewOptions {
-  const PreviewOptions({this.state = PreviewState.data, this.signedIn = true});
+  const PreviewOptions({
+    this.state = PreviewState.data,
+    this.signedIn = true,
+    this.loginFails = false,
+  });
 
   factory PreviewOptions.fromUri(Uri uri) {
     final query = uri.queryParameters;
@@ -12,9 +16,13 @@ class PreviewOptions {
       state:
           PreviewState.values.asNameMap()[query['state']] ?? PreviewState.data,
       signedIn: query['auth'] != 'out',
+      loginFails: query['login'] == 'fail',
     );
   }
 
   final PreviewState state;
   final bool signedIn;
+
+  /// `?login=fail`: bước đăng nhập Google giả báo lỗi.
+  final bool loginFails;
 }

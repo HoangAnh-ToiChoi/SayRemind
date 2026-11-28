@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/core/google_auth/google_auth_client.dart';
 import 'package:sayremind/services/api_client.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../preview/fake_api_adapter.dart';
 import '../../preview/fake_auth_storage.dart';
+import '../../preview/fake_google_auth_client.dart';
 import '../../preview/preview_options.dart';
 
 void main() {
@@ -35,6 +37,29 @@ void main() {
       final options = PreviewOptions.fromUri(Uri.parse('http://x/?state=zzz'));
 
       expect(options.state, PreviewState.data);
+    });
+  });
+
+  group('đăng nhập giả', () {
+    test('?login=fail thì Google giả báo lỗi', () async {
+      final options = PreviewOptions.fromUri(
+        Uri.parse('http://x/?auth=out&login=fail'),
+      );
+      final client = PreviewGoogleAuthClient(
+        fails: options.loginFails,
+        latency: Duration.zero,
+      );
+
+      await expectLater(
+        client.requestIdToken(),
+        throwsA(isA<GoogleAuthException>()),
+      );
+    });
+
+    test('bình thường thì có idToken', () async {
+      final client = PreviewGoogleAuthClient(latency: Duration.zero);
+
+      expect(await client.requestIdToken(), isNotNull);
     });
   });
 

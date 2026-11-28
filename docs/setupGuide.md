@@ -11,7 +11,7 @@ Tạo project, lấy URL và service role key (chỉ để ở biến môi trư�
 
 ## Google OAuth
 Tạo 2 OAuth client trong Google Cloud Console:
-- **Web client ID**: dùng làm `serverClientId` của `google_sign_in` trên Android, để idToken có audience là client này.
+- **Web client ID**: dùng làm `serverClientId` của `google_sign_in` trên Android, để idToken có audience là client này. Truyền cho app lúc build bằng `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`; thiếu thì nút đăng nhập báo "chưa cấu hình".
 - **Android client**: nhập package name (applicationId đã chốt) và SHA-1 của khóa ký debug và release (thêm một client cho mỗi SHA-1).
 
 Backend: đặt `GOOGLE_CLIENT_IDS` = các client ID chấp nhận, cách nhau bằng dấu phẩy (tối thiểu Web client ID; thêm Android client ID nếu muốn chấp nhận cả hai). idToken có audience ngoài danh sách này bị từ chối 401 `GOOGLE_TOKEN_INVALID`.
@@ -75,7 +75,8 @@ Khi đổi: sửa `namespace` và `applicationId` trong `mobile/android/app/buil
 ```bash
 cd mobile
 flutter pub get
-flutter run --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
+flutter run --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
 ```
 
 ## Xem thử giao diện trên trình duyệt
@@ -87,14 +88,15 @@ flutter build web -t preview/main_preview.dart --no-web-resources-cdn
 node preview/serve.mjs
 ```
 
-Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
+Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, `?login=fail` (thử lỗi đăng nhập), ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
 
 ## Build bản release
 Bản release bắt buộc dùng HTTPS: thiếu `API_BASE_URL` hoặc URL không phải `https://` thì app ném lỗi ngay lúc khởi động.
 
 ```bash
 cd mobile
-flutter build apk --release --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
+flutter build apk --release --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
 ```
 
 Đưa lên Play Console thì đổi `apk` thành `appbundle` (cùng `--dart-define`) và ký bằng khóa upload riêng.

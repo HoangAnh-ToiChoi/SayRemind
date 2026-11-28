@@ -23,6 +23,10 @@ abstract final class AppSizes {
   static const double roundButton = 48;
   static const double minTouch = 48;
   static const double reminderTimeWidth = 56;
+  static const double appMark = 72;
+  static const double appMarkIcon = 36;
+  static const double rAppMark = 22;
+  static const double benefitMarkRadius = 14;
 
   static const motionFast = Duration(milliseconds: 150);
   static const motionSlow = Duration(milliseconds: 250);
