@@ -16,7 +16,7 @@ Backend lint sạch, contract test 241/241; `flutter analyze` 0 issue, `flutter 
 ## Chưa làm
 
 - Duyệt và merge PR `dev → main` (chủ dự án quyết).
-- `flutter build apk --debug`: không có Android SDK.
+- `flutter build apk --debug`: **đã build được** ngày 2026-11-28 (`mobile/build/app/outputs/flutter-apk/app-debug.apk`). Manifest trong APK: `AlarmReceiver` `exported=false`, `allowBackup=false`. Chưa cài hay chạy trên máy nào.
 - Chưa chạy: migration trên Supabase thật, Gemini thật (`test:aiPrompts`), đăng nhập Google thật, deploy Railway, thử trên máy Android. Giao diện mới thử trên bản xem thử web với dữ liệu giả.
 - Semgrep, Gitleaks, OSV-Scanner: không cài, không chạy.
 

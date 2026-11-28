@@ -2,7 +2,7 @@
 
 Ngày: 2026-11-28 · Mã nguồn: `dev` tại commit `0779b97`.
 
-Cách làm: đọc code và đọc mã nguồn gói `alarm` 5.15.0, `flutter_local_notifications` 23.0.4, `go_router`. **Chưa thử gì trên máy Android** (máy làm việc không có Android SDK). Chưa chạy với Supabase, Gemini, đăng nhập Google và Railway thật. Đây không phải kiểm thử xâm nhập.
+Cách làm: đọc code và đọc mã nguồn gói `alarm` 5.15.0, `flutter_local_notifications` 23.0.4, `go_router`. **Chưa thử gì trên máy Android** (đã build được APK debug và đọc manifest trong APK: `AlarmReceiver` `exported=false`, `allowBackup=false`; chưa chạy trên máy nào). Chưa chạy với Supabase, Gemini, đăng nhập Google và Railway thật. Đây không phải kiểm thử xâm nhập.
 
 Trạng thái trong bảng:
 
