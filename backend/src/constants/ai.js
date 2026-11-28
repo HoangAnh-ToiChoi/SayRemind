@@ -32,7 +32,7 @@ const AI_REPLIES = Object.freeze({
   NOTHING_TODAY: 'Hôm nay bạn không có lịch nào.',
   NOTHING_THAT_DAY: 'Ngày này bạn không có lịch nào.',
   // Câu duy nhất khi không hiểu hoặc ngoài phạm vi
-  DEFAULT: 'Bạn muốn đặt lịch gì không?',
+  DEFAULT: 'Mình chưa nghe rõ lịch của bạn, bạn có thể nói lại với mình không?',
 });
 
 // Model chỉ chọn loại; chữ người dùng đọc được luôn do server ghép

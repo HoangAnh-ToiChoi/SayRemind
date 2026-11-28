@@ -431,7 +431,7 @@ Giờ hiện tại do server lấy; client gửi `now` cũng bị bỏ qua. Serv
 | `create` | `title`, `remind_at`, `repeat`, `note` (có thể vắng hoặc `null`) |
 | `update` | `id`, chỉ các trường đổi (`title`, `note`, `remind_at`, `repeat`; ít nhất một), và `current` |
 | `delete` | `id`, `current` |
-| `answer` | `text` do server ghép (câu mẫu hoặc danh sách lịch), cắt ở 1000 ký tự. Không hiểu hoặc ngoài phạm vi: `"Bạn muốn đặt lịch gì không?"` |
+| `answer` | `text` do server ghép (câu mẫu hoặc danh sách lịch), cắt ở 1000 ký tự. Không hiểu hoặc ngoài phạm vi: `"Mình chưa nghe rõ lịch của bạn, bạn có thể nói lại với mình không?"` |
 
 `current` = `{ id, title, remind_at, repeat, next_at }` (không có `note`). `payload.remind_at` là chuỗi ISO có offset do model sinh (đã qua kiểm dạng); server **không** kiểm quá khứ ở đây, app phải cảnh báo trước khi lưu.
 
