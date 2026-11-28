@@ -14,11 +14,13 @@ import '../../../core/widgets/delete_confirm_dialog.dart';
 class DeleteCardView extends ConsumerStatefulWidget {
   const DeleteCardView({
     super.key,
+    required this.heard,
     required this.reminder,
     required this.onKeep,
     required this.onDeleted,
   });
 
+  final String heard;
   final Reminder reminder;
   final VoidCallback onKeep;
   final VoidCallback onDeleted;
@@ -59,6 +61,7 @@ class _DeleteCardViewState extends ConsumerState<DeleteCardView> {
     return PopScope(
       canPop: !busy,
       child: DeleteReminderDialog(
+        heard: widget.heard,
         title: widget.reminder.title,
         when: _when(),
         busy: busy,

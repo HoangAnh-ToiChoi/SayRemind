@@ -29,16 +29,27 @@ void main() {
     clock,
   );
 
-  test('chỉ đổi giờ: có tên để nhận ra lịch, thêm đúng dòng Giờ', () {
+  test('chỉ đổi giờ: vẫn có đủ Nội dung, Ngày, Giờ; chỉ Giờ được nhấn', () {
     final result = rows(at: DateTime.utc(2026, 12, 1, 9));
 
-    expect(result.map((r) => r.label), ['Nội dung', 'Giờ']);
-    expect(result.first.changed, isFalse);
+    expect(result.map((r) => r.label), ['Nội dung', 'Ngày', 'Giờ']);
+    expect(result.map((r) => r.changed), [false, false, true]);
     expect(result.last, (
       label: 'Giờ',
       before: '15:00',
       after: '16:00',
       changed: true,
+    ));
+  });
+
+  test('chỉ dời ngày: vẫn thấy giờ hẹn', () {
+    final result = rows(at: DateTime.utc(2026, 12, 2, 8));
+
+    expect(result.last, (
+      label: 'Giờ',
+      before: '15:00',
+      after: '15:00',
+      changed: false,
     ));
   });
 
@@ -52,6 +63,7 @@ void main() {
     expect(result.map((r) => r.label), [
       'Nội dung',
       'Ngày',
+      'Giờ',
       'Lặp lại',
       'Ghi chú',
     ]);
@@ -62,7 +74,7 @@ void main() {
   test('đổi tên thì dòng Nội dung được đánh dấu', () {
     final result = rows(title: 'Khám răng');
 
-    expect(result.single.changed, isTrue);
-    expect(result.single.after, 'Khám răng');
+    expect(result.map((r) => r.changed), [true, false, false]);
+    expect(result.first.after, 'Khám răng');
   });
 }

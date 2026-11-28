@@ -251,6 +251,7 @@ void main() {
 
     expect(find.text('Xóa lịch này?'), findsOneWidget);
     expect(find.textContaining('CN 29/11, 12:00'), findsOneWidget);
+    expect(find.textContaining('Bạn nói: "'), findsOneWidget);
     expect(writes(), isEmpty);
 
     await tap(tester, 'Giữ lại');

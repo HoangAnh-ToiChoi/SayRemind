@@ -30,6 +30,7 @@ class DeleteReminderDialog extends StatelessWidget {
     required this.when,
     required this.onKeep,
     required this.onDelete,
+    this.heard,
     this.busy = false,
     this.error,
   });
@@ -39,6 +40,9 @@ class DeleteReminderDialog extends StatelessWidget {
   final VoidCallback onKeep;
   final VoidCallback onDelete;
 
+  /// Câu người dùng đã nói, khi hộp mở từ thẻ giọng nói.
+  final String? heard;
+
   /// Đang xóa: khóa hai nút.
   final bool busy;
   final String? error;
@@ -47,6 +51,8 @@ class DeleteReminderDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final message = error;
+    final said = heard;
+    final muted = text.bodySmall?.copyWith(color: AppColors.inkMuted);
     return Dialog(
       insetPadding: const EdgeInsets.all(AppSizes.s24),
       child: SingleChildScrollView(
@@ -56,6 +62,7 @@ class DeleteReminderDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSizes.s16,
           children: [
+            if (said != null) Text('Bạn nói: "$said"', style: muted),
             const CircleAvatar(
               radius: AppSizes.s24,
               backgroundColor: AppColors.dangerSoft,
@@ -76,7 +83,7 @@ class DeleteReminderDialog extends StatelessWidget {
             ),
             Text(
               'Báo thức của lịch này cũng bị hủy. Không hoàn tác được.',
-              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+              style: muted,
             ),
             if (message != null) StatusBanner(message: message),
             Row(
