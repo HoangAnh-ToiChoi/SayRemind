@@ -93,6 +93,7 @@ Bắt buộc trước mỗi bản phát hành, trên ít nhất một máy Xiaom
 - [ ] Lần đầu: màn hướng dẫn quyền xin đúng từng quyền; màn "Kiểm tra báo thức" hiện đúng trạng thái; nút "Thử kêu sau 10 giây" chạy.
 - [ ] Nói tiếng Việt tạo, sửa, xóa, hỏi lịch: có thẻ xác nhận, chưa bấm thì chưa lưu; câu trả lời được đọc to.
 - [ ] Từ chối quyền micro, tắt mạng, máy không có dịch vụ nhận giọng nói: app có lối đi tiếp.
+- [ ] Bấm mic rồi im khoảng 8 giây mới nói: app vẫn nghe (trong lúc chờ có thể nghe tiếng bíp khi máy mở lại micro). Nói xong ngừng khoảng 4 giây thì app tự gửi.
 - [ ] Mất mạng khi mở app: vẫn thấy bản lưu.
 - [ ] Đang nhập dở biểu mẫu thì chạm thông báo tóm tắt: app về trang chủ, dữ liệu đang nhập bị bỏ.
 
