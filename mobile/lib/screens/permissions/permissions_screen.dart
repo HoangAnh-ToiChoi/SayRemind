@@ -25,14 +25,24 @@ class PermissionsScreen extends ConsumerStatefulWidget {
 
 class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   var _index = 0;
+  var _leaving = false;
 
   void _next() {
     if (_index < AppPermission.values.length - 1) {
       setState(() => _index++);
       return;
     }
-    unawaited(ref.read(guideStoreProvider).markSeen());
-    context.go(Routes.home);
+    unawaited(_leave());
+  }
+
+  // Xong phần quyền thì sang hướng dẫn cách dùng, nếu chưa xem
+  Future<void> _leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    final store = ref.read(guideStoreProvider);
+    unawaited(store.markSeen());
+    final seen = await store.isUsageSeen();
+    if (mounted) context.go(seen ? Routes.home : Routes.guide);
   }
 
   @override

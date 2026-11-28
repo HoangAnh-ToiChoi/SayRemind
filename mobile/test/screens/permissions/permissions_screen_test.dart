@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
+import 'package:sayremind/screens/guide/guide_screen.dart';
 import 'package:sayremind/screens/permissions/permissions_screen.dart';
 import 'package:sayremind/screens/reminders/reminders_screen.dart';
 
@@ -27,7 +28,7 @@ void main() {
     container.read(authStatusProvider.notifier).markSignedIn();
     await tester.pumpAndSettle();
     expect(find.byType(PermissionsScreen), findsOneWidget);
-    expect(find.text('Nói để đặt lịch'), findsOneWidget);
+    expect(find.text('Cho phép dùng micro'), findsOneWidget);
 
     await tester.tap(find.text('Cho phép'));
     await tester.pumpAndSettle();
@@ -46,6 +47,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(guide.seen, isTrue);
+    // Xong phần quyền thì sang hướng dẫn cách dùng
+    expect(find.byType(GuideScreen), findsOneWidget);
+    expect(guide.usageSeen, isFalse);
+
+    await tester.tap(find.text('Bỏ qua'));
+    await tester.pumpAndSettle();
+
+    expect(guide.usageSeen, isTrue);
     expect(find.byType(RemindersScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -77,6 +86,6 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nói để đặt lịch'), findsOneWidget);
+    expect(find.text('Cho phép dùng micro'), findsOneWidget);
   });
 }

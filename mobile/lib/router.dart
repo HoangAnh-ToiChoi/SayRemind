@@ -13,6 +13,7 @@ import 'core/permissions/permissions_provider.dart';
 import 'core/reminders/manual_entry.dart';
 import 'screens/alarm/alarm_screen.dart';
 import 'screens/alarm_check/alarm_check_screen.dart';
+import 'screens/guide/guide_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/permissions/permissions_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
@@ -57,6 +58,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PermissionsScreen(),
       ),
       GoRoute(
+        path: Routes.guide,
+        builder: (context, state) => const GuideScreen(),
+      ),
+      GoRoute(
         path: Routes.voice,
         builder: (context, state) => const VoiceScreen(),
       ),
@@ -98,11 +103,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  // Lần đầu sau đăng nhập (hoặc mở app mà chưa xem xong) thì hướng dẫn quyền
+  // Lần đầu sau đăng nhập (hoặc mở app mà chưa xem xong) thì hướng dẫn quyền,
+  // rồi hướng dẫn cách dùng
   Future<void> showGuideIfNew() async {
-    if (await ref.read(guideStoreProvider).isSeen() || disposed) return;
+    final store = ref.read(guideStoreProvider);
+    final String target;
+    if (!await store.isSeen()) {
+      target = Routes.permissions;
+    } else if (!await store.isUsageSeen()) {
+      target = Routes.guide;
+    } else {
+      return;
+    }
     // Đang ở màn khác, nhất là chuông đang kêu, thì không chen ngang
-    if (router.state.uri.path == Routes.home) router.go(Routes.permissions);
+    if (!disposed && router.state.uri.path == Routes.home) router.go(target);
   }
 
   ref.listen(authStatusProvider, (_, next) {
