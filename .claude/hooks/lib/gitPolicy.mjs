@@ -1,9 +1,31 @@
 // Luật git của dự án, tách khỏi hook để test được.
 const PROTECTED = ['main', 'dev'];
 
-// Tách lệnh ghép (&&, ||, ;, |) thành từng lệnh con để xét riêng
+// Bỏ nội dung nhiều dòng (here-string, heredoc, chuỗi trong nháy) để chữ trong thông điệp commit
+// không bị xét như lệnh, còn cờ đứng sau nó (--no-verify) vẫn nằm cùng lệnh
+function collapseText(command) {
+  return command
+    .replace(/@(['"])\r?\n[\s\S]*?\r?\n\1@/g, '""')
+    .replace(/<<-?[ \t]*(['"]?)(\w+)\1[\s\S]*?\r?\n[ \t]*\2\b/g, '""')
+    .replace(/"[^"]*"|'[^']*'/g, (text) => (text.includes('\n') ? '""' : text));
+}
+
+// PowerShell / Windows còn gọi git qua `& git`, `git.exe` hoặc đường dẫn đầy đủ trong nháy
+function normalizeGit(sub) {
+  return sub
+    .replace(/^(\}\s*)?((if|elseif)\s*\([^{]*\)\s*|else\s*)?\{\s*/i, '')
+    .replace(/\s*\}$/, '')
+    .replace(/^&\s*/, '')
+    .replace(/^(["'])[^"']*[\\/]git(\.exe)?\1|^git(\.exe)?(?=\s|$)/i, 'git');
+}
+
+// Tách lệnh ghép (&&, ||, ;, |, xuống dòng) thành từng lệnh con để xét riêng
 function splitCommands(command) {
-  return command.split(/&&|\|\||;|\|/).map((c) => c.trim()).filter(Boolean);
+  return collapseText(command)
+    .replace(/[`\\]\r?\n/g, ' ')
+    .split(/&&|\|\||;|\||\r?\n/)
+    .map((c) => normalizeGit(c.trim()))
+    .filter(Boolean);
 }
 
 function switchedTo(sub) {
