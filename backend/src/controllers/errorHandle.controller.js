@@ -2,6 +2,11 @@ import { ZodError } from 'zod';
 import { isTest } from '~/configs/server.config.js';
 import { authorization, common, postgres } from '~/constants/errors.js';
 
+// Lỗi Supabase là object không có stack; không ghi details vì có thể chứa dữ liệu người dùng
+export function describeError(err) {
+  return err.stack ?? `${err.code} ${err.message}`;
+}
+
 /**
  * Hàm phụ là `static #` và gọi qua tên class vì app.js gắn `notFound` / `handle` vào Express không bind `this`.
  * Mỗi mapper nhận một lỗi, nhận ra thì trả { statusCode, code, errorCode, message, details }, không thì null.
