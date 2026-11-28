@@ -7,8 +7,8 @@ function getJwtSecret() {
   return secret;
 }
 
-// Access ngắn để lộ token cũng ít hại; refresh dài để người dùng không phải đăng nhập lại mỗi ngày
-const getAccessTtl = () => '15m';
-const getRefreshTtlDays = () => 30;
+// Access ngắn để lộ token cũng ít hại; refresh xoay vòng nên chỉ ai bỏ app 7 ngày mới phải đăng nhập lại
+const getAccessTtl = () => '30m';
+const getRefreshTtlDays = () => 7;
 
 export { getJwtSecret, getAccessTtl, getRefreshTtlDays };
