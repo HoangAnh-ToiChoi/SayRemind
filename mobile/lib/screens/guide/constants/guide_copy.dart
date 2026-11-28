@@ -8,18 +8,17 @@ const listGuide = (
     '**Ô lớn** là việc gần nhất. Việc **một lần** làm xong thì bấm '
         '“Đánh dấu đã xong”.',
     'Các việc sau xếp theo giờ. **Chạm vào một việc** để sửa hoặc xóa.',
-    'Không tiện nói thì bấm **ô dấu cộng** ngay trên nút nói để tự nhập.',
+    'Lúc không tiện nói, bạn bấm **ô dấu cộng** ngay trên nút nói nhé.',
   ],
 );
 
 const voiceGuide = (
   title: 'Nói rồi chốt lịch',
   points: [
-    'Bấm **Nhấn để nói** rồi nói như nói chuyện. Nhớ nói rõ **sáng hay '
-        'chiều**.',
+    'Bấm **Nhấn để nói** rồi cứ kể việc cần nhớ. Thêm **sáng hay chiều** để '
+        'nhắc đúng giờ nhé.',
     '**Xem lại giờ** trên hộp. Chỉ khi bạn bấm lưu thì lịch mới được tạo.',
-    'Cũng nói được: “dời họp sang 4 giờ chiều”, “xóa lịch đi ăn”, “mai tui '
-        'có lịch gì”.',
+    'Muốn đổi, xóa hay xem lại lịch, bạn cũng chỉ cần nói thôi.',
   ],
 );
 

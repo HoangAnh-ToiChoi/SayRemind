@@ -231,7 +231,7 @@ void main() {
         permissions: FakePermissionGateway(),
       );
       expect(find.byType(PermissionWarning), findsOneWidget);
-      expect(find.text('Chưa có lịch nào'), findsOneWidget);
+      expect(find.text('Bạn chưa có lịch nào'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
