@@ -8,6 +8,7 @@ import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
 import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
+import 'package:sayremind/core/permissions/permissions_provider.dart';
 import 'package:sayremind/core/tts/tts_providers.dart';
 import 'package:sayremind/services/api_client.dart';
 
@@ -16,6 +17,7 @@ import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
 import 'fake_google_auth_client.dart';
 import 'fake_local_notifier.dart';
+import 'fake_permissions.dart';
 import 'fake_speaker.dart';
 import 'memory_reminder_store.dart';
 import 'preview_options.dart';
@@ -37,6 +39,10 @@ void main() {
     alreadyRinging: options.ring ? sampleRingingAlarm(DateTime.now()) : null,
   );
 
+  final permissions = FakePermissionGateway();
+  // Vào sẵn phiên thì coi như đã xem hướng dẫn; đăng nhập từ đầu mới hiện
+  final guide = MemoryGuideStore(seen: options.signedIn);
+
   runApp(
     ProviderScope(
       // Giống lib/main.dart: provider lỗi thì hiện lỗi ngay
@@ -52,6 +58,8 @@ void main() {
           PreviewGoogleAuthClient(fails: options.loginFails),
         ),
         reminderStoreProvider.overrideWithValue(store),
+        permissionGatewayProvider.overrideWithValue(permissions),
+        guideStoreProvider.overrideWithValue(guide),
         alarmGatewayProvider.overrideWithValue(alarms),
         speakerProvider.overrideWithValue(FakeSpeaker()),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),

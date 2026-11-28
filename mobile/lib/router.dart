@@ -1,14 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'constants/routes.dart';
 import 'core/alarm/alarm_providers.dart';
 import 'core/auth_storage/auth_providers.dart';
+import 'core/permissions/permissions_provider.dart';
 import 'screens/alarm/alarm_screen.dart';
+import 'screens/alarm_check/alarm_check_screen.dart';
 import 'screens/login/login_screen.dart';
+import 'screens/permissions/permissions_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
@@ -32,7 +35,7 @@ GoRoute _placeholder(String path, String title) => GoRoute(
 final routerProvider = Provider<GoRouter>((ref) {
   // Báo cho router chạy lại redirect mà không phải dựng router mới
   final authChanges = ValueNotifier(ref.read(authStatusProvider));
-  ref.listen(authStatusProvider, (_, next) => authChanges.value = next);
+  var disposed = false;
 
   final router = GoRouter(
     initialLocation: Routes.home,
@@ -48,7 +51,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.login,
         builder: (context, state) => const LoginScreen(),
       ),
-      _placeholder(Routes.permissions, 'Hướng dẫn quyền'),
+      GoRoute(
+        path: Routes.permissions,
+        builder: (context, state) => const PermissionsScreen(),
+      ),
       _placeholder(Routes.voice, 'Đang nghe'),
       // Phải đứng trước reminderDetail, nếu không "new" bị hiểu là id
       GoRoute(
@@ -69,10 +75,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       _placeholder(Routes.summary, 'Tóm tắt buổi sáng'),
-      _placeholder(Routes.settings, 'Cài đặt'),
-      _placeholder(Routes.alarmCheck, 'Kiểm tra báo thức'),
+      GoRoute(
+        path: Routes.settings,
+        builder: (context, state) => PlaceholderScreen(
+          title: 'Cài đặt',
+          actionLabel: 'Kiểm tra báo thức',
+          onAction: () => context.push(Routes.alarmCheck),
+        ),
+      ),
+      GoRoute(
+        path: Routes.alarmCheck,
+        builder: (context, state) => const AlarmCheckScreen(),
+      ),
     ],
   );
+
+  // Lần đầu sau đăng nhập (hoặc mở app mà chưa xem xong) thì hướng dẫn quyền
+  Future<void> showGuideIfNew() async {
+    if (await ref.read(guideStoreProvider).isSeen() || disposed) return;
+    // Đang ở màn khác, nhất là chuông đang kêu, thì không chen ngang
+    if (router.state.uri.path == Routes.home) router.go(Routes.permissions);
+  }
+
+  ref.listen(authStatusProvider, (_, next) {
+    authChanges.value = next;
+    if (next == AuthStatus.signedIn) {
+      // Chờ router chuyển từ màn đăng nhập về trang chủ xong
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(showGuideIfNew()),
+      );
+    }
+  });
+  if (ref.read(authStatusProvider) == AuthStatus.signedIn) {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(showGuideIfNew()),
+    );
+  }
 
   final rings = ref
       .watch(alarmSchedulerProvider)
@@ -80,6 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       .listen((alarm) => router.go(Routes.alarmFor(alarm.reminderId)));
 
   ref.onDispose(() {
+    disposed = true;
     unawaited(rings.cancel());
     router.dispose();
     authChanges.dispose();

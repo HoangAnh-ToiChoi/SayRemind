@@ -8,11 +8,13 @@ import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/clock/clock_providers.dart';
 import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
+import 'package:sayremind/core/permissions/permissions_provider.dart';
 import 'package:sayremind/core/tts/tts_providers.dart';
 import 'package:sayremind/services/reminder_service.dart';
 
 import '../../preview/fake_alarm_gateway.dart';
 import '../../preview/fake_local_notifier.dart';
+import '../../preview/fake_permissions.dart';
 import '../../preview/fake_speaker.dart';
 import '../../preview/memory_reminder_store.dart';
 import 'fake_auth_storage.dart';
@@ -25,6 +27,8 @@ ProviderContainer testContainer({
   MemoryAlarmGateway? alarms,
   FakeSpeaker? speaker,
   FakeLocalNotifier? notifier,
+  FakePermissionGateway? permissions,
+  MemoryGuideStore? guide,
 }) {
   final container = ProviderContainer(
     retry: (retryCount, error) => null,
@@ -33,6 +37,12 @@ ProviderContainer testContainer({
       authStorageProvider.overrideWithValue(FakeAuthStorage()),
       reminderStoreProvider.overrideWithValue(store ?? MemoryReminderStore()),
       reminderServiceProvider.overrideWithValue(service),
+      permissionGatewayProvider.overrideWithValue(
+        permissions ?? FakePermissionGateway(),
+      ),
+      guideStoreProvider.overrideWithValue(
+        guide ?? MemoryGuideStore(seen: true),
+      ),
       alarmGatewayProvider.overrideWithValue(alarms ?? MemoryAlarmGateway()),
       speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
       localNotifierProvider.overrideWithValue(notifier ?? FakeLocalNotifier()),
