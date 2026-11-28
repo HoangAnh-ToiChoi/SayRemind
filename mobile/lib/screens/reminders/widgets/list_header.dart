@@ -10,7 +10,10 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 
 class ListHeader extends ConsumerWidget {
-  const ListHeader({super.key});
+  const ListHeader({super.key, this.inScroll = false});
+
+  /// Nằm trong danh sách cuộn thì lề ngang đã do danh sách lo.
+  final bool inScroll;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,10 +22,10 @@ class ListHeader extends ConsumerWidget {
         .wallTimeOf(ref.watch(nowProvider));
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.screenPadding,
-        AppSizes.s16,
-        AppSizes.screenPadding,
+      padding: EdgeInsets.fromLTRB(
+        inScroll ? 0 : AppSizes.screenPadding,
+        inScroll ? AppSizes.s8 : AppSizes.s16,
+        inScroll ? 0 : AppSizes.screenPadding,
         AppSizes.s8,
       ),
       child: Row(

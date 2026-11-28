@@ -9,6 +9,7 @@ class PreviewOptions {
     this.signedIn = true,
     this.loginFails = false,
     this.cached = false,
+    this.ring = false,
   });
 
   factory PreviewOptions.fromUri(Uri uri) {
@@ -19,6 +20,7 @@ class PreviewOptions {
       signedIn: query['auth'] != 'out',
       loginFails: query['login'] == 'fail',
       cached: query['cache'] == '1',
+      ring: query['ring'] == '1',
     );
   }
 
@@ -30,4 +32,7 @@ class PreviewOptions {
 
   /// `?cache=1`: máy đã có bản lưu (thử cùng `state=error` / `loading`).
   final bool cached;
+
+  /// `?ring=1`: mở app lúc một báo thức đang kêu.
+  final bool ring;
 }

@@ -1,5 +1,7 @@
 // Dữ liệu mẫu đúng dạng backend trả về. Giờ tính theo lúc gọi để
 // luôn có lịch sắp tới.
+import 'package:sayremind/core/alarm/scheduled_alarm.dart';
+import 'package:sayremind/core/reminders/reminder.dart';
 
 const sampleUser = {
   'id': 'preview-user',
@@ -33,6 +35,12 @@ List<Map<String, Object?>> sampleReminders(DateTime now) => [
     'monthly',
   ),
 ];
+
+/// Báo thức đang kêu cho `?ring=1`: chính lịch mẫu đầu tiên.
+ScheduledAlarm sampleRingingAlarm(DateTime now) {
+  final reminder = Reminder.fromJson(sampleReminders(now).first);
+  return ScheduledAlarm.forReminder(reminder, id: 999, at: now.toUtc());
+}
 
 Map<String, Object?> sampleSummary(DateTime now) => {
   'text':

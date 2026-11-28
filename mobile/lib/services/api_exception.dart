@@ -29,6 +29,12 @@ class ApiException implements Exception {
 
   bool get isNetwork => code == networkCode;
 
+  /// Gửi lại sau có thể được: mất mạng, hết phiên, quá tải, lỗi máy chủ.
+  bool get isTemporary {
+    final status = statusCode;
+    return status == null || status == 401 || status == 429 || status >= 500;
+  }
+
   @override
   String toString() => 'ApiException($code, $statusCode)';
 }

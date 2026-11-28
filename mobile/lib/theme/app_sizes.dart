@@ -30,6 +30,17 @@ abstract final class AppSizes {
   static const double emptyMarkRadius = 48;
   static const double emptyMarkIcon = 44;
 
+  /// Màn thấp hơn mức này (máy nằm ngang): phần đầu trang cuộn theo nội dung.
+  static const double shortScreenHeight = 480;
+
+  /// Phần thông tin báo thức cao từ mức này (nhân theo cỡ chữ) mới đủ chỗ cho
+  /// giờ cỡ lớn và hình chuông.
+  static const double alarmRoomyHeight = 440;
+  static const double alarmSideActionsWidth = 240;
+
+  /// Thẻ lịch hẹp hơn mức này (nhân theo cỡ chữ) thì nút "Xong" xuống dòng.
+  static const double reminderCardSideActionWidth = 280;
+
   static const motionFast = Duration(milliseconds: 150);
   static const motionSlow = Duration(milliseconds: 250);
 

@@ -8,6 +8,7 @@ class SecureAuthStorage implements AuthStorage {
   const SecureAuthStorage([this._storage = const FlutterSecureStorage()]);
 
   static const storageKey = 'auth_tokens';
+  static const ownerKey = 'data_owner';
 
   final FlutterSecureStorage _storage;
 
@@ -29,6 +30,16 @@ class SecureAuthStorage implements AuthStorage {
 
   @override
   Future<void> clear() => _storage.delete(key: storageKey);
+
+  @override
+  Future<String?> readOwner() => _storage.read(key: ownerKey);
+
+  @override
+  Future<void> saveOwner(String userId) =>
+      _storage.write(key: ownerKey, value: userId);
+
+  @override
+  Future<void> clearOwner() => _storage.delete(key: ownerKey);
 
   /// Dữ liệu hỏng coi như chưa đăng nhập: đăng nhập lại sẽ ghi đè.
   AuthTokens? _decode(String raw) {

@@ -25,12 +25,13 @@ void main() {
       }),
     );
 
-    final tokens = await build(adapter).loginWithGoogle('id-token');
+    final result = await build(adapter).loginWithGoogle('id-token');
 
     expect(adapter.requests.single.path, '/auth/google');
     expect(adapter.requests.single.body, {'idToken': 'id-token'});
-    expect(tokens.accessToken, 'a');
-    expect(tokens.refreshToken, 'r');
+    expect(result.tokens.accessToken, 'a');
+    expect(result.tokens.refreshToken, 'r');
+    expect(result.userId, 'u');
   });
 
   test('phản hồi thiếu token thành INVALID_RESPONSE', () async {

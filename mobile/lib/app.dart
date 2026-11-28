@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/alarm/alarm_providers.dart';
 import 'core/auth_storage/auth_providers.dart';
-import 'core/local_db/local_db_providers.dart';
+import 'core/session/local_data_wiper.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -14,11 +15,12 @@ class SayRemindApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Đặt ở gốc app vì luôn còn sống: đăng xuất từ đâu (kể cả phiên hết hạn)
-    // cũng xóa bản lưu, tài khoản sau không thấy lịch của tài khoản trước
+    ref.watch(alarmBootstrapProvider);
+    // Đặt ở gốc app vì luôn còn sống: đăng xuất từ đâu cũng xóa dữ liệu trên
+    // máy. Hết phiên thì không xóa, báo thức đã đặt vẫn phải kêu
     ref.listen(authStatusProvider, (_, status) {
       if (status == AuthStatus.signedOut) {
-        unawaited(ref.read(reminderCacheProvider).clear());
+        unawaited(ref.read(localDataWiperProvider)());
       }
     });
     return MaterialApp.router(

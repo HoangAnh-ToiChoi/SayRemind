@@ -19,7 +19,8 @@ const _receiveTimeout = Duration(seconds: 30);
 final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(
     storage: ref.watch(authStorageProvider),
-    onSignedOut: () => ref.read(authStatusProvider.notifier).markSignedOut(),
+    onSignedOut: () =>
+        ref.read(authStatusProvider.notifier).markSessionExpired(),
   ),
 );
 

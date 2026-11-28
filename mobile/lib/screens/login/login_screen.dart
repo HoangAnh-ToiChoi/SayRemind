@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth_storage/auth_providers.dart';
 import '../../core/widgets/status_banner.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
@@ -8,6 +9,7 @@ import 'helpers/login_error_message.dart';
 import 'providers/login_provider.dart';
 import 'widgets/google_login_button.dart';
 import 'widgets/login_intro.dart';
+import 'widgets/session_expired_banner.dart';
 
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
@@ -17,6 +19,7 @@ class LoginScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final login = ref.watch(loginProvider);
+    final expired = ref.watch(authStatusProvider) == AuthStatus.expired;
     final error = login.isLoading ? null : login.error;
     void signIn() => ref.read(loginProvider.notifier).signIn();
 
@@ -34,6 +37,7 @@ class LoginScreen extends ConsumerWidget {
                   spacing: AppSizes.s16,
                   children: [
                     const Expanded(child: Center(child: LoginIntro())),
+                    if (expired) const SessionExpiredBanner(),
                     if (error != null)
                       StatusBanner(
                         message: loginErrorMessage(error),

@@ -11,6 +11,13 @@ abstract final class AppText {
     fontSize: 72,
     fontWeight: FontWeight.w600,
   );
+
+  /// Giờ báo thức trên màn thấp.
+  static const alarmTimeCompact = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 48,
+    fontWeight: FontWeight.w600,
+  );
   static const hero = TextStyle(
     fontFamily: fontFamily,
     fontSize: 34,

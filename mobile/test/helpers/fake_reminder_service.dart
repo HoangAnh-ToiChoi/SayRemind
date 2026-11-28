@@ -31,11 +31,15 @@ class FakeReminderService implements ReminderService {
   Future<void>? gate;
 
   final List<String> calls = [];
+
+  /// Chạy khi có lời gọi, để chen việc khác vào giữa chừng.
+  void Function()? onCall;
   final List<ReminderDraft> created = [];
   final List<Map<String, Object?>> changes = [];
 
   Future<void> _call(String name) async {
     calls.add(name);
+    onCall?.call();
     await gate;
     final error = failure;
     if (error != null) throw error;

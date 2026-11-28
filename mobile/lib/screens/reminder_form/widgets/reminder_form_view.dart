@@ -14,6 +14,7 @@ import '../providers/reminder_form_state.dart';
 import 'date_time_fields.dart';
 import 'labeled_field.dart';
 import 'repeat_picker.dart';
+import 'revealed_banner.dart';
 import 'submit_bar.dart';
 
 class ReminderFormView extends ConsumerWidget {
@@ -55,6 +56,11 @@ class ReminderFormView extends ConsumerWidget {
     }
 
     final existing = original;
+    final short =
+        MediaQuery.sizeOf(context).height < AppSizes.shortScreenHeight;
+    final submitError = form.submitError;
+    void retry() =>
+        run(form.failed == FormAction.delete ? notifier.delete : notifier.save);
     return PopScope(
       canPop: !busy,
       child: Column(
@@ -68,6 +74,8 @@ class ReminderFormView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSizes.s16,
                   children: [
+                    if (short && submitError != null)
+                      RevealedBanner(message: submitError, onRetry: retry),
                     LabeledField(
                       label: 'Nội dung',
                       child: TextFormField(
@@ -129,13 +137,9 @@ class ReminderFormView extends ConsumerWidget {
           ),
           SubmitBar(
             busy: form.busy,
-            error: form.submitError,
+            error: short ? null : submitError,
             onSave: () => run(notifier.save),
-            onRetry: () => run(
-              form.failed == FormAction.delete
-                  ? notifier.delete
-                  : notifier.save,
-            ),
+            onRetry: retry,
           ),
         ],
       ),
