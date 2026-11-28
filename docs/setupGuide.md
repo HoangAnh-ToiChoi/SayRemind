@@ -133,9 +133,16 @@ Bắt buộc trên máy thật trước mỗi bản phát hành, ít nhất mộ
 - [ ] Bấm Hoãn 10 phút, mở lại app trong lúc chờ: 10 phút sau vẫn kêu.
 - [ ] Đang kêu, vuốt thông báo và vuốt app khỏi "gần đây": chuông không tắt; chạm thông báo mở đúng màn báo thức.
 - [ ] Tắt app hẳn rồi chờ tới giờ: vẫn kêu.
-- [ ] Hai lịch cùng một phút: kêu lần lượt, không mất cái nào.
+- [ ] Hai lịch cùng một phút (một lịch một lần, một lịch hằng ngày): kêu lần lượt, không mất cái nào. Bấm Xong / Hoãn cái đầu thì mở ngay màn của cái sau.
+- [ ] Hai lịch cùng một phút, để cái đầu kêu hơn 1 phút rồi mới mở app (cả khi app đã tắt hẳn): cái đang xếp hàng vẫn kêu sau đó, không bị báo "Bạn đã lỡ".
 - [ ] Bật máy bay rồi bấm Xong: mở mạng, kéo làm mới, server nhận done.
 - [ ] Khởi động lại máy trước giờ hẹn (không mở app): vẫn kêu.
+- [ ] Khởi động lại máy, bật lên trễ không quá 15 phút so với giờ hẹn: vẫn kêu.
+- [ ] Đổi múi giờ máy sau khi đã đặt lịch, mở lại app, thoát ra: chuông vẫn kêu đúng mốc giờ cũ.
+- [ ] Android 13 trở lên: màn "Kiểm tra báo thức" hiện "Báo thức đúng giờ" là đã bật.
 - [ ] Tắt máy qua giờ hẹn hơn 15 phút, bật lại, mở app: có thông báo "Bạn đã lỡ: …", không kêu chuông.
 - [ ] Chế độ tiết kiệm pin: vẫn kêu đúng phút.
-- [ ] Đăng xuất: không còn báo thức nào kêu.
+- [ ] Đăng xuất: không còn báo thức nào kêu, thông báo bị xóa. (Bản hiện tại chưa có nút đăng xuất trong app; kiểm khi màn Cài đặt có nút.)
+- [ ] Hết phiên (thu hồi phiên ở server, ví dụ xóa dòng trong `user_sessions` rồi chờ access token hết hạn): màn đăng nhập báo hết phiên, báo thức đã đặt vẫn kêu, kể cả sau khi tắt mở app; Xong / Hoãn chạy, lịch lặp được đặt lần kế tiếp.
+- [ ] Sau khi hết phiên, đăng nhập lại đúng tài khoản: nút Xong bấm lúc hết phiên được gửi lên server. Đăng nhập tài khoản khác: không còn lịch, báo thức nào của người trước.
+- [ ] Gửi broadcast `com.gdelataillade.alarm.ACTION_STOP` bằng `adb shell am broadcast` lúc đang kêu (kèm `-n <package>/com.gdelataillade.alarm.alarm.AlarmReceiver`, máy không root): bị từ chối, chuông vẫn kêu.

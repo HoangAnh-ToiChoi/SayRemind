@@ -14,3 +14,6 @@
 - 2026-11-28 · Dòng "Chính sách quyền riêng tư" ở màn đăng nhập bấm được để mở trang chính sách · chưa có URL trang công khai (làm ở giai đoạn phát hành).
 - 2026-11-28 · Logo "G" nhiều màu trên nút Google như artboard Login · cần file logo chính thức theo hướng dẫn thương hiệu Google; hiện nút chỉ có chữ.
 - 2026-11-28 · Test SqfliteReminderStore bằng SQLite thật (thêm dev dependency sqflite_common_ffi): giữ alarm_id khi replaceAll, clear xóa cả pending_done · chưa thêm gói mới, hiện chỉ bản trong bộ nhớ có test.
+- 2026-11-28 · Khởi động lại máy trễ hơn 15 phút thì gói alarm bỏ báo thức, chỉ biết khi mở app (androidStaleAfter) · giữ nguyên vì spec cho phép báo "lỡ hẹn" lúc mở app; chủ dự án có thể đổi.
+- 2026-11-28 · Thông báo của chuông đang kêu không có nút tắt · cố ý để lịch lặp được đặt lần kế tiếp từ màn báo thức.
+- 2026-11-28 · Thông báo trên màn khóa hiện tên lịch và ghi chú · chưa có tùy chọn ẩn nội dung riêng tư.
