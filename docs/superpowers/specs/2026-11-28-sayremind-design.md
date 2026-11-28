@@ -121,9 +121,9 @@ Response theo SchoolarsGo: thành công `{ success, data, message, meta }`, lỗ
 
 ```
 1. Bấm mic → speech_to_text (vi-VN) ra chữ
-2. POST /ai/command { text, now, timezone }
+2. POST /ai/command { text, timezone }   (giờ hiện tại do server tự lấy)
 3. aiService gửi Gemini: hướng dẫn hệ thống + giờ hiện tại theo múi giờ
-   + lịch trong 30 ngày tới (id, title, remind_at, repeat) + câu nói
+   + lịch trong 31 ngày tới (id, title, remind_at, repeat) + câu nói
 4. Gemini bắt buộc gọi đúng 1 trong 4 tool
 5. Backend kiểm kết quả bằng zod → trả { action, payload }
 6. App hiện thẻ xác nhận → người dùng bấm → app gọi /reminders
@@ -139,7 +139,7 @@ Response theo SchoolarsGo: thành công `{ success, data, message, meta }`, lỗ
 - `id` Gemini trả phải nằm trong danh sách đã gửi; không có → coi là `answer` "không tìm thấy lịch".
 - `remind_at` trong quá khứ với `repeat = none` → thẻ hiện cảnh báo đỏ, chưa cho lưu tới khi sửa giờ.
 - **Dự phòng:** Gemini lỗi, quá 10 giây, trả sai dạng, hoặc hết lượt → app mở form tay, điền sẵn câu nói vào ô nội dung.
-- **Giới hạn:** 50 lượt `/ai/*` mỗi user mỗi ngày (bảng `ai_usage`) + `rateLimiter` theo IP. Hết lượt → 429 `AI_QUOTA_EXCEEDED`.
+- **Giới hạn:** 50 lượt `/ai/*` mỗi user mỗi ngày, ngày tính theo giờ Việt Nam ở server, không theo `timezone` client (bảng `ai_usage`) + `rateLimiter` theo IP. Hết lượt → 429 `AI_QUOTA_EXCEEDED`.
 - **Prompt injection:** câu nói và tên lịch là dữ liệu người dùng, đặt trong khối riêng của prompt; kết quả luôn qua zod và chỉ thành đề xuất cần bấm xác nhận, nên tệ nhất là một thẻ sai.
 - Model và khóa đọc qua `configs/gemini.config.js` (`getGeminiModel()`, `getGeminiApiKey()`), mặc định bản Flash.
 

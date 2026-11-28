@@ -1,14 +1,14 @@
 ---
 name: ship-dev
-description: Đưa nhánh hiện tại vào dev theo quy trình bắt buộc của ScholarsGo — verify, push nhánh, checkout dev, merge --no-ff từ nhánh, push dev. Chỉ chạy khi người dùng gõ /ship-dev.
+description: Đưa nhánh hiện tại vào dev theo quy trình bắt buộc của SayRemind — verify, push nhánh, checkout dev, merge --no-ff từ nhánh, push dev. Chỉ chạy khi người dùng gõ /ship-dev.
 disable-model-invocation: true
 ---
 
-# Ship vào dev — ScholarsGo
+# Ship vào dev — SayRemind
 
-Quy trình (CLAUDE.md mục "Quy trình", bước 5): commit trên nhánh riêng → push nhánh → **từ nhánh đó** `git merge --no-ff` vào `dev` → push `dev`. Cấm commit thẳng trên dev, cấm force-push dev (hook `guardBash` chặn).
+Quy trình (CLAUDE.md mục 1, bước 4): commit trên nhánh riêng → push nhánh → **từ nhánh đó** `git merge --no-ff` vào `dev` → push `dev`. Cấm commit thẳng trên dev, cấm force-push dev (hook `guardBash` chặn).
 
-Team thường đi qua Pull Request vào dev (bước 4). Hỏi người dùng muốn **mở PR** (mặc định) hay **merge trực tiếp** trước khi làm bước 4 dưới đây.
+Hỏi người dùng muốn **mở PR** (mặc định) hay **merge trực tiếp** trước khi làm bước 4 dưới đây.
 
 ## 1. Kiểm tra trước
 ```bash
@@ -20,7 +20,7 @@ git rev-parse --verify origin/dev
 Không có `origin/dev` → dừng, hỏi người dùng (remote có thể là fork; nhánh dev có thể ở upstream).
 
 ## 2. Verify
-Chạy skill `/verify` cho phạm vi `origin/dev..HEAD`. FAIL → dừng, báo lỗi.
+Chạy skill `/verify` cho phạm vi `origin/dev..HEAD`. FAIL → dừng, báo lỗi. Cấm --no-verify.
 
 ## 3. Push nhánh
 ```bash

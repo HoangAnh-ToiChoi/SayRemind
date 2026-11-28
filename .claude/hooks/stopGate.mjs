@@ -2,13 +2,13 @@
 // Chỉ chặn một lần (stop_hook_active) để không lặp vô hạn khi còn việc phải hỏi người dùng.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkFile, formatFindings, newFindings } from './lib/conventions.mjs';
+import { checkFile, dartHelperTestPath, formatFindings, newFindings } from './lib/conventions.mjs';
 import { changedFiles, readAtHead, readHookInput, readWorking, REPO_ROOT, emit } from './lib/hookIo.mjs';
 
 const input = readHookInput();
 if (input.stop_hook_active) process.exit(0);
 
-const files = changedFiles().filter((f) => /^(backend|frontend)\/src\//.test(f));
+const files = changedFiles().filter((f) => /^(backend\/src|mobile\/lib)\//.test(f));
 if (files.length === 0) process.exit(0);
 
 const problems = [];
@@ -30,12 +30,12 @@ for (const relPath of files) {
   }
 }
 
-// R9 (frontendRules): hàm thuần mới trong helpers/ của trang phải có file test cạnh nó
+// Helper Dart mới phải có test gương trong mobile/test/
 for (const relPath of files) {
-  const m = relPath.match(/^(frontend\/src\/.+\/helpers\/)(?!index\.js$)([^/]+?)(?<!\.test)\.js$/);
-  if (!m || readAtHead(relPath) !== '' || readWorking(relPath) === null) continue;
-  if (readWorking(`${m[1]}${m[2]}.test.js`) === null) {
-    problems.push(`- ${relPath} [helper-test] R9: hàm thuần mới chưa có ${m[2]}.test.js cạnh nó.`);
+  const testPath = dartHelperTestPath(relPath);
+  if (!testPath || readAtHead(relPath) !== '' || readWorking(relPath) === null) continue;
+  if (readWorking(testPath) === null) {
+    problems.push(`- ${relPath} [helper-test] Helper Dart mới chưa có ${testPath}.`);
   }
 }
 

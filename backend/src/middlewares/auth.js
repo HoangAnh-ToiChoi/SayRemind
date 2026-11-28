@@ -1,35 +1,33 @@
-import tokenService from '~/services/token.service.js';
+import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '~/configs/jwt.config.js';
 import { AppError, authorization } from '~/constants/errors.js';
 
+const BEARER_PREFIX = 'Bearer ';
+
 const extractToken = req => {
-  const authorization = req.headers.authorization || '';
-  if (authorization.startsWith('Bearer ')) return authorization.slice(7);
-  return req.cookies?.accessToken || null;
+  const header = req.headers.authorization || '';
+  return header.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length) : null;
 };
 
-const auth = (req, res, next) => {
+const verifyAccess = token => {
+  // Lấy ngoài try: thiếu cấu hình phải ra 500, không được đổ lỗi cho token
+  const secret = getJwtSecret();
   try {
-    const token = extractToken(req);
-    if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
-    const { sub, sid, role } = tokenService.verifyAccess(token);
-    req.user = { id: sub, sid, role };
-    return next();
+    return jwt.verify(token, secret, { algorithms: ['HS256'] });
   } catch (error) {
-    return next(error);
+    if (error.name === 'TokenExpiredError') throw new AppError(authorization.ACCESS_TOKEN_EXPIRED);
+    throw new AppError(authorization.ACCESS_TOKEN_INVALID);
   }
 };
 
-const optionalAuth = (req, res, next) => {
-  try {
-    const token = extractToken(req);
-    if (token) {
-      const { sub, sid, role } = tokenService.verifyAccess(token);
-      req.user = { id: sub, sid, role };
-    }
-  } catch (_error) {
-    req.user = undefined;
-  }
-  return next();
+// App mobile gửi token bằng header, không cookie
+const auth = (req, res, next) => {
+  const token = extractToken(req);
+  if (!token) throw new AppError(authorization.ACCESS_TOKEN_MISSING);
+  const { sub, sid } = verifyAccess(token);
+  if (!sub) throw new AppError(authorization.ACCESS_TOKEN_INVALID);
+  req.user = { id: sub, sid };
+  next();
 };
 
-export { auth, optionalAuth, extractToken };
+export { auth };

@@ -1,0 +1,258 @@
+[
+  {
+    "name": "daily cơ bản VN",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "daily",
+    "after": "2027-03-05T03:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-06T01:00:00Z"
+  },
+  {
+    "name": "weekly cơ bản VN",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "weekly",
+    "after": "2027-03-02T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-08T01:00:00Z"
+  },
+  {
+    "name": "monthly cơ bản VN",
+    "remindAt": "2027-03-15T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-03-20T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-04-15T01:00:00Z"
+  },
+  {
+    "name": "daily after trùng lúc kêu",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "daily",
+    "after": "2027-03-03T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-04T01:00:00Z"
+  },
+  {
+    "name": "weekly after trùng lúc kêu",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "weekly",
+    "after": "2027-03-08T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-15T01:00:00Z"
+  },
+  {
+    "name": "monthly after trùng lúc kêu",
+    "remindAt": "2027-03-15T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-04-15T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-05-15T01:00:00Z"
+  },
+  {
+    "name": "remindAt sau after thì trả remindAt",
+    "remindAt": "2027-06-01T01:00:00Z",
+    "repeat": "daily",
+    "after": "2027-05-01T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-06-01T01:00:00Z"
+  },
+  {
+    "name": "none đã qua",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "none",
+    "after": "2027-03-02T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": null
+  },
+  {
+    "name": "none trùng đúng after thì coi như đã qua",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "none",
+    "after": "2027-03-01T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": null
+  },
+  {
+    "name": "none tương lai",
+    "remindAt": "2027-03-10T01:00:00Z",
+    "repeat": "none",
+    "after": "2027-03-01T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-10T01:00:00Z"
+  },
+  {
+    "name": "monthly 31/1 sang tháng 2 năm thường",
+    "remindAt": "2027-01-31T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-01-31T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-02-28T01:00:00Z"
+  },
+  {
+    "name": "monthly 31/1 sang tháng 2 năm nhuận",
+    "remindAt": "2028-01-31T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2028-01-31T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2028-02-29T01:00:00Z"
+  },
+  {
+    "name": "monthly 31/1 từ 28/2 về lại 31/3",
+    "remindAt": "2027-01-31T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-02-28T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-31T01:00:00Z"
+  },
+  {
+    "name": "monthly 31/1 từ 31/3 sang 30/4",
+    "remindAt": "2027-01-31T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-03-31T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-04-30T01:00:00Z"
+  },
+  {
+    "name": "monthly 30 sang tháng 2",
+    "remindAt": "2027-01-30T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-01-30T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-02-28T01:00:00Z"
+  },
+  {
+    "name": "monthly neo ngày địa phương (00:30 VN ngày 31 là 17:30Z ngày 30)",
+    "remindAt": "2027-01-30T17:30:00Z",
+    "repeat": "monthly",
+    "after": "2027-01-30T17:30:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-02-27T17:30:00Z"
+  },
+  {
+    "name": "monthly máy tắt 12 chu kỳ",
+    "remindAt": "2027-01-31T01:00:00Z",
+    "repeat": "monthly",
+    "after": "2028-01-15T00:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2028-01-31T01:00:00Z"
+  },
+  {
+    "name": "daily máy tắt 10 chu kỳ",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "daily",
+    "after": "2027-03-11T05:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-12T01:00:00Z"
+  },
+  {
+    "name": "weekly máy tắt 10 chu kỳ",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "weekly",
+    "after": "2027-05-10T05:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-05-17T01:00:00Z"
+  },
+  {
+    "name": "daily máy tắt 2 năm",
+    "remindAt": "2027-03-01T01:00:00Z",
+    "repeat": "daily",
+    "after": "2029-03-01T02:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2029-03-02T01:00:00Z"
+  },
+  {
+    "name": "daily 23:30 VN qua ngày UTC",
+    "remindAt": "2027-03-01T16:30:00Z",
+    "repeat": "daily",
+    "after": "2027-03-01T16:30:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-02T16:30:00Z"
+  },
+  {
+    "name": "daily 23:30 VN after đã sang ngày địa phương kế",
+    "remindAt": "2027-03-01T16:30:00Z",
+    "repeat": "daily",
+    "after": "2027-03-02T17:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2027-03-03T16:30:00Z"
+  },
+  {
+    "name": "NY daily trước đổi giờ mùa hè (08:00 EST)",
+    "remindAt": "2027-03-12T13:00:00Z",
+    "repeat": "daily",
+    "after": "2027-03-12T13:00:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-03-13T13:00:00Z"
+  },
+  {
+    "name": "NY daily qua đổi giờ mùa hè giữ 08:00 địa phương",
+    "remindAt": "2027-03-12T13:00:00Z",
+    "repeat": "daily",
+    "after": "2027-03-13T13:00:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-03-14T12:00:00Z"
+  },
+  {
+    "name": "NY weekly qua hết giờ mùa hè giữ 08:00 địa phương",
+    "remindAt": "2027-10-31T12:00:00Z",
+    "repeat": "weekly",
+    "after": "2027-10-31T12:00:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-11-07T13:00:00Z"
+  },
+  {
+    "name": "NY monthly qua đổi giờ giữ 08:00 địa phương",
+    "remindAt": "2027-02-14T13:00:00Z",
+    "repeat": "monthly",
+    "after": "2027-02-14T13:00:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-03-14T12:00:00Z"
+  },
+  {
+    "name": "NY giờ không tồn tại 02:30 ngày 14/3 dời lên 03:30",
+    "remindAt": "2027-03-13T07:30:00Z",
+    "repeat": "daily",
+    "after": "2027-03-13T07:30:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-03-14T07:30:00Z"
+  },
+  {
+    "name": "NY sau giờ không tồn tại về lại 02:30 EDT",
+    "remindAt": "2027-03-13T07:30:00Z",
+    "repeat": "daily",
+    "after": "2027-03-14T07:30:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-03-15T06:30:00Z"
+  },
+  {
+    "name": "NY giờ mơ hồ 01:30 ngày 7/11 lấy lần đầu (EDT)",
+    "remindAt": "2027-11-06T05:30:00Z",
+    "repeat": "daily",
+    "after": "2027-11-06T05:30:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-11-07T05:30:00Z"
+  },
+  {
+    "name": "NY sau giờ mơ hồ về 01:30 EST",
+    "remindAt": "2027-11-06T05:30:00Z",
+    "repeat": "daily",
+    "after": "2027-11-07T05:30:00Z",
+    "timezone": "America/New_York",
+    "expected": "2027-11-08T06:30:00Z"
+  },
+  {
+    "name": "Lord_Howe daily qua hết DST (lệch 30 phút) giữ 08:00",
+    "remindAt": "2027-04-02T21:00:00Z",
+    "repeat": "daily",
+    "after": "2027-04-02T21:00:00Z",
+    "timezone": "Australia/Lord_Howe",
+    "expected": "2027-04-03T21:30:00Z"
+  },
+  {
+    "name": "weekly qua năm mới VN",
+    "remindAt": "2027-12-27T01:00:00Z",
+    "repeat": "weekly",
+    "after": "2027-12-27T01:00:00Z",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "expected": "2028-01-03T01:00:00Z"
+  }
+]

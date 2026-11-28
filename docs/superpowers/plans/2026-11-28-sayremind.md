@@ -134,11 +134,11 @@
 **Nhánh:** `feat/ai` · **Phụ thuộc:** 3, 5, 6
 **Files:** `routes/ai.routes.js`, `controllers/ai.controller.js`, `services/ai.service.js`, `services/gemini.service.js`, `models/aiUsage.model.js`, `constants/aiPrompt.js`, `constants/ai.js`, `validations/ai.validation.js`, `scripts/aiPrompts.js`, `scripts/aiPromptCases.json`, tests.
 
-- `POST /ai/command { text (1–500), now (ISO), timezone }` → kiểm quota → lấy lịch 30 ngày tới (id, title, remind_at, repeat, next_at) → Gemini function calling, chế độ bắt buộc gọi tool, 4 tool như spec mục 7 → kiểm bằng zod → `{ action, payload }`.
+- `POST /ai/command { text (1–500), timezone }` (server dùng giờ server, không dùng `now` của client để client không giả giờ được) → kiểm quota → lấy lịch 31 ngày tới (id, title, remind_at, repeat, next_at) → Gemini function calling, chế độ bắt buộc gọi tool, 4 tool như spec mục 7 → kiểm bằng zod → `{ action, payload }`.
   - `id` không thuộc danh sách → `{ action: 'answer', payload: { text: 'Không tìm thấy lịch phù hợp.' } }`.
   - Gemini lỗi / quá 10 giây / sai dạng → 502 `AI_UNAVAILABLE` (app dùng form tay).
 - `POST /ai/summary { date?, timezone }` → lịch trong ngày (dùng `occurrencesBetween`) → Gemini viết 2–4 câu → `{ text, items }`. Không có lịch → trả câu cố định, **không** gọi Gemini, không tính lượt.
-- Quota: `increment_ai_usage` qua RPC, limit 50 trong `constants/ai.js`; `-1` → 429 `AI_QUOTA_EXCEEDED`.
+- Quota: `increment_ai_usage` qua RPC, limit 50 trong `constants/ai.js`, ngày tính theo giờ Việt Nam ở server (không theo `timezone` client); `-1` → 429 `AI_QUOTA_EXCEEDED`.
 - Prompt: câu nói người dùng và tên lịch đặt trong khối dữ liệu riêng, hướng dẫn hệ thống nói rõ đó là dữ liệu.
 - `npm run test:aiPrompts`: chạy 20 câu trong `aiPromptCases.json` qua Gemini thật, in đúng/sai; không thuộc `test:contract`.
 

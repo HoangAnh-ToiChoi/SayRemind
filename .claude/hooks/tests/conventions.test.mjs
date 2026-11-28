@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-import { checkFile, newFindings } from '../lib/conventions.mjs';
+import { checkFile, dartHelperTestPath, newFindings } from '../lib/conventions.mjs';
 import { checkGitCommand } from '../lib/gitPolicy.mjs';
 import { fileDecision } from '../lib/filePolicy.mjs';
 
@@ -38,35 +39,6 @@ test('Ngưỡng dòng theo loại file', () => {
   const lines = (n) => Array.from({ length: n }, () => 'x;').join('\n');
   assert.deepEqual(rules('backend/src/controllers/a.controller.js', lines(101)), ['line-limit']);
   assert.deepEqual(rules('backend/src/controllers/a.controller.js', lines(100)), []);
-  assert.deepEqual(rules('frontend/src/hooks/useA.js', lines(151)), ['line-limit']);
-});
-
-test('FE: màu cứng, palette Tailwind, axios trong component, link tab mới thiếu rel', () => {
-  const src = [
-    "import axios from 'axios';",
-    'const c = "#FF0000";',
-    '<p className="text-blue-500 text-fg" />',
-    '<a href={u} target="_blank">x</a>',
-    'export default function A() {}',
-  ].join('\n');
-  const found = rules('frontend/src/components/a/index.jsx', src);
-  for (const r of ['axios-outside-services', 'hex-color', 'tailwind-palette', 'blank-without-rel']) assert.ok(found.includes(r), r);
-  assert.deepEqual(rules('frontend/src/components/a/index.jsx', '<a target="_blank" rel="noopener noreferrer">x</a>'), []);
-});
-
-test('FE: token dự án (neutral, brand) không bị bắt; components/ui được miễn', () => {
-  assert.deepEqual(rules('frontend/src/components/a/index.jsx', '<p className="text-neutral-900 bg-brand-600" />'), []);
-  assert.deepEqual(rules('frontend/src/components/ui/button.jsx', '<p className="text-blue-500" />'), []);
-});
-
-test('FE: component phải export default function, trang không import service', () => {
-  assert.deepEqual(rules('frontend/src/pages/a/index.jsx', 'const A = () => null;\nexport default A;'), ['component-export']);
-  assert.ok(rules('frontend/src/pages/a/index.jsx', "import s from '~/services/a.service';\nexport default function A() {}").includes('page-imports-service'));
-});
-
-test('FE: dangerouslySetInnerHTML phải qua sanitizeHtml', () => {
-  assert.deepEqual(rules('frontend/src/components/a/index.jsx', 'export default function A() { return <p dangerouslySetInnerHTML={{ __html: h }} />; }'), ['xss-inner-html']);
-  assert.deepEqual(rules('frontend/src/components/a/index.jsx', 'export default function A() { return <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(h) }} />; }'), []);
 });
 
 test('newFindings chỉ giữ vi phạm do lần sửa thêm vào', () => {
@@ -94,11 +66,39 @@ test('git: cho phép quy trình chuẩn', () => {
   assert.equal(checkGitCommand('git add backend/.env.example', 'feat/a'), null);
 });
 
-test('file: chặn .env và vendor/, hỏi khi sửa cấu hình lint và migration đã commit', () => {
+test('git: chặn cả cú pháp PowerShell và lệnh nhiều dòng', () => {
+  assert.match(checkGitCommand('git status; if ($?) { git push origin main }', 'feat/a'), /main/);
+  assert.match(checkGitCommand('if ($?) { git checkout dev; git commit -m x }', 'feat/a'), /dev/);
+  assert.match(checkGitCommand('& git push -f origin dev', 'feat/a'), /force/);
+  assert.match(checkGitCommand('git.exe commit --no-verify -m x', 'feat/a'), /no-verify/);
+  assert.match(checkGitCommand('& "C:\\Program Files\\Git\\cmd\\git.exe" push origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand('git status\r\ngit push origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand('git push `\n  origin main', 'feat/a'), /main/);
+  assert.match(checkGitCommand("git commit -m @'\nmo ta\n'@ --no-verify", 'feat/a'), /no-verify/);
+});
+
+test('git: chữ trong thông điệp commit nhiều dòng không bị coi là lệnh', () => {
+  assert.equal(checkGitCommand("git commit -m @'\ntieu de\ngit push origin main\n'@", 'feat/a'), null);
+  assert.equal(checkGitCommand('git commit -m "tieu de\ngit push origin main"', 'feat/a'), null);
+  assert.equal(checkGitCommand("git commit -F - <<'EOF'\ntieu de\ngit push origin main\nEOF", 'feat/a'), null);
+});
+
+test('hook chặn lệnh chạy cho cả Bash và PowerShell', () => {
+  const settings = JSON.parse(readFileSync(new URL('../../settings.json', import.meta.url), 'utf8'));
+  const guard = settings.hooks.PreToolUse.find((h) => h.hooks.some((x) => x.command.includes('guardBash.mjs')));
+  for (const tool of ['Bash', 'PowerShell']) assert.match(tool, new RegExp(`^(${guard.matcher})$`));
+});
+
+test('file: chặn .env, khóa ký và google-services; hỏi khi sửa lint, analysis_options, migration đã commit', () => {
   assert.equal(fileDecision('backend/.env', { existsAtHead: false }).action, 'deny');
   assert.equal(fileDecision('backend/.env.example', { existsAtHead: true }), null);
-  assert.equal(fileDecision('vendor/ecc/README.md', { existsAtHead: true }).action, 'deny');
+  for (const p of ['mobile/android/key.properties', 'mobile/android/app/upload.jks', 'mobile/android/release.keystore', 'mobile/android/app/google-services.json']) {
+    assert.equal(fileDecision(p, { existsAtHead: false }).action, 'deny', p);
+  }
+  assert.equal(fileDecision('mobile/android/app/build.gradle', { existsAtHead: true }), null);
+  assert.equal(fileDecision('vendor/ecc/README.md', { existsAtHead: true }), null);
   assert.equal(fileDecision('backend/.eslintrc.cjs', { existsAtHead: true }).action, 'ask');
+  assert.equal(fileDecision('mobile/analysis_options.yaml', { existsAtHead: true }).action, 'ask');
   assert.equal(fileDecision('backend/scripts/migrations/006_userSessions.sql', { existsAtHead: true }).action, 'ask');
   assert.equal(fileDecision('backend/scripts/migrations/009_new.sql', { existsAtHead: false }), null);
   assert.equal(fileDecision('backend/src/app.js', { existsAtHead: true }), null);
@@ -112,21 +112,50 @@ test('BE: AppError kiểu cũ và process.env trong service bị bắt', () => {
   assert.deepEqual(rules('backend/src/configs/gemini.config.js', 'const k = process.env.GEMINI_API_KEY;'), []);
 });
 
-test('FE: [Npx], route gõ tay, try/catch rỗng, file lẻ cạnh index.jsx', () => {
-  assert.deepEqual(rules('frontend/src/pages/a/components/b/index.jsx', 'export default function B() { return <p className="pt-[22px]" />; }'), ['arbitrary-px']);
-  assert.deepEqual(rules('frontend/src/pages/a/index.jsx', "export default function A() { navigate('/applications'); }"), ['hardcoded-route']);
-  assert.deepEqual(rules('frontend/src/pages/a/index.jsx', 'export default function A() { try { x(); } catch {} }'), ['empty-catch']);
-  assert.deepEqual(rules('frontend/src/pages/a/helper.js', 'export const x = 1;'), ['loose-page-file']);
-  assert.deepEqual(rules('frontend/src/pages/a/useThing.js', 'export function useThing() {}'), ['loose-page-file']);
-  assert.deepEqual(rules('frontend/src/pages/a/hooks/useThing.js', 'export function useThing() {}'), []);
+test('Dart: print( bị bắt, debugPrint và comment thì không', () => {
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "print('x');"), ['dart-print']);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "debugPrint('x');"), []);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "// print('x');"), []);
 });
 
-test('FE: helpers của trang được import ../constants; comment và forwardRef không bị bắt nhầm', () => {
-  assert.deepEqual(rules('frontend/src/pages/a/helpers/getX.js', "import { A } from '../constants';"), []);
-  assert.deepEqual(rules('frontend/src/pages/a/helpers/getX.js', "import { A } from '../../b/constants';"), ['parent-import']);
-  assert.deepEqual(rules('frontend/src/components/common/x/index.jsx', [
-    '/** Luôn có target="_blank" */',
-    'const X = forwardRef(function X(p, ref) { return <a ref={ref} target="_blank" rel="noopener noreferrer" />; });',
-    'export default X;',
-  ].join('\n')), []);
+test('Dart: màu cứng ngoài theme/ bị bắt, trong theme/ được phép', () => {
+  assert.deepEqual(rules('mobile/lib/screens/a/widgets/b.dart', 'final c = Color(0xFF112233);'), ['dart-color']);
+  assert.deepEqual(rules('mobile/lib/screens/a/widgets/b.dart', 'final c = Colors.red;'), ['dart-color']);
+  assert.deepEqual(rules('mobile/lib/screens/a/widgets/b.dart', 'final c = AppColors.primary;'), []);
+  assert.deepEqual(rules('mobile/lib/theme/app_colors.dart', 'const primary = Color(0xFF112233);'), []);
+});
+
+test('Dart: package:dio chỉ trong services/', () => {
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "import 'package:dio/dio.dart';"), ['dart-dio']);
+  assert.deepEqual(rules('mobile/lib/services/api_client.dart', "import 'package:dio/dio.dart';"), []);
+});
+
+test('Dart: điều hướng gõ chuỗi bị bắt, dùng Routes thì không', () => {
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "context.go('/reminders');"), ['dart-hardcoded-route']);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', 'context.push("/reminders/1");'), ['dart-hardcoded-route']);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', 'context.go(Routes.reminders);'), []);
+});
+
+test('Dart: ngưỡng dòng theo loại file', () => {
+  const lines = (n) => Array.from({ length: n }, () => 'var x = 1;').join('\n');
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', lines(201)), ['line-limit']);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', lines(200)), []);
+  assert.deepEqual(rules('mobile/lib/screens/a/widgets/b.dart', lines(201)), ['line-limit']);
+  assert.deepEqual(rules('mobile/lib/core/x/widgets/b.dart', lines(201)), ['line-limit']);
+  assert.deepEqual(rules('mobile/lib/screens/a/providers/p.dart', lines(151)), ['line-limit']);
+  assert.deepEqual(rules('mobile/lib/screens/a/providers/p.dart', lines(150)), []);
+  assert.deepEqual(rules('mobile/lib/services/a_service.dart', lines(201)), ['line-limit']);
+  assert.deepEqual(rules('mobile/lib/services/a_service.dart', lines(200)), []);
+});
+
+test('Dart: luật backend không áp lên mobile, luật Dart không áp lên backend', () => {
+  assert.deepEqual(rules('backend/src/services/a.service.js', "print('x');"), []);
+  assert.deepEqual(rules('mobile/lib/screens/a/a_screen.dart', "x.select('*');"), []);
+});
+
+test('Dart: helper mới ánh xạ sang file test gương trong mobile/test/', () => {
+  assert.equal(dartHelperTestPath('mobile/lib/screens/a/helpers/format_time.dart'), 'mobile/test/screens/a/helpers/format_time_test.dart');
+  assert.equal(dartHelperTestPath('mobile/lib/core/recurrence/helpers/next_date.dart'), 'mobile/test/core/recurrence/helpers/next_date_test.dart');
+  assert.equal(dartHelperTestPath('mobile/lib/screens/a/widgets/b.dart'), null);
+  assert.equal(dartHelperTestPath('backend/src/utils/x.js'), null);
 });
