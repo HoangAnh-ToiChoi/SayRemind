@@ -19,6 +19,7 @@ Phần nói về giao diện hay chính sách của Google, Supabase, Railway c�
 
 - [ ] Project đang ghi nhận: ref `bufjlatphgwlslvtljqk` (`https://bufjlatphgwlslvtljqk.supabase.co`). Muốn dùng project khác thì tạo mới.
 - [ ] Mở **SQL Editor**, dán toàn bộ `backend/scripts/migrations/001_init.sql`, bấm Run. **File này chưa từng chạy trên DB thật.**
+- [ ] Chạy tiếp `backend/scripts/migrations/002_grants.sql` (cấp quyền bảng cho backend; thiếu bước này mọi truy vấn trả lỗi 42501).
 - [ ] Chạy lại lần thứ hai: phải không lỗi.
 - [ ] Kiểm: có 5 bảng `users`, `user_sessions`, `reminders`, `user_settings`, `ai_usage`; cả 5 bật RLS và **không có policy**; có hàm `increment_ai_usage`.
 - [ ] Kiểm hàm trên chỉ `service_role` gọi được (gọi RPC bằng khóa anon phải bị từ chối).
@@ -46,7 +47,7 @@ Sau này có thêm file migration thì chạy theo thứ tự số.
 | Tên | Ý nghĩa | Ví dụ giả | Bắt buộc |
 |---|---|---|---|
 | `SUPABASE_URL` | URL project Supabase | `https://abcdxyz.supabase.co` | Có |
-| `SUPABASE_SERVICE_ROLE_KEY` | Khóa service_role | `fake-service-role-key` | Có |
+| `SUPABASE_SERVICE_ROLE_KEY` hoặc `SUPABASE_SECRET_KEY` | Khóa bí mật của backend: service_role cũ hoặc secret key `sb_secret_…` (không dùng publishable key) | `fake-service-role-key` | Có (một trong hai) |
 | `JWT_SECRET` | Chuỗi **ngẫu nhiên** ký access token, tối thiểu 32 ký tự. Đổi khóa thì access token cũ hết dùng được | `thay-bang-chuoi-ngau-nhien-dai-it-nhat-32-ky-tu` | Có |
 | `GOOGLE_CLIENT_IDS` | Client ID Google được chấp nhận, cách nhau bằng dấu phẩy | `111-web.apps.googleusercontent.com,222-android.apps.googleusercontent.com` | Có |
 | `GEMINI_API_KEY` | Khóa Gemini cho `/api/ai/*` | `fake-gemini-key` | Có |
