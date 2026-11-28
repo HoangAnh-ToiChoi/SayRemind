@@ -51,7 +51,7 @@ class VoiceScreen extends ConsumerWidget {
     final state = ref.watch(voiceProvider);
     return Scaffold(
       backgroundColor: state is VoiceProposal
-          ? AppColors.scrim
+          ? AppColors.backdrop
           : AppColors.background,
       body: SafeArea(bottom: false, child: _body(context, ref, state)),
     );

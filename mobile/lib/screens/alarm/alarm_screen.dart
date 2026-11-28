@@ -132,7 +132,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
             _ when _stray => StrayAlarmView(onSilence: _silence),
             null => const Center(
               child: CircularProgressIndicator(
-                color: AppColors.surface,
+                color: AppColors.brand,
                 semanticsLabel: 'Đang mở báo thức',
               ),
             ),

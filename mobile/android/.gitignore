@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Bộ đệm của trình biên dịch Kotlin
+.kotlin/

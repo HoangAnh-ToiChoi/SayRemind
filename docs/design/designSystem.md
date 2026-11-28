@@ -1,10 +1,11 @@
-# Design system SayRemind
+| `alarmOutline` | `#A1A1AA` | viền nút Hoãn | trang trí || `alarmInkMuted` | `#52525B` | chữ phụ màn báo thức | 7.7:1 trên alarmBg || `alarmSurface` | `#E6F4F2` | vòng tròn chuông (biểu tượng màu brand) | — || `alarmBg` | `#FFFFFF` | nền màn báo thức | — || `skeleton` | `#EEEEF0` | khung chờ tải | — || `scrim` | `#18181B` mờ 40% (`0x6618181B` | nền mờ sau hộp thoại | — || `brandSoft` | `#E6F4F2` | nền thẻ "việc kế tiếp", chip đang chọn | — || `brandStrong` | `#115E59` | chữ trên `brandSoft`, nhấn | 6.7:1 trên brandSoft || `brand` | `#0F766E` | nút chính, nút mic, liên kết | chữ trắng 5.5:1 || `inkMuted` | `#52525B` | chữ phụ, nhãn | 7.7:1 trên surface, 7.4:1 trên background || `ink` | `#18181B` | chữ chính | 17.7:1 trên surface || `line` | `#E4E4E7` | viền, đường kẻ | trang trí || `background` | `#FAFAFA` | nền màn | — |# Design system SayRemind
+| `backdrop` | `#E4E4E7` | nền sau thẻ xác nhận giọng nói | — |
 
 Nguồn hình: canvas Claude Design (xem `README.md`). File này là bản chuẩn để dựng `mobile/lib/theme/`. Widget chỉ dùng token ở đây, không viết mã màu.
 
 ## Tính cách
 
-Bình tĩnh, rõ, chữ to. Người dùng hay quên và thường mở app lúc vội: mỗi màn chỉ một hành động chính, giờ luôn là thứ nổi nhất. Một màu nhấn (chàm), nền trắng ngà. Màn báo thức đổi sang nền tối để khác hẳn phần còn lại.
+Bình tĩnh, rõ, chữ to. Người dùng hay quên và thường mở app lúc vội: mỗi màn chỉ một hành động chính, giờ luôn là thứ nổi nhất. Một màu nhấn (xanh ngọc đậm), nền sáng trung tính. Toàn app dùng nền sáng, kể cả màn báo thức: giờ cỡ lớn và vòng chuông làm nó khác các màn còn lại. (Đổi ngày 2026-11-28 theo yêu cầu chủ dự án; canvas thiết kế vẫn là bảng màu cũ.)
 
 ## Màu — `theme/app_colors.dart`
 
@@ -67,7 +68,7 @@ Font **Be Vietnam Pro** (gói `google_fonts` hoặc nhúng file vào `assets/fon
 | `ReminderCard` | giờ (time) + ngày (caption) bên trái rộng 64 (đủ cho "T2 30/11" cỡ 13), tên (bodyStrong) + kiểu lặp (caption) | Danh sách, Tóm tắt |
 | `NextUpBanner` | nền brandSoft, "Việc kế tiếp · còn …" | Danh sách |
 | `MicButton` | viên thuốc cao 64, nền brand, icon mic + "Nhấn và nói" | Danh sách, Rỗng, Tóm tắt |
-| `ConfirmSheet` | sheet bo 24, dòng "Bạn nói: …", nội dung theo action, 2 nút (phụ 1 : chính 2) | Tạo, Sửa |
+| `ConfirmSheet` | hộp giữa màn hình, bo 24, rộng tối đa 480, dòng "Bạn nói: …", nội dung theo action, 2 nút (phụ 1 : chính 2) | Tạo, Sửa |
 | `DiffTable` | bảng 3 cột nhãn / hiện tại / sau khi sửa | Sửa |
 | `DangerDialog` | biểu tượng thùng rác, tên + giờ, nút Xóa màu danger | Xóa |
 | `RepeatPicker` | 4 lựa chọn một lần / ngày / tuần / tháng, chip hoặc lưới 2×2 | Tạo, Form |
@@ -84,7 +85,7 @@ Font **Be Vietnam Pro** (gói `google_fonts` hoặc nhúng file vào `assets/fon
 | 2 | Hướng dẫn quyền (5 bước) | `/permissions` | Permissions |
 | 3 | Danh sách lịch: có dữ liệu / rỗng / lỗi / đang tải | `/` | Main, ListEmpty, ListError |
 | 4 | Đang nghe | `/voice` | Listening |
-| 5 | Thẻ xác nhận: tạo / sửa / xóa (+ trả lời đọc to) | sheet trên `/voice` | ConfirmCreate, ConfirmUpdate, ConfirmDelete |
+| 5 | Thẻ xác nhận: tạo / sửa / xóa (+ trả lời đọc to) | hộp giữa trên `/voice` | ConfirmCreate, ConfirmUpdate, ConfirmDelete |
 | 6 | Form tạo / sửa tay | `/reminder/new`, `/reminder/:id` | Form |
 | 7 | Báo thức toàn màn hình | `/alarm/:id` | Alarm |
 | 8 | Tóm tắt buổi sáng | `/summary` | Summary |
