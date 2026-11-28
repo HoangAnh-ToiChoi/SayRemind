@@ -6,6 +6,7 @@ import '../../../core/widgets/date_time_fields.dart';
 import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../services/api_exception.dart';
+import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../providers/settings_provider.dart';
 
@@ -73,6 +74,7 @@ class _Data extends StatelessWidget {
           ),
         Card(
           clipBehavior: Clip.antiAlias,
+          color: AppColors.background,
           child: Column(
             children: [
               SwitchListTile(

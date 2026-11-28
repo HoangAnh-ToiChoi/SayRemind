@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/sheet_actions.dart';
 import '../../../core/widgets/status_banner.dart';
-import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 
 /// Khung hộp xác nhận của mục Tài khoản: nội dung cuộn được, hai nút.
@@ -32,7 +32,7 @@ class ConfirmDialogFrame extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final message = error;
     return Dialog(
-      insetPadding: const EdgeInsets.all(AppSizes.s24),
+      insetPadding: const EdgeInsets.all(AppSizes.s16),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.s24),
         child: Column(
@@ -43,28 +43,12 @@ class ConfirmDialogFrame extends StatelessWidget {
             Text(title, style: text.titleLarge),
             ...children,
             if (message != null) StatusBanner(message: message),
-            Row(
-              spacing: AppSizes.s12,
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: onKeep,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
-                    ),
-                    child: Text(keepLabel, textAlign: TextAlign.center),
-                  ),
-                ),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: onConfirm,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.danger,
-                    ),
-                    child: Text(confirmLabel, textAlign: TextAlign.center),
-                  ),
-                ),
-              ],
+            SheetActions(
+              secondaryLabel: keepLabel,
+              onSecondary: onKeep,
+              primaryLabel: confirmLabel,
+              onPrimary: onConfirm,
+              danger: true,
             ),
           ],
         ),

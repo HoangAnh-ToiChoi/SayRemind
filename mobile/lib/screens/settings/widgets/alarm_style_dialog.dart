@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/alarm/alarm_prefs.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
-import '../helpers/alarm_prefs_labels.dart';
+import '../../../core/alarm/alarm_prefs_labels.dart';
 import '../../../theme/app_icons.dart';
 
 /// Hộp giữa màn hình chọn kiểu báo; chọn là đóng và trả kiểu được chọn.
