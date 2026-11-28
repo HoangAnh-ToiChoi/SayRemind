@@ -37,3 +37,8 @@ coverage/
 !.claude/skills/
 .claude/settings.local.json
 .codegraph/
+
+# File cấu hình OAuth tải từ Google Cloud (bản Web có client secret): chỉ để trên máy
+secrets/
+client_secret*.json
+SayRemind_*.json
