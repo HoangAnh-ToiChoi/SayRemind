@@ -21,7 +21,12 @@ void main() {
       (_) async => ok({
         'accessToken': 'a',
         'refreshToken': 'r',
-        'user': {'id': 'u'},
+        'user': {
+          'id': 'u',
+          'email': 'an@example.com',
+          'full_name': 'An',
+          'avatar_url': 'http://example.com/khong-an-toan.png',
+        },
       }),
     );
 
@@ -32,6 +37,21 @@ void main() {
     expect(result.tokens.accessToken, 'a');
     expect(result.tokens.refreshToken, 'r');
     expect(result.userId, 'u');
+    expect(result.profile?.fullName, 'An');
+    expect(result.profile?.email, 'an@example.com');
+    // Ảnh không phải https bị bỏ
+    expect(result.profile?.avatarUrl, isNull);
+  });
+
+  test('me gọi /auth/me và đọc hồ sơ', () async {
+    final adapter = FakeAdapter(
+      (_) async => ok({'id': 'u', 'full_name': 'An', 'avatar_url': null}),
+    );
+
+    final profile = await build(adapter).me();
+
+    expect(adapter.requests.single.path, '/auth/me');
+    expect(profile?.fullName, 'An');
   });
 
   test('phản hồi thiếu token thành INVALID_RESPONSE', () async {

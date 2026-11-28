@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:sayremind/core/google_auth/google_auth_client.dart';
+import 'package:sayremind/core/profile/user_profile.dart';
 import 'package:sayremind/services/auth_service.dart';
 import 'package:sayremind/core/auth_storage/auth_storage.dart';
 
@@ -69,6 +70,20 @@ class FakeAuthService implements AuthService {
   @override
   Future<LoginResult> loginWithGoogle(String idToken) async {
     idTokens.add(idToken);
-    return (tokens: await result(), userId: userId);
+    return (tokens: await result(), userId: userId, profile: profile);
+  }
+
+  /// Hồ sơ trả kèm lúc đăng nhập và khi hỏi [me].
+  UserProfile? profile;
+  int meCalls = 0;
+
+  /// Khác null thì [me] chờ nó xong.
+  Future<void>? meGate;
+
+  @override
+  Future<UserProfile?> me() async {
+    meCalls++;
+    await meGate;
+    return profile;
   }
 }
