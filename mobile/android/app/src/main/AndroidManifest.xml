@@ -1,9 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- allowBackup=false: bản sao lưu không giải mã được kho token trên máy khác -->
+    <!-- Không sao lưu / chuyển máy kho token: máy khác không giải mã được.
+         allowBackup + fullBackupContent cho Android 11 trở xuống,
+         dataExtractionRules cho Android 12 trở lên (kể cả chuyển máy trực tiếp) -->
     <application
         android:label="SayRemind"
         android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -22,6 +26,11 @@
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
+              />
+            <!-- App chưa dùng deep link: không cho intent từ ngoài chọn màn -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
               />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

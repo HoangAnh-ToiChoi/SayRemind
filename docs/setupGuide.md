@@ -78,6 +78,16 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
 ```
 
+## Build bản release
+Bản release bắt buộc dùng HTTPS: thiếu `API_BASE_URL` hoặc URL không phải `https://` thì app ném lỗi ngay lúc khởi động.
+
+```bash
+cd mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://<ten-service>.up.railway.app/api
+```
+
+Đưa lên Play Console thì đổi `apk` thành `appbundle` (cùng `--dart-define`) và ký bằng khóa upload riêng.
+
 ## Font Be Vietnam Pro
 App đang dùng font hệ thống. Để nhúng font thiết kế:
 1. Tải Be Vietnam Pro từ Google Fonts (giấy phép OFL), lấy 3 file Regular, SemiBold, Bold, bỏ vào `mobile/assets/fonts/` (kèm `OFL.txt`).

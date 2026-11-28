@@ -114,12 +114,12 @@ void main() {
 
     test('401 mã khác thì không refresh', () async {
       final adapter = FakeAdapter(
-        (_) async => apiError(401, 'ACCESS_TOKEN_INVALID'),
+        (_) async => apiError(401, 'SOME_OTHER_ERROR'),
       );
 
       await expectLater(
         build(adapter).get('/reminders'),
-        throwsApi('ACCESS_TOKEN_INVALID'),
+        throwsApi('SOME_OTHER_ERROR'),
       );
       expect(adapter.sentTo('/auth/refresh'), isEmpty);
       expect(storage.tokens, oldTokens);
@@ -300,6 +300,160 @@ void main() {
         throwsA(isA<ApiException>()),
       );
       expect(storage.tokens, isNull);
+    });
+  });
+
+  group('chỉ gửi token tới đúng máy chủ', () {
+    for (final url in [
+      'http://khac.example/api/reminders',
+      'https://test/api/reminders',
+      'http://test:81/api/reminders',
+    ]) {
+      test('$url không mang token', () async {
+        final adapter = FakeAdapter((_) async => ok(null));
+        await build(adapter).get(url);
+
+        expect(adapter.requests.single.authorization, isNull);
+      });
+    }
+
+    test('URL tuyệt đối cùng máy chủ vẫn mang token', () async {
+      final adapter = FakeAdapter((_) async => ok(null));
+      await build(adapter).get('http://test:80/api/reminders');
+
+      expect(adapter.requests.single.authorization, 'Bearer old');
+    });
+
+    for (final code in ['ACCESS_TOKEN_EXPIRED', 'ACCESS_TOKEN_INVALID']) {
+      test('máy chủ khác trả $code thì không đụng phiên', () async {
+        final adapter = FakeAdapter((_) async => apiError(401, code));
+
+        await expectLater(
+          build(adapter).get('http://khac.example/x'),
+          throwsApi(code),
+        );
+        expect(adapter.requests, hasLength(1));
+        expect(storage.tokens, oldTokens);
+        expect(signedOut, 0);
+      });
+    }
+  });
+
+  group('phiên đổi hoặc mất giữa chừng', () {
+    const otherTokens = AuthTokens(accessToken: 'b', refreshToken: 'r-b');
+
+    test('không còn token lúc gửi lại thì đăng xuất, không gửi lại', () async {
+      final adapter = FakeAdapter((_) async {
+        storage.tokens = null;
+        return apiError(401, 'ACCESS_TOKEN_EXPIRED');
+      });
+
+      await expectLater(
+        build(adapter).get('/reminders'),
+        throwsApi('ACCESS_TOKEN_EXPIRED'),
+      );
+      expect(adapter.requests, hasLength(1));
+      expect(signedOut, 1);
+    });
+
+    test('401 về trễ sau khi đăng nhập tài khoản khác', () async {
+      final adapter = FakeAdapter((_) async {
+        storage.tokens = otherTokens;
+        return apiError(401, 'ACCESS_TOKEN_EXPIRED');
+      });
+
+      await expectLater(
+        build(adapter).post('/reminders', body: {'title': 'của A'}),
+        throwsApi('ACCESS_TOKEN_EXPIRED'),
+      );
+      expect(adapter.requests, hasLength(1));
+      expect(storage.tokens, otherTokens);
+      expect(signedOut, 0);
+    });
+
+    test('đổi tài khoản trong lúc refresh thì không gửi lại', () async {
+      final adapter = FakeAdapter((o) async {
+        if (o.path != '/auth/refresh') {
+          return apiError(401, 'ACCESS_TOKEN_EXPIRED');
+        }
+        storage.tokens = otherTokens;
+        return ok(newPair);
+      });
+
+      await expectLater(
+        build(adapter).get('/reminders'),
+        throwsApi('ACCESS_TOKEN_EXPIRED'),
+      );
+      expect(adapter.sentTo('/reminders'), hasLength(1));
+      expect(storage.tokens, otherTokens);
+    });
+
+    test('đổi tài khoản sau một lần refresh thì request cũ bị bỏ', () async {
+      final slow = Completer<void>();
+      final adapter = FakeAdapter((o) async {
+        if (o.path == '/auth/refresh') return ok(newPair);
+        if (o.headers['Authorization'] == 'Bearer new') return ok(o.path);
+        if (o.path == '/settings') await slow.future;
+        return apiError(401, 'ACCESS_TOKEN_EXPIRED');
+      });
+      final client = build(adapter);
+
+      final lateRequest = expectLater(
+        client.get('/settings'),
+        throwsApi('ACCESS_TOKEN_EXPIRED'),
+      );
+      await client.get('/reminders');
+      storage.tokens = otherTokens;
+      slow.complete();
+      await lateRequest;
+
+      expect(adapter.sentTo('/settings'), hasLength(1));
+    });
+  });
+
+  group('access token bị từ chối hẳn', () {
+    for (final code in ['ACCESS_TOKEN_INVALID', 'ACCESS_TOKEN_MISSING']) {
+      test('401 $code thì xóa token và đăng xuất', () async {
+        final adapter = FakeAdapter((_) async => apiError(401, code));
+
+        await expectLater(build(adapter).get('/reminders'), throwsApi(code));
+        expect(adapter.sentTo('/auth/refresh'), isEmpty);
+        expect(storage.tokens, isNull);
+        expect(signedOut, 1);
+      });
+    }
+
+    test('token mới vẫn bị từ chối thì cũng đăng xuất', () async {
+      final adapter = FakeAdapter((o) async {
+        if (o.path == '/auth/refresh') return ok(newPair);
+        final fresh = o.headers['Authorization'] == 'Bearer new';
+        return apiError(
+          401,
+          fresh ? 'ACCESS_TOKEN_INVALID' : 'ACCESS_TOKEN_EXPIRED',
+        );
+      });
+
+      await expectLater(
+        build(adapter).get('/reminders'),
+        throwsApi('ACCESS_TOKEN_INVALID'),
+      );
+      expect(storage.tokens, isNull);
+      expect(signedOut, 1);
+    });
+
+    test('phản hồi trễ của phiên cũ không đăng xuất phiên mới', () async {
+      const otherTokens = AuthTokens(accessToken: 'b', refreshToken: 'r-b');
+      final adapter = FakeAdapter((_) async {
+        storage.tokens = otherTokens;
+        return apiError(401, 'ACCESS_TOKEN_INVALID');
+      });
+
+      await expectLater(
+        build(adapter).get('/reminders'),
+        throwsApi('ACCESS_TOKEN_INVALID'),
+      );
+      expect(storage.tokens, otherTokens);
+      expect(signedOut, 0);
     });
   });
 }

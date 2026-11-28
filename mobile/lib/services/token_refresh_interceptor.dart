@@ -8,6 +8,8 @@ const _authHeader = 'Authorization';
 const _retriedKey = 'retriedAfterRefresh';
 const _refreshPath = '/auth/refresh';
 const _publicPaths = {'/auth/google', _refreshPath};
+// Gửi lại cũng vô ích: giữ token này thì người dùng kẹt, phải đăng nhập lại
+const _rejectedCodes = {'ACCESS_TOKEN_INVALID', 'ACCESS_TOKEN_MISSING'};
 
 String _bearer(String token) => 'Bearer $token';
 
@@ -32,12 +34,17 @@ class TokenRefreshInterceptor extends Interceptor {
   // Refresh token xoay vòng: hai lời gọi song song thì lời sau bị 401
   Future<void>? _refreshing;
 
+  // Dấu vết xoay vòng của phiên đang dùng: header đã bị thay và access mới nhất.
+  // Nhờ nó phân biệt "token vừa được refresh" với "đã đăng nhập tài khoản khác"
+  final Set<Object?> _rotatedHeaders = {};
+  String? _rotatedTo;
+
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (_publicPaths.contains(options.path)) return handler.next(options);
+    if (!_needsToken(options)) return handler.next(options);
     try {
       final tokens = await storage.read();
       if (tokens != null) {
@@ -54,10 +61,17 @@ class TokenRefreshInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (!_shouldRefresh(err)) return handler.next(err);
     final options = err.requestOptions;
+    if (err.response?.statusCode != 401 || !_needsToken(options)) {
+      return handler.next(err);
+    }
+    final sentHeader = options.headers[_authHeader];
+    final code = errorCodeOf(err.response?.data);
+    final canRefresh =
+        code == 'ACCESS_TOKEN_EXPIRED' && options.extra[_retriedKey] != true;
     try {
-      await _refreshOnce(options.headers[_authHeader]);
+      if (_rejectedCodes.contains(code)) await _endRejectedSession(sentHeader);
+      if (!canRefresh || !await _renewFor(sentHeader)) return handler.next(err);
       options.extra[_retriedKey] = true;
       options.headers.remove(_authHeader);
       handler.resolve(await client.fetch<Object?>(options));
@@ -68,26 +82,39 @@ class TokenRefreshInterceptor extends Interceptor {
     }
   }
 
-  bool _shouldRefresh(DioException err) {
-    final options = err.requestOptions;
-    return err.response?.statusCode == 401 &&
-        errorCodeOf(err.response?.data) == 'ACCESS_TOKEN_EXPIRED' &&
-        options.extra[_retriedKey] != true &&
-        !_publicPaths.contains(options.path);
+  /// Token chỉ đi tới đúng máy chủ của mình, kể cả khi request dùng URL đầy đủ.
+  bool _needsToken(RequestOptions options) {
+    if (_publicPaths.contains(options.path)) return false;
+    final base = Uri.parse(client.options.baseUrl);
+    final target = options.uri;
+    return target.scheme == base.scheme &&
+        target.host == base.host &&
+        target.port == base.port;
   }
 
-  Future<void> _refreshOnce(Object? sentHeader) {
-    return _refreshing ??= _refresh(sentHeader).whenComplete(() {
+  /// Trả true nếu request mang [sentHeader] được gửi lại bằng token hiện tại.
+  Future<bool> _renewFor(Object? sentHeader) async {
+    final tokens = await storage.read();
+    if (tokens != null && sentHeader == _bearer(tokens.accessToken)) {
+      await _refreshOnce(tokens);
+    }
+    final latest = await storage.read();
+    if (latest == null) {
+      onSignedOut();
+      return false;
+    }
+    // Khác phiên thì bỏ: không chạy lệnh của tài khoản cũ bằng tài khoản mới
+    return latest.accessToken == _rotatedTo &&
+        _rotatedHeaders.contains(sentHeader);
+  }
+
+  Future<void> _refreshOnce(AuthTokens tokens) {
+    return _refreshing ??= _refresh(tokens).whenComplete(() {
       _refreshing = null;
     });
   }
 
-  Future<void> _refresh(Object? sentHeader) async {
-    final tokens = await storage.read();
-    if (tokens == null) return;
-    // 401 về trễ: request khác đã đổi token xong, chỉ cần gửi lại
-    if (sentHeader != _bearer(tokens.accessToken)) return;
-
+  Future<void> _refresh(AuthTokens tokens) async {
     final Response<Object?> response;
     try {
       response = await refreshClient.post<Object?>(
@@ -102,7 +129,19 @@ class TokenRefreshInterceptor extends Interceptor {
 
     final fresh = _parseTokens(response.data);
     // Đăng xuất / đăng nhập lại trong lúc chờ thì bỏ cặp vừa nhận
-    if (await _isCurrent(tokens)) await storage.save(fresh);
+    if (!await _isCurrent(tokens)) return;
+    await storage.save(fresh);
+    if (tokens.accessToken != _rotatedTo) _rotatedHeaders.clear();
+    _rotatedHeaders.add(_bearer(tokens.accessToken));
+    _rotatedTo = fresh.accessToken;
+  }
+
+  Future<void> _endRejectedSession(Object? sentHeader) async {
+    final tokens = await storage.read();
+    // Phản hồi trễ của phiên cũ không được đăng xuất phiên mới
+    if (tokens != null && sentHeader != _bearer(tokens.accessToken)) return;
+    await storage.clear();
+    onSignedOut();
   }
 
   Future<void> _endSession(AuthTokens used) async {

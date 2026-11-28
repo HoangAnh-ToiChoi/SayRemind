@@ -8,3 +8,6 @@
 - 2026-11-28 · Không trừ lượt AI khi Gemini lỗi (hoàn lượt khi 502) · v1 trừ trước khi gọi nên lượt hỏng vẫn tính, đổi lại không lách được quota bằng request lỗi.
 - 2026-11-28 · Thêm note vào payload.current của /ai/command · v1 không gửi note cho AI; app lấy note cũ từ dữ liệu trên máy.
 - Harness: `guardBash` đọc nhánh ở `CLAUDE_PROJECT_DIR`, không phải thư mục chạy lệnh, nên sai khi dùng git worktree (chặn nhầm, hoặc bỏ lọt commit thẳng trên `dev`).
+- 2026-11-28 · Ký bản release bằng key riêng (key.properties + signingConfig trong build.gradle.kts) · hiện release còn ký bằng key debug, cần người dùng tạo keystore.
+- 2026-11-28 · Nhúng font Be Vietnam Pro (các bước trong docs/setupGuide.md) · chưa có file font trong repo, app đang dùng font hệ thống.
+- 2026-11-28 · guardBash đọc nhầm thư mục khi phiên đổi working directory/worktree → vừa chặn nhầm vừa có thể bỏ lọt commit trên dev; cần dùng cwd của lệnh · chưa làm: ngoài phạm vi task mobile, không sửa .claude/.
