@@ -15,3 +15,5 @@ Lỗi: `adb pair` trả `error: protocol fault (couldn't read status message): N
 Log cuối: `mdns services` vẫn thấy điện thoại, cổng `_adb-tls-connect` mở. Chưa rõ nguyên nhân. Chưa thử: `adb pair` do người dùng tự gõ trong terminal, bản platform-tools khác, tường lửa, USB.
 
 Không chặn việc cài app: dùng link tải APK trong mạng Wi-Fi.
+
+**Đã qua (2026-11-28, người dùng gửi mã mới và yêu cầu thử lại):** đặt `ADB_MDNS_OPENSCREEN=0`, `adb kill-server`, `adb start-server`, rồi `adb pair` và `adb connect` thành công. Lần này đổi cả mã lẫn biến môi trường nên chưa chắc chắn biến đó là nguyên nhân. App đã cài (bản profile arm64) và mở được trên realme C100x, Android 16.
