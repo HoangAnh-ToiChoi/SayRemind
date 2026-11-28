@@ -11,3 +11,5 @@
 - 2026-11-28 · Ký bản release bằng key riêng (key.properties + signingConfig trong build.gradle.kts) · hiện release còn ký bằng key debug, cần người dùng tạo keystore.
 - 2026-11-28 · Nhúng font Be Vietnam Pro (các bước trong docs/setupGuide.md) · chưa có file font trong repo, app đang dùng font hệ thống.
 - 2026-11-28 · guardBash đọc nhầm thư mục khi phiên đổi working directory/worktree → vừa chặn nhầm vừa có thể bỏ lọt commit trên dev; cần dùng cwd của lệnh · chưa làm: ngoài phạm vi task mobile, không sửa .claude/.
+- 2026-11-28 · Dòng "Chính sách quyền riêng tư" ở màn đăng nhập bấm được để mở trang chính sách · chưa có URL trang công khai (làm ở giai đoạn phát hành).
+- 2026-11-28 · Logo "G" nhiều màu trên nút Google như artboard Login · cần file logo chính thức theo hướng dẫn thương hiệu Google; hiện nút chỉ có chữ.

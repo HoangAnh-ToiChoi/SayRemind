@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'constants/routes.dart';
 import 'core/auth_storage/auth_providers.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/login/login_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
@@ -38,7 +39,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.home,
         builder: (context, state) => const HomeScreen(),
       ),
-      _placeholder(Routes.login, 'Đăng nhập'),
+      GoRoute(
+        path: Routes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
       _placeholder(Routes.permissions, 'Hướng dẫn quyền'),
       _placeholder(Routes.voice, 'Đang nghe'),
       // Phải đứng trước reminderDetail, nếu không "new" bị hiểu là id

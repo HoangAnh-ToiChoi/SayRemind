@@ -4,10 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sayremind/app.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
+import 'package:sayremind/core/google_auth/google_auth_providers.dart';
 import 'package:sayremind/services/api_client.dart';
 
 import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
+import 'fake_google_auth_client.dart';
 import 'preview_options.dart';
 
 void main() {
@@ -24,6 +26,9 @@ void main() {
         ),
         initialAuthStatusProvider.overrideWithValue(
           options.signedIn ? AuthStatus.signedIn : AuthStatus.signedOut,
+        ),
+        googleAuthClientProvider.overrideWithValue(
+          PreviewGoogleAuthClient(fails: options.loginFails),
         ),
         apiClientProvider.overrideWith(
           (ref) => ApiClient(
