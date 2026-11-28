@@ -27,7 +27,6 @@ mock.method(process.stderr, 'write', (chunk) => { logged.push(String(chunk)); re
 const DECLARATIONS = [{ name: 'answer' }, { name: 'create_reminder' }];
 const INPUT = { systemInstruction: 'hướng dẫn', contents: 'dữ liệu' };
 const callTool = () => geminiService.callTool({ ...INPUT, declarations: DECLARATIONS });
-const generateText = () => geminiService.generateText(INPUT);
 const unavailable = (e) => e.statusCode === 502 && e.code === 'AI_UNAVAILABLE';
 
 beforeEach(() => {
@@ -95,30 +94,6 @@ describe('services/gemini.service.js — callTool', () => {
   });
 });
 
-describe('services/gemini.service.js — generateText', () => {
-  it('trả text đã trim, không gửi tool', async () => {
-    generate = async () => ({ text: '  Chào bạn. \n' });
-    assert.equal(await generateText(), 'Chào bạn.');
-    const [{ config }] = requests;
-    assert.equal(config.tools, undefined);
-    assert.equal(config.toolConfig, undefined);
-    assert.equal(config.maxOutputTokens, 2048);
-    assert.ok(config.abortSignal instanceof AbortSignal);
-  });
-
-  for (const text of [undefined, '', '   ']) {
-    it(`text ${JSON.stringify(text)} → 502`, async () => {
-      generate = async () => ({ text });
-      await assert.rejects(generateText(), unavailable);
-    });
-  }
-
-  it('SDK ném lỗi → 502', async () => {
-    generate = async () => { throw new Error('mạng'); };
-    await assert.rejects(generateText(), unavailable);
-  });
-});
-
 describe('services/gemini.service.js — log khi 502', () => {
   const SECRET = 'câu nói bí mật của người dùng';
   const input = { systemInstruction: SECRET, contents: SECRET };
@@ -132,14 +107,13 @@ describe('services/gemini.service.js — log khi 502', () => {
 
   it('lỗi không có status ghi dấu "-"', async () => {
     generate = async () => { throw new TypeError(SECRET); };
-    await assert.rejects(geminiService.generateText(input), unavailable);
+    await assert.rejects(geminiService.callTool({ ...input, declarations: DECLARATIONS }), unavailable);
     assert.deepEqual(logged, ['Gemini lỗi: TypeError status=-\n']);
   });
 
-  it('không có tool call / text rỗng cũng ghi lý do, không ghi phản hồi', async () => {
+  it('không có tool call cũng ghi lý do, không ghi phản hồi', async () => {
     generate = async () => ({ text: '  ', candidates: [SECRET] });
     await assert.rejects(geminiService.callTool({ ...input, declarations: DECLARATIONS }), unavailable);
-    await assert.rejects(geminiService.generateText(input), unavailable);
-    assert.deepEqual(logged, ['Gemini lỗi: NoSingleToolCall status=-\n', 'Gemini lỗi: EmptyText status=-\n']);
+    assert.deepEqual(logged, ['Gemini lỗi: NoSingleToolCall status=-\n']);
   });
 });

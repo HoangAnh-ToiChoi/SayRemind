@@ -30,7 +30,6 @@ beforeEach(() => {
   usageRef.current = { increment: async (...args) => { usage.push(args); return usage.length; } };
   geminiRef.current = {
     callTool: async (input) => { geminiCalls.push(input); return { name: 'answer', args: { text: 'ok' } }; },
-    generateText: async (input) => { geminiCalls.push(input); return 'tóm tắt'; },
   };
 });
 
@@ -49,24 +48,22 @@ describe('services/ai.service.js — lỗi từ DB', () => {
       assert.equal(geminiCalls.length, 0);
     });
 
-    it(`${name}: rpc quota ném lỗi → lỗi nổi lên, không gọi Gemini`, async () => {
-      const error = { code: '23503' };
-      usageRef.current.increment = failWith(error);
-      await assert.rejects(calls[name](), (e) => e === error);
-      assert.equal(geminiCalls.length, 0);
-    });
   }
+
+  it('command: rpc quota ném lỗi → lỗi nổi lên, không gọi Gemini', async () => {
+    const error = { code: '23503' };
+    usageRef.current.increment = failWith(error);
+    await assert.rejects(calls.command(), (e) => e === error);
+    assert.equal(geminiCalls.length, 0);
+  });
 });
 
 describe('services/ai.service.js — lượt khi Gemini hỏng', () => {
-  for (const name of ['command', 'summary']) {
-    it(`${name}: 502 vẫn trừ đúng 1 lượt`, async () => {
-      const fail = failWith(new AppError(ai.AI_UNAVAILABLE));
-      geminiRef.current = { callTool: fail, generateText: fail };
-      await assert.rejects(calls[name](), (e) => e.code === 'AI_UNAVAILABLE');
-      assert.equal(usage.length, 1);
-    });
-  }
+  it('command: 502 vẫn trừ đúng 1 lượt', async () => {
+    geminiRef.current = { callTool: failWith(new AppError(ai.AI_UNAVAILABLE)) };
+    await assert.rejects(calls.command(), (e) => e.code === 'AI_UNAVAILABLE');
+    assert.equal(usage.length, 1);
+  });
 
   it('command: tool trả sai dạng cũng trừ đúng 1 lượt', async () => {
     geminiRef.current.callTool = async () => ({ name: 'la', args: {} });
@@ -78,15 +75,12 @@ describe('services/ai.service.js — lượt khi Gemini hỏng', () => {
 describe('services/ai.service.js — ngày tính quota theo giờ server (Việt Nam)', () => {
   // Cùng thời điểm này ba múi giờ đang ở ba giờ khác nhau, có nơi còn là hôm trước
   const zones = ['Pacific/Pago_Pago', 'Asia/Ho_Chi_Minh', 'Pacific/Kiritimati'];
-  for (const name of ['command', 'summary']) {
-    it(`${name}: đổi timezone không đổi ngày quota`, async () => {
-      clock = '2026-11-28T10:30:00.000Z';
-      reminderRef.current.listPending = async () => [{ ...row('a', '2026-01-01T03:00:00Z'), repeat: 'daily' }];
-      for (const timezone of zones) await calls[name]({ timezone });
-      assert.deepEqual(usage.map(([, day]) => day), ['2026-11-28', '2026-11-28', '2026-11-28']);
-      assert.deepEqual(usage[0], [USER, '2026-11-28', 50]);
-    });
-  }
+  it('command: đổi timezone không đổi ngày quota', async () => {
+    clock = '2026-11-28T10:30:00.000Z';
+    for (const timezone of zones) await calls.command({ timezone });
+    assert.deepEqual(usage.map(([, day]) => day), ['2026-11-28', '2026-11-28', '2026-11-28']);
+    assert.deepEqual(usage[0], [USER, '2026-11-28', 50]);
+  });
 
   it('sang ngày mới đúng 00:00 giờ Việt Nam', async () => {
     for (const instant of ['2026-11-28T16:59:59.999Z', '2026-11-28T17:00:00.000Z']) {
@@ -118,19 +112,25 @@ describe('services/ai.service.js — chặn kích thước', () => {
   });
 
   it('text tóm tắt cắt còn 1000 ký tự, không cắt đôi cặp surrogate', async () => {
-    geminiRef.current.generateText = async () => `${'a'.repeat(999)}😀😀`;
+    reminderRef.current.listPending = async () => Array.from(
+      { length: 10 }, (_, i) => ({ ...row(`s${i}`, '2026-11-28T03:00:00Z'), title: '😀'.repeat(200) }),
+    );
     const result = await calls.summary();
-    assert.equal(result.text, `${'a'.repeat(999)}😀`);
+    assert.equal(Array.from(result.text).length, 1000);
+    assert.ok(result.text.isWellFormed());
   });
 
-  it('summary quá 100 lịch: chỉ gửi 100 cho Gemini, items vẫn đủ', async () => {
+  it('summary nhiều lịch: chữ chỉ đọc 10 lịch đầu, items vẫn đủ', async () => {
     const at = (index) => new Date(Date.parse('2026-11-28T02:00:00Z') + index * 60000).toISOString();
     reminderRef.current.listPending = async () => Array.from({ length: 120 }, (_, i) => row(`r${i}`, at(i)));
     const result = await calls.summary();
     assert.equal(result.items.length, 120);
-    const json = geminiCalls[0].contents.split('\n')[1];
-    const sent = JSON.parse(json).lich;
-    assert.equal(sent.length, 100);
-    assert.equal(sent.at(-1).title, 't-r99');
+    assert.match(result.text, /^Hôm nay bạn có 120 lịch: 09:00 t-r0; /);
+    assert.match(result.text, /và 110 lịch nữa\.$/);
+  });
+
+  it('summary không gọi AI và không tính lượt', async () => {
+    await calls.summary();
+    assert.equal(geminiCalls.length + usage.length, 0);
   });
 });

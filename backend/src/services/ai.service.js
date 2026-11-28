@@ -1,7 +1,5 @@
-import {
-  AI_DAILY_LIMIT, AI_REPLIES, ANSWER_MAX_CHARS, CLARIFY_REPLIES, MAX_CONTEXT_REMINDERS, TOOL_ACTIONS,
-} from '~/constants/ai.js';
-import { commandInstruction, SUMMARY_INSTRUCTION, TOOL_DECLARATIONS } from '~/constants/aiPrompt.js';
+import { AI_DAILY_LIMIT, CLARIFY_REPLIES, TOOL_ACTIONS } from '~/constants/ai.js';
+import { commandInstruction, TOOL_DECLARATIONS } from '~/constants/aiPrompt.js';
 import { AppError, ai } from '~/constants/errors.js';
 import { DEFAULT_TIMEZONE } from '~/constants/reminder.js';
 import aiUsageModel from '~/models/aiUsage.model.js';
@@ -31,19 +29,14 @@ class AiService {
     return this.#toProposal(TOOL_ACTIONS[call.name], args, input);
   }
 
-  // Ngày không có lịch thì trả câu cố định: không gọi Gemini, không tính lượt
+  // Không gọi AI nên không tính lượt: tiêu đề lịch không rời máy chủ và không thể biến thành lệnh
   async summary(userId, { date, timezone }) {
-    const at = now();
-    const today = aiContextService.localDate(at, timezone);
+    const today = aiContextService.localDate(now(), timezone);
     const day = date ?? today;
     const rows = await reminderModel.listPending(userId);
     const items = aiContextService.dayItems(rows, day, timezone);
-    if (!items.length) return this.#emptySummary(day === today);
-    await this.#consumeQuota(userId, at);
-    const data = { hom_nay: today, ngay: day, lich: this.#summaryLines(items, timezone) };
-    const contents = aiContextService.wrapData(data);
-    const reply = await geminiService.generateText({ systemInstruction: SUMMARY_INSTRUCTION, contents });
-    return { text: this.#cap(reply), items };
+    const text = aiAnswerService.summary(items, { date: day, isToday: day === today, timezone });
+    return { text, items };
   }
 
   // Ngày quota cố định theo giờ Việt Nam (reset 00:00), không theo timezone client gửi:
@@ -85,22 +78,6 @@ class AiService {
     return { action, payload: { ...payload, current } };
   }
 
-  // Đếm theo ký tự Unicode để không cắt đôi một cặp surrogate
-  #cap(text) {
-    const characters = Array.from(text);
-    return characters.slice(0, ANSWER_MAX_CHARS).join('');
-  }
-
-  #emptySummary(isToday) {
-    const text = isToday ? AI_REPLIES.NOTHING_TODAY : AI_REPLIES.NOTHING_THAT_DAY;
-    return { text, items: [] };
-  }
-
-  // Model chỉ cần tên và giờ địa phương HH:MM
-  #summaryLines(items, timezone) {
-    const sent = items.slice(0, MAX_CONTEXT_REMINDERS);
-    return sent.map(({ title, time }) => ({ title, gio: aiContextService.localTime(time, timezone) }));
-  }
 }
 
 export default new AiService();
