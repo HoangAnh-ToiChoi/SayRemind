@@ -3,35 +3,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/clock/clock_providers.dart';
 import '../../../core/format/date_labels.dart';
+import '../../../core/reminders/form/form_seed.dart';
+import '../../../core/reminders/form/reminder_form_provider.dart';
+import '../../../core/reminders/form/reminder_form_state.dart';
+import '../../../core/reminders/form/validate_reminder.dart';
 import '../../../core/reminders/reminder.dart';
 import '../../../core/timezone/device_timezone.dart';
+import '../../../core/widgets/date_time_fields.dart';
 import '../../../core/widgets/delete_confirm_dialog.dart';
+import '../../../core/widgets/labeled_field.dart';
+import '../../../core/widgets/repeat_picker.dart';
+import '../../../core/widgets/revealed_banner.dart';
+import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
-import '../helpers/validate_reminder.dart';
-import '../providers/reminder_form_provider.dart';
-import '../providers/reminder_form_state.dart';
-import 'date_time_fields.dart';
-import 'labeled_field.dart';
-import 'repeat_picker.dart';
-import 'revealed_banner.dart';
 import 'submit_bar.dart';
 
 class ReminderFormView extends ConsumerWidget {
   const ReminderFormView({
     super.key,
-    required this.original,
+    required this.seed,
     required this.onFinished,
   });
 
-  final Reminder? original;
+  final FormSeed seed;
 
   /// Lưu hoặc xóa xong.
   final VoidCallback onFinished;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = reminderFormProvider(original);
+    final provider = reminderFormProvider(seed);
     final form = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
     final today = ref
@@ -55,7 +57,8 @@ class ReminderFormView extends ConsumerWidget {
       if (confirmed && context.mounted) await run(notifier.delete);
     }
 
-    final existing = original;
+    final existing = seed.original;
+    final notice = seed.entry?.notice;
     final short =
         MediaQuery.sizeOf(context).height < AppSizes.shortScreenHeight;
     final submitError = form.submitError;
@@ -74,6 +77,13 @@ class ReminderFormView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSizes.s16,
                   children: [
+                    if (notice != null)
+                      StatusBanner(
+                        title: notice.title,
+                        message: notice.message,
+                        kind: StatusKind.warning,
+                        icon: Icons.mic_off_outlined,
+                      ),
                     if (short && submitError != null)
                       RevealedBanner(message: submitError, onRetry: retry),
                     LabeledField(

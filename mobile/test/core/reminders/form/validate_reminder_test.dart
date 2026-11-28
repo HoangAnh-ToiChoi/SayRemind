@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/core/reminders/reminder.dart';
 import 'package:sayremind/core/reminders/reminder_draft.dart';
-import 'package:sayremind/screens/reminder_form/helpers/validate_reminder.dart';
+import 'package:sayremind/core/reminders/form/validate_reminder.dart';
 
 import '../../../helpers/fake_reminder_service.dart';
 

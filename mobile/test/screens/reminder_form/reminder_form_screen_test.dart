@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/router.dart';
-import 'package:sayremind/screens/reminder_form/helpers/validate_reminder.dart';
+import 'package:sayremind/core/reminders/form/validate_reminder.dart';
 import 'package:sayremind/screens/reminder_form/reminder_form_screen.dart';
 import 'package:sayremind/services/api_exception.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/widgets/status_banner.dart';
-import '../../../theme/app_sizes.dart';
+import 'status_banner.dart';
+import '../../theme/app_sizes.dart';
 
 /// Banner lỗi nằm trong vùng cuộn: vừa hiện thì cuộn tới để người dùng thấy.
 class RevealedBanner extends StatefulWidget {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../constants/routes.dart';
+import '../../core/reminders/manual_entry.dart';
 import '../../core/reminders/reminder.dart';
 import '../../core/reminders/reminders_provider.dart';
 import '../../core/widgets/status_banner.dart';
@@ -12,9 +13,12 @@ import 'widgets/reminder_form_view.dart';
 
 /// Tạo lịch ([reminderId] null) hoặc sửa lịch.
 class ReminderFormScreen extends ConsumerStatefulWidget {
-  const ReminderFormScreen({super.key, this.reminderId});
+  const ReminderFormScreen({super.key, this.reminderId, this.prefill});
 
   final String? reminderId;
+
+  /// Câu nói đem sang khi đường giọng nói không đi tiếp được.
+  final ManualEntry? prefill;
 
   @override
   ConsumerState<ReminderFormScreen> createState() => _ReminderFormScreenState();
@@ -24,6 +28,7 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
   // Giữ bản lúc mở: danh sách đồng bộ lại không được xóa dữ liệu đang nhập,
   // và xóa xong không chớp qua trạng thái "không tìm thấy"
   Reminder? _original;
+  late final ManualEntry? _prefill = widget.prefill;
 
   void _close() {
     if (context.canPop()) {
@@ -55,7 +60,10 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
         title: Text(id == null ? 'Thêm lịch' : 'Sửa lịch'),
       ),
       body: id == null || _original != null
-          ? ReminderFormView(original: _original, onFinished: _close)
+          ? ReminderFormView(
+              seed: (original: _original, initial: null, entry: _prefill),
+              onFinished: _close,
+            )
           : _waiting(reminders),
     );
   }

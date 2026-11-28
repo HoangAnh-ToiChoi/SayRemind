@@ -1,4 +1,4 @@
-import '../../../core/recurrence/next_occurrence.dart';
+import '../../recurrence/next_occurrence.dart';
 
 /// Đang gửi gì lên server.
 enum FormAction { save, delete }
