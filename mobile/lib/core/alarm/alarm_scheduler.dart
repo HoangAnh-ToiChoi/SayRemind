@@ -3,17 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../recurrence/next_occurrence.dart';
 import '../reminders/reminder.dart';
 import 'alarm_gateway.dart';
+import 'alarm_rules.dart';
 import 'scheduled_alarm.dart';
+
+export 'alarm_rules.dart'
+    show fallbackAlarmId, testAlarmId, testAlarmReminderId;
 
 const snoozeDuration = Duration(minutes: 10);
 const testAlarmDelay = Duration(seconds: 10);
-
-/// Mã dành riêng cho "Thử kêu"; mã của lịch tăng từ 1 nên không chạm tới.
-const testAlarmId = 2000000000;
-const testAlarmReminderId = 'alarm-test';
-
-// Vừa tới giờ mà chuông chưa kịp lên thì chưa coi là lỡ, cũng chưa được hủy
-const _ringGrace = Duration(minutes: 1);
 
 /// Luật đặt báo thức. Mỗi lịch chỉ đặt một lần kêu kế tiếp.
 class AlarmScheduler {
@@ -45,14 +42,7 @@ class AlarmScheduler {
     try {
       final saved = await _gateway.start();
       final ringing = await _gateway.ringingIds();
-      final limit = _now.subtract(_ringGrace);
-      final missed = [
-        for (final alarm in saved)
-          if (alarm.id != testAlarmId &&
-              !ringing.contains(alarm.id) &&
-              alarm.at.isBefore(limit))
-            alarm,
-      ];
+      final missed = missedAlarms(saved, ringing, _now);
       // Bỏ khỏi máy để lần mở sau không báo lại
       for (final alarm in missed) {
         await _gateway.stop(alarm.id);
@@ -103,16 +93,13 @@ class AlarmScheduler {
     final handled = <String>{};
 
     for (final alarm in await _gateway.scheduled()) {
-      final due =
-          !alarm.at.isAfter(now) && now.difference(alarm.at) < _ringGrace;
-      if (ringing.contains(alarm.id) ||
-          due ||
+      if (isInFlight(alarm, ringing, now) ||
           alarm.reminderId == testAlarmReminderId) {
         handled.add(alarm.reminderId);
         continue;
       }
       final reminder = byId[alarm.reminderId];
-      if (reminder == null || !_keepsSnooze(alarm, reminder, now)) {
+      if (reminder == null || !keepsSnooze(alarm, reminder, now)) {
         await _gateway.stop(alarm.id);
         continue;
       }
@@ -129,13 +116,6 @@ class AlarmScheduler {
     }
     return handled;
   }
-
-  bool _keepsSnooze(ScheduledAlarm alarm, Reminder reminder, DateTime now) =>
-      alarm.snoozed &&
-      alarm.at.isAfter(now) &&
-      !reminder.done &&
-      reminder.repeat == alarm.repeat &&
-      reminder.remindAt.isAtSameMomentAs(alarm.remindAt);
 
   /// Báo thức của [reminderId] đang kêu hoặc đã tới giờ; null nếu không có.
   Future<ScheduledAlarm?> findActive(String reminderId) async {
@@ -161,17 +141,9 @@ class AlarmScheduler {
   Future<void> finish(ScheduledAlarm alarm, {required bool rearm}) =>
       _enqueue(() async {
         await _gateway.stop(alarm.id);
-        if (!rearm || alarm.repeat == Repeat.none) return;
-        final now = _now;
-        final next = nextOccurrence(
-          remindAt: alarm.remindAt,
-          repeat: alarm.repeat,
-          after: alarm.at.isAfter(now) ? alarm.at : now,
-          timezone: _timezone,
-        );
-        if (next != null) {
-          await _gateway.set(alarm.copyWith(at: next, snoozed: false));
-        }
+        if (!rearm) return;
+        final next = followingAlarm(alarm, _now, _timezone);
+        if (next != null) await _gateway.set(next);
       });
 
   Future<ScheduledAlarm> scheduleTest() async {
@@ -211,14 +183,4 @@ class AlarmScheduler {
     _queue = result.then<void>((_) {}, onError: (_) {});
     return result;
   }
-}
-
-/// Dùng khi bản lưu hỏng nên không có mã tự tăng. Nằm trong nửa trên của int32
-/// để không trùng mã tự tăng; ổn định giữa các lần chạy.
-int fallbackAlarmId(String reminderId) {
-  var hash = 0x811c9dc5;
-  for (final unit in reminderId.codeUnits) {
-    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
-  }
-  return 0x40000000 + (hash & 0x1fffffff);
 }
