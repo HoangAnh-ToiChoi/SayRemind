@@ -19,6 +19,8 @@ import 'package:sayremind/core/tts/tts_providers.dart';
 import 'package:sayremind/services/api_client.dart';
 
 import 'fake_alarm_gateway.dart';
+import 'fake_alarm_sound_device.dart';
+import 'memory_alarm_prefs_store.dart';
 import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
 import 'fake_google_auth_client.dart';
@@ -93,6 +95,8 @@ void main() {
         permissionGatewayProvider.overrideWithValue(permissions),
         guideStoreProvider.overrideWithValue(guide),
         alarmGatewayProvider.overrideWithValue(alarms),
+        alarmSoundDeviceProvider.overrideWithValue(FakeAlarmSoundDevice()),
+        alarmPrefsStoreProvider.overrideWithValue(MemoryAlarmPrefsStore()),
         speakerProvider.overrideWithValue(FakeSpeaker()),
         speechInputProvider.overrideWithValue(speech),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),

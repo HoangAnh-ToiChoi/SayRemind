@@ -41,4 +41,5 @@ flutter:
 
   assets:
     - assets/sounds/alarm.wav
+    - assets/sounds/silent.wav
 

@@ -30,10 +30,14 @@ class AlarmNotifier extends AsyncNotifier<ScheduledAlarm?> {
       _speaking?.cancel();
       unawaited(speaker.stop());
     });
+    final prefsStore = ref.watch(alarmPrefsStoreProvider);
     final alarm = await ref
         .watch(alarmSchedulerProvider)
         .findActive(reminderId);
-    if (alarm != null && ref.mounted) {
+    if (alarm == null) return null;
+    // "Chỉ rung" là máy phải im: không đọc to
+    final readsAloud = (await prefsStore.read()).style.rings;
+    if (readsAloud && ref.mounted) {
       _speaking = Timer(
         speakDelay,
         () => unawaited(speaker.speak(spokenText(alarm.title))),

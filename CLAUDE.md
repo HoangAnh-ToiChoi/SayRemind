@@ -20,6 +20,7 @@ Tài liệu lệch code thì **code là đúng**.
 - Lịch nhắc: tạo / sửa / xóa / đánh dấu xong; lặp `none | daily | weekly | monthly`.
 - Báo thức toàn màn hình trên máy (package `alarm`): chuông + rung + đọc to, Hoãn 10 phút / Xong.
 - Giọng nói → chữ (speech_to_text vi-VN) → `/ai/command` → Gemini chọn 1 trong 4 tool → **thẻ xác nhận**, người dùng bấm mới lưu.
+- Cài đặt riêng của máy: chọn chuông báo thức (mặc định là chuông báo thức của điện thoại) và kiểu báo "Chuông và rung" / "Chỉ chuông" / "Chỉ rung" (người dùng yêu cầu 2026-11-28).
 - Hỏi lịch bằng giọng, tóm tắt buổi sáng (thông báo cục bộ + `/ai/summary`), đọc to bằng flutter_tts.
 - Bản lưu tạm `sqflite`, hàng chờ cho nút Xong khi mất mạng.
 - Màn hướng dẫn quyền, màn "Kiểm tra báo thức", xóa tài khoản.

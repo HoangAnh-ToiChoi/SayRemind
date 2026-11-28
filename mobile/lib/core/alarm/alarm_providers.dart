@@ -8,14 +8,30 @@ import '../local_db/local_db_providers.dart';
 import '../notifications/notification_providers.dart';
 import '../session/local_data_wiper.dart';
 import '../timezone/device_timezone.dart';
+import 'alarm_audio.dart';
 import 'alarm_gateway.dart';
 import 'alarm_package_gateway.dart';
+import 'alarm_prefs_store.dart';
 import 'alarm_rules.dart';
 import 'alarm_scheduler.dart';
+import 'alarm_sound_device.dart';
 
-final alarmGatewayProvider = Provider<AlarmGateway>(
-  (ref) => AlarmPackageGateway(),
+final alarmPrefsStoreProvider = Provider<AlarmPrefsStore>(
+  (ref) => const SecureAlarmPrefsStore(),
 );
+
+final alarmSoundDeviceProvider = Provider<AlarmSoundDevice>(
+  (ref) => const ChannelAlarmSoundDevice(),
+);
+
+final alarmGatewayProvider = Provider<AlarmGateway>((ref) {
+  final store = ref.watch(alarmPrefsStoreProvider);
+  final device = ref.watch(alarmSoundDeviceProvider);
+  // Đọc lại mỗi lần đặt: Hoãn và lần lặp kế tiếp cũng theo cài đặt mới nhất
+  return AlarmPackageGateway(
+    audio: () async => resolveAlarmAudio(await store.read(), device),
+  );
+});
 
 final alarmSchedulerProvider = Provider<AlarmScheduler>((ref) {
   final cache = ref.watch(reminderCacheProvider);

@@ -21,7 +21,7 @@ ScheduledAlarm testAlarm(DateTime at) => ScheduledAlarm(
   at: at,
   remindAt: at,
   title: 'Thử báo thức',
-  note: 'Nghe được chuông này là máy đã sẵn sàng.',
+  note: 'Thấy báo thức này là máy đã sẵn sàng.',
 );
 
 /// Báo thức đang kêu, vừa tới giờ, hoặc đang xếp hàng: không được đụng vào.

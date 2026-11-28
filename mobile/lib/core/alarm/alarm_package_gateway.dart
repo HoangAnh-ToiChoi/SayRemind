@@ -1,10 +1,10 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart';
 
+import 'alarm_audio.dart';
 import 'alarm_gateway.dart';
 import 'scheduled_alarm.dart';
 
-const _sound = 'assets/sounds/alarm.wav';
 const _fallbackBody = 'Tới giờ. Chạm để mở.';
 const _volume = 0.8;
 const _ducked = 0.12;
@@ -20,6 +20,10 @@ final _fadeSteps = [
 ];
 
 class AlarmPackageGateway implements AlarmGateway {
+  AlarmPackageGateway({required this._audio});
+
+  final Future<AlarmAudio> Function() _audio;
+
   @override
   Future<List<ScheduledAlarm>> start() async {
     // Phải đọc trước init(): init() xóa các báo thức đã quá giờ
@@ -40,9 +44,15 @@ class AlarmPackageGateway implements AlarmGateway {
 
   @override
   Future<void> set(ScheduledAlarm alarm) async {
-    final accepted = await Alarm.set(alarmSettings: alarmSettingsFor(alarm));
+    final settings = alarmSettingsFor(alarm, await _audio());
+    final accepted = await Alarm.set(alarmSettings: settings);
     if (!accepted) throw StateError('Máy từ chối đặt báo thức ${alarm.id}');
   }
+
+  @override
+  Future<Set<String>> soundPaths() async => {
+    for (final settings in await Alarm.getAlarms()) ?settings.assetAudioPath,
+  };
 
   @override
   Future<void> stop(int id) async {
@@ -74,22 +84,26 @@ class AlarmPackageGateway implements AlarmGateway {
 }
 
 @visibleForTesting
-AlarmSettings alarmSettingsFor(ScheduledAlarm alarm) => AlarmSettings(
+AlarmSettings alarmSettingsFor(
+  ScheduledAlarm alarm, [
+  AlarmAudio audio = const AlarmAudio(),
+]) => AlarmSettings(
   id: alarm.id,
   // Gói lưu giờ bằng toIso8601String(): giờ địa phương không kèm độ lệch nên
   // đổi múi giờ sẽ bị đọc thành mốc khác. Giờ UTC thì giữ nguyên mốc
   dateTime: alarm.at.toUtc(),
-  assetAudioPath: _sound,
+  assetAudioPath: audio.soundPath,
+  vibrate: audio.vibrate,
   payload: alarm.toPayload(),
   // Hai lịch trùng giờ: kêu lần lượt, không đè mất nhau
   allowSameSecondScheduling: true,
   // Vuốt app khỏi danh sách gần đây không được làm tắt chuông
   androidStopAlarmOnTermination: false,
   warningNotificationOnKill: false,
-  volumeSettings: VolumeSettings.staircaseFade(
-    volume: _volume,
-    fadeSteps: _fadeSteps,
-  ),
+  // "Chỉ rung" không đặt âm lượng: gói sẽ để nguyên âm báo thức của máy
+  volumeSettings: audio.silent
+      ? const VolumeSettings.fixed()
+      : VolumeSettings.staircaseFade(volume: _volume, fadeSteps: _fadeSteps),
   // Không có nút tắt trên thông báo: phải vào màn báo thức bấm Xong / Hoãn
   // thì lịch lặp mới được đặt lần kế tiếp
   notificationSettings: NotificationSettings(

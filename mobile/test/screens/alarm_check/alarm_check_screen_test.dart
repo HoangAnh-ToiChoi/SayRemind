@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/alarm/alarm_scheduler.dart';
 import 'package:sayremind/screens/alarm/alarm_screen.dart';
 
 import '../../../preview/fake_alarm_gateway.dart';
 import '../../../preview/fake_permissions.dart';
+import '../../../preview/memory_alarm_prefs_store.dart';
 import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/pump_app.dart';
 
@@ -41,6 +43,24 @@ void main() {
 
     expect(find.text('Bật'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chỉ rung: nút thử báo là máy sẽ rung', (tester) async {
+    final container = testContainer(
+      service: FakeReminderService(),
+      alarmPrefs: MemoryAlarmPrefsStore(
+        const AlarmPrefs(style: AlarmStyle.vibrateOnly),
+      ),
+    );
+    await pumpApp(tester, container);
+    await tester.pumpAndSettle();
+    goTo(tester, '/settings/alarm-check');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Thử kêu sau 10 giây'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Máy sẽ rung sau 10 giây'), findsOneWidget);
   });
 
   testWidgets('Thử kêu đặt chuông sau 10 giây, kêu thì mở màn báo thức', (

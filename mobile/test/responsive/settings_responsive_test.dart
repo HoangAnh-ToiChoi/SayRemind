@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/constants/routes.dart';
+import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/core/widgets/delete_confirm_dialog.dart';
@@ -13,6 +14,7 @@ import 'package:sayremind/screens/settings/widgets/privacy_tile.dart';
 import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_exception.dart';
 
+import '../../preview/fake_alarm_sound_device.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/memory_reminder_store.dart';
 import '../helpers/fake_ai_service.dart';
@@ -47,6 +49,7 @@ void main() {
     FakeAiService? ai,
     FakeAuthService? auth,
     MemoryReminderStore? store,
+    FakeAlarmSoundDevice? soundDevice,
     bool settle = true,
   }) async {
     final container = testContainer(
@@ -54,6 +57,7 @@ void main() {
       store: store ?? MemoryReminderStore(items),
       settings: settings,
       auth: auth,
+      soundDevice: soundDevice,
       ai: ai ?? (FakeAiService()..daily = daily),
       permissions: FakePermissionGateway(missing: {AppPermission.battery}),
     );
@@ -156,6 +160,8 @@ void main() {
 
     for (final label in [
       'Giờ nhắc',
+      'Chuông báo thức',
+      'Kiểu báo',
       '1 việc cần bật',
       'Chính sách quyền riêng tư',
       'Đăng xuất',
@@ -163,6 +169,26 @@ void main() {
     ]) {
       await expectTappable(tester, find.text(label));
     }
+  });
+
+  testOnPhones('tên chuông dài và hộp chọn kiểu báo', (tester, size) async {
+    final device = FakeAlarmSoundDevice()
+      ..next = () async => const AlarmSound.custom(
+        title: longTitle,
+        path: '/p',
+        sourceUri: 'content://1',
+      );
+    await open(tester, Routes.settings, soundDevice: device);
+    await tapInto(tester, find.text('Chuông báo thức'));
+    await expectReachable(tester, find.text(longTitle));
+
+    await tapInto(tester, find.text('Kiểu báo'));
+    for (final label in ['Chỉ chuông', 'Chỉ rung', 'Đóng']) {
+      await expectTappable(tester, find.text(label));
+    }
+    await tapInto(tester, find.text('Chỉ rung'));
+
+    await expectReachable(tester, find.textContaining('không phát khi'));
   });
 
   testOnPhones('cài đặt đang tải', (tester, size) async {

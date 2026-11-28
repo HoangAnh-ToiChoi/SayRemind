@@ -5,6 +5,7 @@ import '../../core/widgets/section_title.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/account_section.dart';
 import 'widgets/alarm_check_tile.dart';
+import 'widgets/alarm_prefs_section.dart';
 import 'widgets/privacy_tile.dart';
 import 'widgets/summary_settings_section.dart';
 
@@ -31,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
               SummarySettingsSection(),
               SectionTitle('Báo thức'),
               AlarmCheckTile(),
+              AlarmPrefsSection(),
               SectionTitle('Thông tin'),
               PrivacyTile(),
               SectionTitle('Tài khoản'),
