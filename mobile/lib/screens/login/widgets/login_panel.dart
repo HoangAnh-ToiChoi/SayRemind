@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../../../theme/app_text.dart';
+import 'app_logo.dart';
 
 /// Tấm trắng dưới đáy: tên app, lời giới thiệu, [children] (banner và nút) và
 /// dòng chính sách.
@@ -30,9 +31,17 @@ class LoginPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSizes.s16,
             children: [
-              Text(
-                'SayRemind',
-                style: text.titleSmall?.copyWith(color: AppColors.brand),
+              Row(
+                spacing: AppSizes.s8,
+                children: [
+                  const AppLogo(),
+                  Flexible(
+                    child: Text(
+                      'SayRemind',
+                      style: text.titleSmall?.copyWith(color: AppColors.brand),
+                    ),
+                  ),
+                ],
               ),
               Semantics(
                 header: true,

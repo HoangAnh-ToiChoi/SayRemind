@@ -44,6 +44,7 @@ abstract final class AppSizes {
   static const double guideNumber = 32;
   static const double guideClock = 108;
   static const double benefitMark = 44;
+  static const double logoMark = 36;
   static const double alarmRing = 264;
   static const double alarmRingBorder = 14;
   static const double roundButton = 48;

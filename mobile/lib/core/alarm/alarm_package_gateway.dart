@@ -1,6 +1,7 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart';
 
+import '../notifications/status_bar_icon.dart';
 import 'alarm_audio.dart';
 import 'alarm_gateway.dart';
 import 'scheduled_alarm.dart';
@@ -109,6 +110,7 @@ AlarmSettings alarmSettingsFor(
   notificationSettings: NotificationSettings(
     title: alarm.title,
     body: alarm.note ?? _fallbackBody,
+    icon: statusBarIcon,
     androidStopAlarmOnDismiss: false,
   ),
 );

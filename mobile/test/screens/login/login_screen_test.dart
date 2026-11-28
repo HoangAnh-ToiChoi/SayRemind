@@ -9,6 +9,7 @@ import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/profile/profile_providers.dart';
 import 'package:sayremind/core/widgets/privacy_dialog.dart';
 import 'package:sayremind/screens/login/login_screen.dart';
+import 'package:sayremind/screens/login/widgets/app_logo.dart';
 import 'package:sayremind/screens/login/widgets/consent_dialog.dart';
 import 'package:sayremind/services/api_exception.dart';
 import 'package:sayremind/services/auth_service.dart';
@@ -108,6 +109,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text('SayRemind'), findsOneWidget);
+    expect(find.byType(AppLogo), findsOneWidget);
     expect(find.text('Nói một câu.\nNhớ đúng giờ.'), findsOneWidget);
     expect(
       find.text(

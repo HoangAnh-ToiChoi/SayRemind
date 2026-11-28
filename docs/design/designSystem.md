@@ -93,6 +93,7 @@ Font đích là **Be Vietnam Pro**; hiện app vẫn dùng font hệ thống vì
 | `BottomActions` | ô cộng vuông bo góc canh phải ngay trên nút "Nhấn để nói" (màn thấp: đứng cạnh nhau) | Danh sách |
 | `MicButton` | viên thuốc cao 64, nền brand | Danh sách, Tóm tắt |
 | `UserAvatar` | ảnh Google tròn; dự phòng chữ cái đầu | Danh sách, Cài đặt |
+| `AppLogo` | dấu hiệu "chuông có sóng âm" vẽ bằng `CustomPainter`, cạnh tên app. Cùng hình với icon launcher (`mipmap-anydpi*`, nền `#1D4ED8`) và icon thanh trạng thái `drawable/ic_stat_sayremind` (trắng trên nền trong, được giữ bởi `res/raw/keep.xml`) | Đăng nhập |
 | `ConsentDialog` | giải thích vì sao cần đăng nhập, hiện trước khi gọi Google | Đăng nhập |
 | `ConfirmSheet` | hộp giữa màn hình, bo 40, rộng tối đa 480: bong bóng "Bạn nói", nội dung, 2 nút (phụ 1 : chính 2) | Tạo, Sửa |
 | `TimeTile` / `UpdateSummary` | ô giờ lớn chạm để chọn ngày giờ / giá trị cũ gạch ngang, giá trị mới cỡ lớn | Tạo / Sửa |

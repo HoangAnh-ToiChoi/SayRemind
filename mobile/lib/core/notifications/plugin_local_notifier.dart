@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'local_notifier.dart';
+import 'status_bar_icon.dart';
 
 // Chữ thông báo có tên lịch: màn khóa có bảo vệ không được hiện ra
 @visibleForTesting
@@ -42,7 +43,7 @@ class PluginLocalNotifier implements LocalNotifier {
 
   Future<void> _init() => _ready ??= _plugin.initialize(
     settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings(statusBarIcon),
     ),
     onDidReceiveNotificationResponse: (response) {
       final payload = response.payload;
