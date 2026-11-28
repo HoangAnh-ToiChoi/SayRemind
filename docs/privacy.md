@@ -10,7 +10,7 @@ SayRemind là ứng dụng Android nhắc hẹn bằng giọng nói và AI.
 
 | Dữ liệu | Lấy từ đâu | Để làm gì |
 |---|---|---|
-| Mã tài khoản Google, email, tên, đường dẫn ảnh đại diện | Google, khi bạn đăng nhập (cập nhật lại mỗi lần đăng nhập) | Nhận ra tài khoản. Bản app hiện tại không hiển thị email, tên, ảnh |
+| Mã tài khoản Google, email, tên, đường dẫn ảnh đại diện | Google, khi bạn đăng nhập (cập nhật lại mỗi lần đăng nhập) | Nhận ra tài khoản. App hiện ảnh (hoặc chữ cái đầu) ở màn danh sách; hiện ảnh, tên, email trong Cài đặt |
 | Lịch nhắc: tiêu đề, ghi chú, giờ nhắc, kiểu lặp, đã xong hay chưa, thời điểm tạo và sửa | Bạn nhập, hoặc bạn xác nhận đề xuất của AI | Chức năng nhắc hẹn |
 | Cài đặt: giờ tóm tắt, bật / tắt tóm tắt, múi giờ | Bạn chọn; múi giờ của máy do app tự gửi | Tính "hôm nay" và hiểu giờ bạn nói |
 | Phiên đăng nhập: mã băm của mã làm mới phiên, thời hạn | Hệ thống | Giữ đăng nhập |
@@ -30,6 +30,7 @@ Nhật ký máy chủ ghi địa chỉ IP, thời điểm, loại yêu cầu, đ
 | Bên | Nhận gì | Khi nào |
 |---|---|---|
 | Google (đăng nhập) | Thao tác đăng nhập qua dịch vụ Google trên máy. Máy chủ dùng thư viện của Google để kiểm tra mã đăng nhập | Khi đăng nhập |
+| Google (máy chủ ảnh đại diện) | Yêu cầu tải ảnh theo đường dẫn Google đã cấp; như mọi yêu cầu mạng, máy chủ ảnh thấy địa chỉ IP và thông tin trình khách. App không gửi mã đăng nhập SayRemind kèm theo | Khi app hiện ảnh đại diện |
 | Supabase (cơ sở dữ liệu) | Dữ liệu trong bảng ở mục 1 | Khi bạn dùng app |
 | Railway (dự kiến dùng để chạy máy chủ) | Máy chủ chạy ở đây nên yêu cầu và nhật ký đi qua hạ tầng của họ | Khi bạn dùng app |
 | Google Gemini (AI), khi bạn nói một câu | Câu chữ bạn nói; ngày giờ hiện tại và múi giờ; tối đa 100 lịch chưa xong gần hiện tại nhất, trong khoảng từ 7 ngày trước tới 31 ngày tới (mã lịch, tiêu đề, giờ, kiểu lặp, lần nhắc kế tiếp) | Mỗi lệnh giọng nói |
@@ -49,7 +50,8 @@ SayRemind không bán dữ liệu của bạn. App không có quảng cáo và k
 - Mã đăng nhập, mã người dùng, cài đặt và một cờ trạng thái dọn dữ liệu, trong kho lưu bảo mật của app.
 - Bản lưu tạm lịch và hàng chờ nút "Xong" bấm lúc mất mạng.
 - Báo thức và thông báo đã hẹn, có chứa tiêu đề (báo thức chứa cả ghi chú).
-- Một cờ cho biết bạn đã xem hướng dẫn quyền.
+- Email, tên và đường dẫn ảnh đại diện (chỉ nhận địa chỉ https), trong kho lưu bảo mật của app, để hiện lại cả khi mất mạng. Bị xóa khi đăng xuất, xóa tài khoản hoặc đổi người dùng; hết phiên thì vẫn còn. App không ghi file ảnh xuống máy, ảnh chỉ nằm tạm trong bộ nhớ khi app đang chạy.
+- Hai cờ cho biết bạn đã xem hướng dẫn quyền và hướng dẫn cách dùng.
 
 App được cấu hình để không đưa dữ liệu này vào sao lưu của Android.
 
