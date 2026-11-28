@@ -29,6 +29,7 @@ Tài liệu lệch code thì **code là đúng**.
 ### 0.2 KHÔNG LÀM (v1) — gặp thì dừng, ghi vào `docs/backlog.md`
 
 - iOS, web, desktop. Giao diện đa ngôn ngữ.
+  - Ghi chú: web chỉ dùng cho bản xem thử trong `mobile/preview/` để test giao diện (người dùng yêu cầu 2026-11-28); không phát hành web, không đưa code web vào `lib/`. Plugin native phải nằm sau interface trong `lib/core/` hoặc `lib/services/`, cấp qua Riverpod, để preview và test thay bằng fake.
 - Lặp tùy biến ("thứ 2 và thứ 4"), nhắc trước N phút, nhiều báo thức cho một lịch.
 - Tạo / sửa lịch khi mất mạng (chỉ Xong và Hoãn chạy offline).
 - Đồng bộ Google Calendar, chia sẻ lịch, nhóm, bạn bè.
