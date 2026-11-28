@@ -101,7 +101,7 @@ cd backend && npm run test:aiPrompts           # chạy tay: 20 câu qua Gemini 
 | Supabase thật, migration `001_init.sql` | **Chưa chạy** |
 | Đăng nhập Google thật | **Chưa chạy** |
 | Deploy Railway | **Chưa chạy** |
-| Build APK | **Chưa chạy** (không có Android SDK) |
+| Build APK debug | Đã build được. **Chưa cài, chưa chạy** trên máy hay emulator |
 | Máy Android: báo thức, quyền, màn khóa, thông báo, micro, đọc to, khởi động lại máy, khóa receiver | **Chưa thử** |
 | Semgrep, Gitleaks, OSV-Scanner | **Không cài, không chạy** |
 
