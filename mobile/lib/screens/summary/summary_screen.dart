@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../constants/routes.dart';
 import '../../core/clock/clock_providers.dart';
 import '../../core/timezone/device_timezone.dart';
+import '../../core/widgets/home_back_button.dart';
 import '../../core/widgets/mic_button.dart';
 import '../../core/widgets/skeleton_card.dart';
 import '../../core/widgets/status_banner.dart';
@@ -25,7 +26,10 @@ class SummaryScreen extends ConsumerWidget {
     SummaryNotifier notifier() => ref.read(summaryProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tóm tắt buổi sáng')),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: const Text('Tóm tắt buổi sáng'),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(

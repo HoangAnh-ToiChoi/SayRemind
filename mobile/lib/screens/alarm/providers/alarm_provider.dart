@@ -48,7 +48,9 @@ class AlarmNotifier extends AsyncNotifier<ScheduledAlarm?> {
     _speaking?.cancel();
     final complete = ref.read(completeReminderProvider);
     // Hết phiên vẫn đặt lần lặp kế tiếp; đăng xuất hẳn thì đã không còn chuông
-    await ref.read(alarmSchedulerProvider).finish(alarm);
+    final kept = await ref.read(alarmSchedulerProvider).finish(alarm);
+    // Đã bị hủy thì lịch có thể không còn là của người đang dùng máy
+    if (!kept) return;
     final isRealOneTime =
         alarm.repeat == Repeat.none && alarm.reminderId != testAlarmReminderId;
     // Không chờ mạng: chuông đã tắt là rời màn được

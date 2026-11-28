@@ -7,24 +7,29 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'local_notifier.dart';
 
-const _missedDetails = NotificationDetails(
+// Chữ thông báo có tên lịch: màn khóa có bảo vệ không được hiện ra
+@visibleForTesting
+const missedDetails = NotificationDetails(
   android: AndroidNotificationDetails(
     'missed_reminders',
     'Lỡ hẹn',
     channelDescription: 'Báo những lịch đã qua giờ mà chưa kêu',
     importance: Importance.high,
     priority: Priority.high,
+    visibility: NotificationVisibility.private,
   ),
 );
 
 const _exactDenied = 'exact_alarms_not_permitted';
 
 // Chữ dài (danh sách việc) phải mở rộng được trên thông báo
-NotificationDetails _summaryDetails(String body) => NotificationDetails(
+@visibleForTesting
+NotificationDetails summaryDetails(String body) => NotificationDetails(
   android: AndroidNotificationDetails(
     'morning_summary',
     'Tóm tắt buổi sáng',
     channelDescription: 'Danh sách việc trong ngày',
+    visibility: NotificationVisibility.private,
     styleInformation: BigTextStyleInformation(body),
   ),
 );
@@ -55,7 +60,7 @@ class PluginLocalNotifier implements LocalNotifier {
       id: id,
       title: title,
       body: body,
-      notificationDetails: _missedDetails,
+      notificationDetails: missedDetails,
     ),
   );
 
@@ -74,7 +79,7 @@ class PluginLocalNotifier implements LocalNotifier {
       payload: payload,
       // Mốc UTC: giờ địa phương đã được đổi sẵn khi lập kế hoạch
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-      notificationDetails: _summaryDetails(body),
+      notificationDetails: summaryDetails(body),
       androidScheduleMode: mode,
     );
     try {

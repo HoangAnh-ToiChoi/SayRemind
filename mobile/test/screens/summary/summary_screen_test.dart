@@ -8,6 +8,7 @@ import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/notifications/summary_notification_scheduler.dart';
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
+import 'package:sayremind/screens/reminders/reminders_screen.dart';
 import 'package:sayremind/screens/summary/summary_screen.dart';
 import 'package:sayremind/screens/voice/voice_screen.dart';
 import 'package:sayremind/services/ai_service.dart';
@@ -181,6 +182,54 @@ void main() {
     container.read(routerProvider).pop();
     await tester.pumpAndSettle();
     expect(find.byType(SummaryScreen), findsNothing);
+  });
+
+  testWidgets('chạm thông báo khi đang xem tóm tắt thì tải lại', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpAndSettle();
+    ai.daily = const DailySummary(text: 'Bản mới.');
+
+    notifier.tap(summaryPayload);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bản mới.'), findsOneWidget);
+    expect(speaker.spoken.last, 'Bản mới.');
+    expect(find.byType(SummaryScreen, skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('tóm tắt đang nằm dưới màn khác: quay về nó, tải lại, không '
+      'chồng thêm', (tester) async {
+    final container = await open(tester);
+    await tester.pumpAndSettle();
+    unawaited(container.read(routerProvider).push(Routes.settings));
+    await tester.pumpAndSettle();
+    unawaited(container.read(routerProvider).push(Routes.alarmCheck));
+    await tester.pumpAndSettle();
+    ai.daily = const DailySummary(text: 'Bản mới.');
+
+    notifier.tap(summaryPayload);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bản mới.'), findsOneWidget);
+    expect(find.byType(SummaryScreen, skipOffstage: false), findsOneWidget);
+    container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(SummaryScreen, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('mở thẳng không có màn phía sau: nút quay lại về trang chủ', (
+    tester,
+  ) async {
+    final container = await open(tester, push: false);
+    container.read(routerProvider).go(Routes.summary);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Về trang chủ'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RemindersScreen), findsOneWidget);
   });
 
   testWidgets('chưa đăng nhập hoặc thông báo lạ: không mở tóm tắt', (

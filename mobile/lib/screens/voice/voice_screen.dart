@@ -29,8 +29,19 @@ class VoiceScreen extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // Màn khác đè lên (chạm thông báo) thì không được nghe tiếp. Đang đóng màn
+  // thì route không còn active: để nguyên cho hết chuyển động
+  void _pauseWhenCovered(BuildContext context, WidgetRef ref) {
+    if (ModalRoute.isCurrentOf(context) ?? true) return;
+    if (!(ModalRoute.of(context)?.isActive ?? false)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) ref.read(voiceProvider.notifier).pause();
+    });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    _pauseWhenCovered(context, ref);
     ref.listen(voiceProvider, (_, next) {
       // Form tay thế chỗ màn này: bấm quay lại là về danh sách
       if (next is VoiceFallback) {

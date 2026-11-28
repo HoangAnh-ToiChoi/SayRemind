@@ -8,6 +8,8 @@ import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
 import 'package:sayremind/screens/alarm_check/alarm_check_screen.dart';
+import 'package:sayremind/screens/reminders/reminders_screen.dart';
+import 'package:sayremind/screens/settings/constants/privacy.dart';
 import 'package:sayremind/services/api_exception.dart';
 
 import '../../../preview/fake_local_notifier.dart';
@@ -47,6 +49,36 @@ void main() {
   }
 
   Finder toggle() => find.byType(Switch);
+
+  test('quyền riêng tư nói cả âm thanh khi nhận giọng nói', () {
+    expect(
+      privacyPoints.where(
+        (line) =>
+            line.contains('âm thanh') && line.contains('Nhận dạng giọng nói'),
+      ),
+      hasLength(1),
+    );
+  });
+
+  for (final route in [Routes.settings, Routes.alarmCheck]) {
+    testWidgets('mở thẳng $route: có nút về trang chủ', (tester) async {
+      final container = await open(tester);
+      container.read(routerProvider).go(route);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Về trang chủ'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('mở bằng push thì giữ nút quay lại thường', (tester) async {
+    await open(tester);
+
+    expect(find.byTooltip('Về trang chủ'), findsNothing);
+    expect(find.byType(BackButton), findsOneWidget);
+  });
 
   testWidgets('có dữ liệu: giờ nhắc, công tắc đang bật', (tester) async {
     service.value = sampleUserSettings.copyWith(summaryHour: 6);

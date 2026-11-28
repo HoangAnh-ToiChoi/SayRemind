@@ -80,7 +80,8 @@ void main() {
   test('snooze đặt lại sau 10 phút', () async {
     final reminder = reminderAt('a', Duration.zero);
     final alarm = alarmOf(reminder, 1, Duration.zero);
-    final scheduler = build();
+    final scheduler = build([alarm]);
+    gateway.ringing.add(1);
 
     await scheduler.snooze(alarm);
 
@@ -90,7 +91,8 @@ void main() {
 
   test('đồng bộ giữ lần Hoãn, đổi giờ lịch thì bỏ lần Hoãn', () async {
     final reminder = reminderAt('a', const Duration(minutes: -3));
-    final scheduler = build();
+    final scheduler = build([alarmOf(reminder, 1, Duration.zero)]);
+    gateway.ringing.add(1);
     await scheduler.snooze(alarmOf(reminder, 1, Duration.zero));
 
     await scheduler.syncAll([reminder]);
@@ -190,6 +192,39 @@ void main() {
     await Future.wait([sync, cancel]);
 
     expect(gateway.alarms, isEmpty);
+  });
+
+  // Chuông kêu chen vào lúc đang đăng xuất: màn còn nút sau khi máy đã xóa
+  for (final action in ['snooze', 'finish']) {
+    test('đã hủy hết thì $action trên chuông cũ không đặt lại', () async {
+      final daily = reminderAt('a', Duration.zero, repeat: Repeat.daily);
+      final alarm = alarmOf(daily, 1, Duration.zero);
+      final scheduler = build([alarm]);
+      gateway.ringing.add(1);
+      await scheduler.start();
+
+      // Xếp hàng trước khi cancelAll chạy xong: vẫn phải thấy là đã hủy
+      final cancel = scheduler.cancelAll();
+      if (action == 'snooze') {
+        expect(await scheduler.snooze(alarm), isNull);
+      } else {
+        expect(await scheduler.finish(alarm), isFalse);
+      }
+      await cancel;
+
+      expect(gateway.alarms, isEmpty);
+      expect(gateway.calls.where((call) => call.startsWith('set')), isEmpty);
+    });
+  }
+
+  test('chuông đang kêu còn trên máy thì Hoãn đặt lại được', () async {
+    final alarm = alarmOf(reminderAt('a', Duration.zero), 1, Duration.zero);
+    final scheduler = build([alarm]);
+    gateway.ringing.add(1);
+
+    expect(await scheduler.snooze(alarm), isNotNull);
+
+    expect(gateway.calls, ['stop 1', 'set 1']);
   });
 
   test('payload đọc lại đủ trường; payload lạ thì bỏ', () {

@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../alarm/alarm_providers.dart';
 import '../auth_storage/auth_providers.dart';
+import '../auth_storage/auth_storage.dart';
 import '../local_db/local_db_providers.dart';
 import '../notifications/notification_providers.dart';
 import '../settings/settings_providers.dart';
@@ -35,7 +37,23 @@ final localDataWiperProvider = Provider<Future<void> Function()>((ref) {
       attempt(summary.cancel()),
       attempt(settings.clear()),
     ]);
-    // Xóa chủ sau cùng: tắt app giữa chừng thì lần sau vẫn biết còn dữ liệu
+    // Xóa chủ và cờ sau cùng: tắt app giữa chừng thì lần sau vẫn biết còn dữ
+    // liệu và xóa nốt
     await attempt(storage.clearOwner());
+    await attempt(storage.savePending(PendingCleanup.none));
   };
+});
+
+/// Lúc mở app: làm nốt việc xóa còn dang dở. Trả true khi vừa phải xóa.
+final startupWipeProvider = FutureProvider<bool>((ref) async {
+  final storage = ref.read(authStorageProvider);
+  final wipe = ref.read(localDataWiperProvider);
+  try {
+    if (await storage.readPending() != PendingCleanup.wipe) return false;
+  } on PlatformException catch (error) {
+    debugPrint('Không đọc được cờ xóa: ${error.code}');
+    return false;
+  }
+  await wipe();
+  return true;
 });

@@ -130,6 +130,22 @@ void main() {
     expect(find.text('Chưa có lịch nào'), findsOneWidget);
   });
 
+  testWidgets('hộp xóa tay của lịch lặp nói mọi lần sau cũng mất', (
+    tester,
+  ) async {
+    final service = FakeReminderService([
+      reminderAt('a', const Duration(hours: 2), repeat: Repeat.weekly),
+    ]);
+    await pumpApp(tester, testContainer(service: service));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(Dismissible), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Lặp lại: Hằng tuần'), findsOneWidget);
+    expect(find.textContaining('mọi lần nhắc sau này'), findsOneWidget);
+  });
+
   testWidgets('xóa lỗi mạng: thẻ ở lại, báo kèm thử lại', (tester) async {
     final service = FakeReminderService([dentist]);
     await pumpApp(tester, testContainer(service: service));

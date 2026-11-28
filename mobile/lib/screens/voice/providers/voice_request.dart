@@ -24,6 +24,13 @@ Future<VoiceState?> requestProposal(
     final id = targetId(proposal);
     final target = id == null ? null : await _lookUp(ref, id);
     if (!isCurrent()) return null;
+    // Chưa tải lại được thì không dám nói là không tìm thấy
+    final syncError = id == null || target != null ? null : _syncError(ref);
+    if (syncError != null) {
+      return syncError.statusCode == 401
+          ? _failed(heard, syncError)
+          : VoiceProposal(heard, AnswerCard(syncError.message));
+    }
     return VoiceProposal(heard, toVoiceCard(proposal, find: (_) => target));
   } on ApiException catch (error) {
     return isCurrent() ? _failed(heard, error) : null;
@@ -36,6 +43,12 @@ Future<VoiceState?> requestProposal(
 VoiceState _failed(String heard, ApiException error) => error.statusCode == 401
     ? VoiceProblem(VoiceIssue.sessionExpired, heard: heard)
     : VoiceFallback(fallbackEntry(heard, error));
+
+ApiException? _syncError(Ref ref) {
+  final list = ref.read(remindersProvider);
+  final error = list.value?.syncError ?? list.error;
+  return error is ApiException ? error : null;
+}
 
 /// Chưa thấy thì tải lại một lần: lịch có thể vừa tạo ở nơi khác.
 Future<Reminder?> _lookUp(Ref ref, String id) async {

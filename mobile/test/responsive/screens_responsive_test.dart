@@ -178,7 +178,12 @@ void main() {
     await open(tester);
     final context = tester.element(find.byType(Scaffold).first);
     unawaited(
-      confirmDeleteReminder(context, title: longTitle, when: 'T7 28/11, 13:00'),
+      confirmDeleteReminder(
+        context,
+        title: longTitle,
+        when: 'T7 28/11, 13:00',
+        repeat: Repeat.monthly,
+      ),
     );
     await tester.pumpAndSettle();
 

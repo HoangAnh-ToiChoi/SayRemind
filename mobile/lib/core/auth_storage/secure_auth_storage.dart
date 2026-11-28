@@ -9,6 +9,7 @@ class SecureAuthStorage implements AuthStorage {
 
   static const storageKey = 'auth_tokens';
   static const ownerKey = 'data_owner';
+  static const pendingKey = 'pending_cleanup';
 
   final FlutterSecureStorage _storage;
 
@@ -40,6 +41,17 @@ class SecureAuthStorage implements AuthStorage {
 
   @override
   Future<void> clearOwner() => _storage.delete(key: ownerKey);
+
+  @override
+  Future<PendingCleanup> readPending() async {
+    final raw = await _storage.read(key: pendingKey);
+    return PendingCleanup.values.asNameMap()[raw] ?? PendingCleanup.none;
+  }
+
+  @override
+  Future<void> savePending(PendingCleanup value) => value == PendingCleanup.none
+      ? _storage.delete(key: pendingKey)
+      : _storage.write(key: pendingKey, value: value.name);
 
   /// Dữ liệu hỏng coi như chưa đăng nhập: đăng nhập lại sẽ ghi đè.
   AuthTokens? _decode(String raw) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
+import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/core/widgets/delete_confirm_dialog.dart';
 import 'package:sayremind/core/widgets/skeleton_card.dart';
 import 'package:sayremind/router.dart';
@@ -281,6 +282,7 @@ void main() {
               'mạng của phòng trọ vào cuối tuần này',
           title: longTitle,
           when: 'T7 28/11, 13:00',
+          repeat: Repeat.monthly,
           onKeep: () {},
           onDelete: () {},
         ),

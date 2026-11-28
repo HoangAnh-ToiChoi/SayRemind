@@ -141,6 +141,7 @@ Bắt buộc trên máy thật trước mỗi bản phát hành, ít nhất mộ
 - [ ] Bật máy bay rồi bấm Xong: mở mạng, kéo làm mới, server nhận done.
 - [ ] Khởi động lại máy trước giờ hẹn (không mở app): vẫn kêu.
 - [ ] Khởi động lại máy, bật lên trễ không quá 15 phút so với giờ hẹn: vẫn kêu.
+- [ ] Bật tóm tắt sáng, tắt máy nhiều ngày qua vài giờ tóm tắt, bật lại (không mở app): thông báo tóm tắt cũ của các ngày đã qua không bắn dồn một lượt.
 - [ ] Đổi múi giờ máy sau khi đã đặt lịch, mở lại app, thoát ra: chuông vẫn kêu đúng mốc giờ cũ.
 - [ ] Android 13 trở lên: màn "Kiểm tra báo thức" hiện "Báo thức đúng giờ" là đã bật.
 - [ ] Tắt máy qua giờ hẹn hơn 15 phút, bật lại, mở app: có thông báo "Bạn đã lỡ: …", không kêu chuông.

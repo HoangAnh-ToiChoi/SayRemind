@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/home_back_button.dart';
 import '../../core/widgets/section_title.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/account_section.dart';
@@ -14,7 +15,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Chỉ phần tóm tắt cần server: lỗi mạng vẫn đăng xuất, kiểm tra được
     return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: const Text('Cài đặt'),
+      ),
       body: const SafeArea(
         top: false,
         child: SingleChildScrollView(

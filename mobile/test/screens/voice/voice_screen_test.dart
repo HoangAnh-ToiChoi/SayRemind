@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
@@ -240,6 +242,60 @@ void main() {
     expect(find.bySemanticsLabel('Giờ 09:00'), findsOneWidget);
     final save = find.widgetWithText(FilledButton, 'Lưu thay đổi');
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
+  });
+
+  testWidgets('màn khác đè lên lúc đang nghe thì tắt micro', (tester) async {
+    await open(tester);
+    expect(speech.listening.value, isTrue);
+
+    unawaited(
+      GoRouter.of(tester.element(find.byType(VoiceScreen)))
+          .push(Routes.summary),
+    );
+    await tester.pumpAndSettle();
+
+    expect(speech.listening.value, isFalse);
+    speech.say('x');
+    await tester.pumpAndSettle();
+    expect(ai.sent, isEmpty);
+  });
+
+  testWidgets('đóng màn lúc đang nghe: không chớp sang màn không nghe được', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Đang nghe…'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('thẻ xóa lịch lặp: ghi kiểu lặp và mọi lần sau cũng mất', (
+    tester,
+  ) async {
+    service = FakeReminderService([
+      reminderAt('a', const Duration(days: 1), repeat: Repeat.daily),
+    ]);
+    ai.proposal = deleteProposal('a');
+    await open(tester);
+    await say(tester);
+
+    expect(find.textContaining('Lặp lại: Hằng ngày'), findsOneWidget);
+    expect(find.textContaining('mọi lần nhắc sau này'), findsOneWidget);
+  });
+
+  testWidgets('thẻ xóa lịch một lần: ghi Một lần, không nói về lần sau', (
+    tester,
+  ) async {
+    ai.proposal = deleteProposal('a');
+    await open(tester);
+    await say(tester);
+
+    expect(find.textContaining('Lặp lại: Một lần'), findsOneWidget);
+    expect(find.textContaining('mọi lần nhắc sau này'), findsNothing);
   });
 
   testWidgets('thẻ xóa: hỏi lại kèm tên + giờ, Giữ lại thì thôi', (

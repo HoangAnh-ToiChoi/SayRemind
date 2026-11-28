@@ -31,4 +31,12 @@ class MemoryAuthStorage implements AuthStorage {
 
   @override
   Future<void> clearOwner() async => _owner = null;
+
+  PendingCleanup pending = PendingCleanup.none;
+
+  @override
+  Future<PendingCleanup> readPending() async => pending;
+
+  @override
+  Future<void> savePending(PendingCleanup value) async => pending = value;
 }

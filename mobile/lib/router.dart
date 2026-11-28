@@ -18,6 +18,7 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
 import 'screens/settings/settings_screen.dart';
+import 'screens/summary/providers/summary_provider.dart';
 import 'screens/summary/summary_screen.dart';
 import 'screens/voice/voice_screen.dart';
 
@@ -128,12 +129,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (disposed || ref.read(authStatusProvider) != AuthStatus.signedIn) {
           return;
         }
-        final path = router.state.uri.path;
-        // Không chen ngang chuông đang kêu, không chồng hai màn tóm tắt
-        if (path == Routes.summary || path.startsWith(Routes.alarmPrefix)) {
+        // Không chen ngang chuông đang kêu
+        if (router.state.uri.path.startsWith(Routes.alarmPrefix)) return;
+        final opened = router.routerDelegate.currentConfiguration.matches.any(
+          (match) => match.matchedLocation == Routes.summary,
+        );
+        if (!opened) {
+          unawaited(router.push(Routes.summary));
           return;
         }
-        unawaited(router.push(Routes.summary));
+        // Không chồng hai màn tóm tắt: quay về màn đã có rồi tải bản mới,
+        // vì nó có thể là của hôm trước
+        while (router.state.uri.path != Routes.summary && router.canPop()) {
+          router.pop();
+        }
+        ref.invalidate(summaryProvider);
       })
       ..ensureVisualUpdate();
   }

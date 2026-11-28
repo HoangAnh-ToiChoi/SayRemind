@@ -5,6 +5,7 @@ import '../../core/permissions/app_permission.dart';
 import '../../core/permissions/permission_content.dart';
 import '../../core/permissions/permissions_provider.dart';
 import '../../core/permissions/request_permission.dart';
+import '../../core/widgets/home_back_button.dart';
 import '../../core/widgets/permissions_error.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/permission_row.dart';
@@ -20,7 +21,10 @@ class AlarmCheckScreen extends ConsumerWidget {
     final granted = permissions.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kiểm tra báo thức')),
+      appBar: AppBar(
+        leading: homeBackButton(context),
+        title: const Text('Kiểm tra báo thức'),
+      ),
       bottomNavigationBar: const TestAlarmButton(),
       body: ListView(
         padding: const EdgeInsets.all(AppSizes.screenPadding),

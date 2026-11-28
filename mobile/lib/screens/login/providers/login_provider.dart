@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth_storage/auth_providers.dart';
+import '../../../core/auth_storage/auth_storage.dart';
 import '../../../core/google_auth/google_auth_providers.dart';
 import '../../../core/session/local_data_wiper.dart';
 import '../../../services/auth_service.dart';
@@ -31,7 +32,12 @@ class LoginNotifier extends AsyncNotifier<void> {
       final login = await service.loginWithGoogle(idToken);
       // Dữ liệu trên máy của người khác, hoặc không rõ của ai: xóa trước khi
       // vào phiên mới. Đúng chủ thì giữ để gửi tiếp hàng chờ
-      if (await storage.readOwner() != login.userId) await wipe();
+      if (await storage.readOwner() != login.userId ||
+          await storage.readPending() == PendingCleanup.wipe) {
+        await wipe();
+      }
+      // Vào phiên mới được nghĩa là lần xóa tài khoản trước đó không thành
+      await storage.savePending(PendingCleanup.none);
       await storage.saveOwner(login.userId);
       await storage.save(login.tokens);
       // Router thấy đã đăng nhập thì tự chuyển về Routes.home

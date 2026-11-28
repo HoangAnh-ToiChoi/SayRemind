@@ -64,6 +64,7 @@ class _DeleteCardViewState extends ConsumerState<DeleteCardView> {
         heard: widget.heard,
         title: widget.reminder.title,
         when: _when(),
+        repeat: widget.reminder.repeat,
         busy: busy,
         error: form.submitError,
         onKeep: widget.onKeep,

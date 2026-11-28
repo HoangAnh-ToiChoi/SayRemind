@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import '../core/auth_storage/auth_storage.dart';
@@ -23,7 +25,9 @@ class TokenRefreshInterceptor extends Interceptor {
   });
 
   final AuthStorage storage;
-  final void Function() onSignedOut;
+
+  /// Được chờ: trạng thái phải đổi xong trước khi lỗi tới nơi gọi.
+  final FutureOr<void> Function() onSignedOut;
 
   /// Dio chính, dùng để gửi lại request.
   final Dio client;
@@ -100,7 +104,7 @@ class TokenRefreshInterceptor extends Interceptor {
     }
     final latest = await storage.read();
     if (latest == null) {
-      onSignedOut();
+      await onSignedOut();
       return false;
     }
     // Khác phiên thì bỏ: không chạy lệnh của tài khoản cũ bằng tài khoản mới
@@ -141,13 +145,13 @@ class TokenRefreshInterceptor extends Interceptor {
     // Phản hồi trễ của phiên cũ không được đăng xuất phiên mới
     if (tokens != null && sentHeader != _bearer(tokens.accessToken)) return;
     await storage.clear();
-    onSignedOut();
+    await onSignedOut();
   }
 
   Future<void> _endSession(AuthTokens used) async {
     if (!await _isCurrent(used)) return;
     await storage.clear();
-    onSignedOut();
+    await onSignedOut();
   }
 
   Future<bool> _isCurrent(AuthTokens used) async {

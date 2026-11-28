@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,8 +21,7 @@ const _receiveTimeout = Duration(seconds: 30);
 final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(
     storage: ref.watch(authStorageProvider),
-    onSignedOut: () =>
-        ref.read(authStatusProvider.notifier).markSessionExpired(),
+    onSignedOut: ref.watch(deadSessionProvider),
   ),
 );
 
@@ -28,7 +29,7 @@ final apiClientProvider = Provider<ApiClient>(
 class ApiClient {
   ApiClient({
     required AuthStorage storage,
-    required void Function() onSignedOut,
+    required FutureOr<void> Function() onSignedOut,
     String baseUrl = apiBaseUrl,
     HttpClientAdapter? adapter,
   }) : _dio = _createDio(baseUrl, adapter) {

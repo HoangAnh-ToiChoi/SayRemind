@@ -5,6 +5,18 @@ class AuthTokens {
   final String refreshToken;
 }
 
+/// Việc dọn máy còn dang dở, cất lại để tắt app giữa chừng vẫn làm nốt.
+enum PendingCleanup {
+  none,
+
+  /// Đã gửi lệnh xóa tài khoản mà chưa biết server xóa chưa: phiên chết lúc
+  /// này thì coi như đã xóa.
+  deleteAttempt,
+
+  /// Phải xóa dữ liệu trên máy.
+  wipe,
+}
+
 /// Nơi cất cặp token. Là interface để test thay bằng bản trong bộ nhớ.
 abstract interface class AuthStorage {
   Future<AuthTokens?> read();
@@ -17,4 +29,7 @@ abstract interface class AuthStorage {
   Future<String?> readOwner();
   Future<void> saveOwner(String userId);
   Future<void> clearOwner();
+
+  Future<PendingCleanup> readPending();
+  Future<void> savePending(PendingCleanup value);
 }

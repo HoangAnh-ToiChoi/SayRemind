@@ -24,6 +24,7 @@ Future<void> deleteReminderWithConfirm(
     context,
     title: entry.reminder.title,
     when: fullDateTimeLabel(entry.wall),
+    repeat: entry.reminder.repeat,
   );
   if (confirmed) {
     await _run(messenger, () => notifier.remove(entry.reminder.id));
