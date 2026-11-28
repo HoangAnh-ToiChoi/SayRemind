@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth_storage/auth_providers.dart';
 import '../../../core/auth_storage/auth_storage.dart';
+import '../../../core/clock/clock_providers.dart';
 import '../../../core/google_auth/google_auth_providers.dart';
 import '../../../core/local_db/local_db_providers.dart';
 import '../../../services/api_exception.dart';
@@ -38,14 +39,20 @@ class AccountActions {
   /// Trả câu lỗi khi server chưa xóa được; khi đó máy giữ nguyên mọi thứ.
   Future<String?> deleteAccount() async {
     // Server có thể xóa xong mà câu trả lời bị mất
-    await _savePending(PendingCleanup.deleteAttempt);
+    final attemptAt = _ref.read(clockProvider)();
+    await _savePending(PendingCleanup.deleteAttempt, at: attemptAt);
     try {
       await _ref.read(authServiceProvider).deleteAccount();
     } on ApiException catch (error) {
-      // Server trả lời lỗi khác 401 là chắc chưa xóa. Còn lại giữ cờ chờ
+      // 401: phiên đã được xử lý ở deadSessionProvider
       final status = error.statusCode;
-      if (status != null && status != 401) {
-        await _savePending(PendingCleanup.none);
+      if (status != 401) {
+        // Server trả lời lỗi khác là chắc chưa xóa. Không có trả lời thì chưa
+        // biết: ghi lại cờ, vì refresh giữa chừng có thể đã bỏ nó
+        await _savePending(
+          status == null ? PendingCleanup.deleteAttempt : PendingCleanup.none,
+          at: attemptAt,
+        );
       }
       return error.message;
     }
@@ -64,8 +71,8 @@ class AccountActions {
     await _attempt(google.signOut);
   }
 
-  Future<void> _savePending(PendingCleanup value) =>
-      _attempt(() => _ref.read(authStorageProvider).savePending(value));
+  Future<void> _savePending(PendingCleanup value, {DateTime? at}) =>
+      _attempt(() => _ref.read(authStorageProvider).savePending(value, at: at));
 
   Future<void> _attempt(Future<void> Function() task) async {
     try {

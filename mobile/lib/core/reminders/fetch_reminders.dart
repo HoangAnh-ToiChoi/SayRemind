@@ -9,12 +9,16 @@ Future<List<Reminder>> fetchReminders(
   ReminderService service,
   ReminderCache cache,
   int generation,
-  int Function() changes,
-) async {
+  int Function() changes, {
+  required Future<void> Function() onAccountAlive,
+}) async {
   await sendPendingDone(service, cache, generation);
   while (true) {
     final before = changes();
     final listed = await service.list();
+    // Danh sách rỗng không chứng minh gì: access token còn hạn của tài khoản
+    // đã xóa vẫn có thể được trả về rỗng
+    if (listed.isNotEmpty) await onAccountAlive();
     if (before != changes()) continue;
     // Lịch còn trong hàng chờ thì người dùng đã bấm Xong rồi
     final pending = (await cache.pendingDone()).toSet();

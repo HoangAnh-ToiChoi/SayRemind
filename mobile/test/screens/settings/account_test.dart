@@ -255,9 +255,10 @@ void main() {
       await expectWiped(tester);
     });
 
-    testWidgets('phiên chết giữa lúc xóa: về đăng nhập nhưng không xóa máy', (
-      tester,
-    ) async {
+    // Chỉ kiểm phần màn Cài đặt: lỗi 401 tự nó không xóa gì. Quyết định xóa
+    // khi refresh bị từ chối nằm ở deadSessionProvider (pending_cleanup_test)
+    testWidgets('lệnh xóa trả 401 và trạng thái chỉ bị đánh dấu hết phiên: '
+        'màn Cài đặt không tự xóa máy', (tester) async {
       final container = await open(tester);
       auth.failure = const ApiException(
         message: 'Hết phiên',

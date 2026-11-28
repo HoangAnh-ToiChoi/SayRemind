@@ -31,9 +31,18 @@ class FakeAuthStorage implements AuthStorage {
 
   PendingCleanup pending = PendingCleanup.none;
 
+  DateTime? attemptAt;
+
   @override
   Future<PendingCleanup> readPending() async => pending;
 
   @override
-  Future<void> savePending(PendingCleanup value) async => pending = value;
+  Future<DateTime?> readAttemptAt() async =>
+      pending == PendingCleanup.deleteAttempt ? attemptAt : null;
+
+  @override
+  Future<void> savePending(PendingCleanup value, {DateTime? at}) async {
+    pending = value;
+    attemptAt = at;
+  }
 }

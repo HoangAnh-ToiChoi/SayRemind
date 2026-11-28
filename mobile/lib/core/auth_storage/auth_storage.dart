@@ -1,3 +1,31 @@
+import 'package:flutter/foundation.dart';
+
+/// Cờ chờ xóa chỉ có giá trị chừng này. Lâu hơn thì hết phiên là chuyện thường,
+/// xóa máy lúc đó sẽ hủy hết báo thức mà người dùng không hay.
+const deleteAttemptLifetime = Duration(hours: 24);
+
+/// Cờ còn hiệu lực lúc [now]. Cờ chờ xóa quá hạn hoặc không rõ giờ coi như
+/// không có.
+Future<PendingCleanup> activePending(AuthStorage storage, DateTime now) async {
+  final pending = await storage.readPending();
+  if (pending != PendingCleanup.deleteAttempt) return pending;
+  final at = await storage.readAttemptAt();
+  final recent =
+      at != null && now.difference(at).abs() <= deleteAttemptLifetime;
+  return recent ? pending : PendingCleanup.none;
+}
+
+/// Tài khoản vừa chứng tỏ là còn: bỏ cờ chờ xóa. Không đụng cờ xóa.
+Future<void> forgetDeleteAttempt(AuthStorage storage) async {
+  try {
+    if (await storage.readPending() != PendingCleanup.deleteAttempt) return;
+    await storage.savePending(PendingCleanup.none);
+  } on Exception catch (error) {
+    // Việc đang làm (refresh, tải lịch) vẫn phải thành công
+    debugPrint('Không bỏ được cờ chờ xóa: ${error.runtimeType}');
+  }
+}
+
 class AuthTokens {
   const AuthTokens({required this.accessToken, required this.refreshToken});
 
@@ -31,5 +59,11 @@ abstract interface class AuthStorage {
   Future<void> clearOwner();
 
   Future<PendingCleanup> readPending();
-  Future<void> savePending(PendingCleanup value);
+
+  /// Giờ gửi lệnh xóa tài khoản; null nếu cờ không phải [PendingCleanup.deleteAttempt]
+  /// hoặc không rõ giờ.
+  Future<DateTime?> readAttemptAt();
+
+  /// [at] chỉ cất cùng [PendingCleanup.deleteAttempt].
+  Future<void> savePending(PendingCleanup value, {DateTime? at});
 }

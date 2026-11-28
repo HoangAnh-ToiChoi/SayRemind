@@ -42,16 +42,35 @@ class SecureAuthStorage implements AuthStorage {
   @override
   Future<void> clearOwner() => _storage.delete(key: ownerKey);
 
+  // Cờ và giờ nằm chung một giá trị "tên@mili giây" để không bao giờ lệch nhau
   @override
   Future<PendingCleanup> readPending() async {
-    final raw = await _storage.read(key: pendingKey);
-    return PendingCleanup.values.asNameMap()[raw] ?? PendingCleanup.none;
+    final name = (await _readPendingParts()).first;
+    return PendingCleanup.values.asNameMap()[name] ?? PendingCleanup.none;
   }
 
   @override
-  Future<void> savePending(PendingCleanup value) => value == PendingCleanup.none
-      ? _storage.delete(key: pendingKey)
-      : _storage.write(key: pendingKey, value: value.name);
+  Future<DateTime?> readAttemptAt() async {
+    final parts = await _readPendingParts();
+    if (parts.first != PendingCleanup.deleteAttempt.name) return null;
+    final millis = int.tryParse(parts.last);
+    return millis == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
+  }
+
+  @override
+  Future<void> savePending(PendingCleanup value, {DateTime? at}) {
+    if (value == PendingCleanup.none) return _storage.delete(key: pendingKey);
+    final timed = value == PendingCleanup.deleteAttempt && at != null;
+    return _storage.write(
+      key: pendingKey,
+      value: timed ? '${value.name}@${at.millisecondsSinceEpoch}' : value.name,
+    );
+  }
+
+  Future<List<String>> _readPendingParts() async =>
+      (await _storage.read(key: pendingKey) ?? '').split('@');
 
   /// Dữ liệu hỏng coi như chưa đăng nhập: đăng nhập lại sẽ ghi đè.
   AuthTokens? _decode(String raw) {

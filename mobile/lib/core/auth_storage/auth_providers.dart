@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../clock/clock_providers.dart';
 import 'auth_storage.dart';
 import 'secure_auth_storage.dart';
 
@@ -43,7 +44,8 @@ final deadSessionProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     final storage = ref.read(authStorageProvider);
     final auth = ref.read(authStatusProvider.notifier);
-    if (await _readPending(storage) == PendingCleanup.none) {
+    final now = ref.read(clockProvider)();
+    if (await _readPending(storage, now) == PendingCleanup.none) {
       auth.markSessionExpired();
       return;
     }
@@ -56,18 +58,21 @@ final deadSessionProvider = Provider<Future<void> Function()>((ref) {
   };
 });
 
-Future<PendingCleanup> _readPending(AuthStorage storage) async {
+Future<PendingCleanup> _readPending(AuthStorage storage, DateTime now) async {
   try {
-    return await storage.readPending();
+    return await activePending(storage, now);
   } on PlatformException catch (error) {
     debugPrint('Không đọc được cờ xóa: ${error.code}');
     return PendingCleanup.none;
   }
 }
 
-Future<AuthStatus> readInitialAuthStatus(AuthStorage storage) async {
+Future<AuthStatus> readInitialAuthStatus(
+  AuthStorage storage, {
+  DateTime? now,
+}) async {
   try {
-    final pending = await storage.readPending();
+    final pending = await activePending(storage, now ?? DateTime.now().toUtc());
     final tokens = await storage.read();
     // Tắt app trước khi xóa xong. Mất token giữa lúc xóa tài khoản cũng vậy
     if (pending == PendingCleanup.wipe ||
