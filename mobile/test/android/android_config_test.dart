@@ -33,6 +33,12 @@ void main() {
     expect(permission, isNot(contains('maxSdkVersion')));
   });
 
+  test('khai dịch vụ nhận giọng nói để Android 11+ cho app thấy nó', () {
+    final queries = manifest.split('<queries>').last.split('</queries>').first;
+
+    expect(queries, contains('android.speech.RecognitionService'));
+  });
+
   for (final section in ['cloud-backup', 'device-transfer']) {
     test('$section không mang theo token, bản lưu và file', () {
       final rules = read('res/xml/data_extraction_rules.xml');
