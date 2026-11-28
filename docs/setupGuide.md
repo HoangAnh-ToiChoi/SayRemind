@@ -17,10 +17,49 @@ Tạo 2 OAuth client trong Google Cloud Console:
 Backend: đặt `GOOGLE_CLIENT_IDS` = các client ID chấp nhận, cách nhau bằng dấu phẩy (tối thiểu Web client ID; thêm Android client ID nếu muốn chấp nhận cả hai). idToken có audience ngoài danh sách này bị từ chối 401 `GOOGLE_TOKEN_INVALID`.
 
 ## Gemini API key
-Tạo khóa ở Google AI Studio, đặt vào `GEMINI_API_KEY` của backend. Không commit khóa.
+1. Vào Google AI Studio (https://aistudio.google.com/apikey), đăng nhập Google, bấm **Create API key**.
+2. Đặt vào `backend/.env` (máy mình) và biến môi trường Railway: `GEMINI_API_KEY=<khóa>`. Không commit khóa, không đưa khóa vào app.
+3. `GEMINI_MODEL` (tùy chọn): mặc định `gemini-2.5-flash`; đổi biến này nếu muốn model khác hoặc Google ngừng model đó.
+4. Thử prompt: trong `backend/` chạy `npm run test:aiPrompts`. Lệnh gửi 20 câu tiếng Việt trong `scripts/aiPromptCases.json` tới Gemini thật (giờ giả lập cố định, không đụng database), giãn 7 giây mỗi câu nên mất khoảng 3 phút, in ĐÚNG/SAI từng câu kèm lý do. Có tính vào hạn mức của khóa. Model không tất định nên vài câu có thể đổi kết quả giữa các lần chạy.
+
+Nếu mọi câu đều báo `AI_UNAVAILABLE`, đọc dòng lý do đi kèm: khóa sai, model không tồn tại, hết hạn mức, hoặc quá 10 giây. SDK `@google/genai` 3.6.1 mặc định gọi API bản `v1`; nếu Google báo không nhận trường `tools` / `systemInstruction`, đặt thêm `GOOGLE_GENAI_API_VERSION=v1beta` (SDK tự đọc biến này).
 
 ## Railway và biến môi trường
-Tạo service từ `backend/`, đặt biến môi trường (Supabase, JWT secret, Gemini, Google client id) trong Railway; lấy URL HTTPS dán vào cấu hình app.
+
+### Tạo service
+1. Railway → New Project → Deploy from GitHub repo, chọn repo SayRemind và nhánh muốn deploy.
+2. Service → Settings → **Root Directory** = `backend`.
+3. File `backend/railway.json` **không tự đi theo Root Directory**: ở ô Railway Config File điền đường dẫn tính từ gốc repo `/backend/railway.json`.
+4. Kiểm lại trong Settings: Start Command = `node --import ./register.js src/server.js`, Healthcheck Path = `/api/health`. Nếu không nhận từ file thì điền tay hai ô này.
+5. Đặt biến môi trường (bảng dưới) trong tab Variables, rồi deploy.
+6. Settings → Networking → Generate Domain; lấy URL HTTPS dán vào cấu hình app. Mở `https://<tên-miền>/api/health` phải thấy `{"success":true,"data":{"status":"ok"},"message":"OK"}`.
+
+**Lưu ý về `railway.json`:** file khai `builder: RAILPACK`, **chưa deploy thử**. Tài liệu Railway (https://docs.railway.com/reference/config-as-code, xem ngày 2026-11-28) ghi giá trị hợp lệ là `RAILPACK` (mặc định) và `DOCKERFILE`; cũng ghi config-as-code đã bị đánh dấu ngừng dùng, chỉ hỗ trợ service cũ tới 2027-01-01. Nếu Railway báo lỗi hoặc bỏ qua file, cấu hình trong dashboard như bước 4.
+
+### Biến môi trường
+
+Ví dụ đều là giá trị giả. Không commit giá trị thật.
+
+| Tên | Ý nghĩa | Ví dụ giả | Bắt buộc |
+|---|---|---|---|
+| `SUPABASE_URL` | URL project Supabase | `https://abcdxyz.supabase.co` | Có |
+| `SUPABASE_SERVICE_ROLE_KEY` | Khóa service_role (bỏ qua RLS, chỉ để ở backend) | `fake-service-role-key` | Có |
+| `JWT_SECRET` | Chuỗi ngẫu nhiên ký access token, tối thiểu 32 ký tự. Đổi khóa thì access token cũ hết dùng được | `thay-bang-chuoi-ngau-nhien-dai-it-nhat-32-ky-tu` | Có |
+| `GOOGLE_CLIENT_IDS` | Client ID Google được chấp nhận, cách nhau bằng dấu phẩy | `111-web.apps.googleusercontent.com,222-android.apps.googleusercontent.com` | Có |
+| `GEMINI_API_KEY` | Khóa Gemini, dùng cho `/api/ai/*` | `fake-gemini-key` | Có |
+| `RAILPACK_NODE_VERSION` | Ép bản Node khi Railpack build; được ưu tiên hơn `engines` trong `package.json` | `22` | Không |
+| `NODE_ENV` | Môi trường chạy. Không đặt `test` trên server (tắt log) | `production` | Không |
+| `GEMINI_MODEL` | Model Gemini, mặc định `gemini-2.5-flash` | `gemini-2.5-flash` | Không |
+| `GOOGLE_GENAI_API_VERSION` | SDK Gemini tự đọc; chỉ đặt khi gặp lỗi nêu ở mục Gemini | `v1beta` | Không |
+| `CORS_ORIGINS` | Origin web được gọi API, cách nhau bằng dấu phẩy. App Android không cần | `https://web.example.com` | Không |
+| `PORT` | **Railway tự cấp, không tự đặt.** Server đọc biến này; chạy ở máy mình không có thì dùng 5000 | (không đặt) | Không |
+
+- Backend cần Node 22 trở lên (`@supabase/supabase-js`, `google-auth-library`, `@google/genai` đều đòi `>=22`). `package.json` đã khai `engines.node: ">=22"`, Railpack đọc trường này để chọn bản Node (https://railpack.com/languages/node). Chạy ở máy mình cũng dùng Node 22 trở lên.
+- Server không kiểm biến môi trường lúc khởi động và `/api/health` không đụng database: **healthcheck xanh vẫn có thể thiếu biến**. Thiếu biến chỉ lộ ra khi gọi API dùng tới nó. Sau khi deploy, thử đăng nhập, tải danh sách lịch và một lệnh AI.
+
+### Thư mục `shared/`
+`shared/recurrenceCases.json` nằm ngoài `backend/` nên không có trong bản deploy khi Root Directory = `backend`. Không ảnh hưởng: `backend/src/` không import gì từ `shared/`; phía backend chỉ test `tests/contracts/recurrence.contract.test.js` đọc file này. Chạy test ở máy mình hoặc CI với đủ repo.
+
 
 ## Android SDK
 Cài Android Studio hoặc command-line tools, chấp nhận license (`flutter doctor --android-licenses`) để chạy `flutter build apk --debug`.

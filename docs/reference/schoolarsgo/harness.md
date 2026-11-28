@@ -9,7 +9,7 @@ Chọn lọc từ [ECC](https://github.com/affaan-m/ECC) (submodule `vendor/ecc`
 | Sự kiện | Hook | Làm gì | Gốc ECC |
 |---|---|---|---|
 | SessionStart | `sessionContext.mjs` | Báo nhánh hiện tại, cảnh báo nếu đang ở main/dev, thiếu nhánh dev, thiếu `node_modules` | session-start (bỏ phần nhớ phiên) |
-| PreToolUse Bash | `guardBash.mjs` | **Chặn** `--no-verify`, commit trên main/dev, merge vào dev thiếu `--no-ff`, sửa main tại chỗ, push main, force-push dev, `git add .env` | block-no-verify + luật git của dự án |
+| PreToolUse Bash, PowerShell | `guardBash.mjs` | **Chặn** `--no-verify`, commit trên main/dev, merge vào dev thiếu `--no-ff`, sửa main tại chỗ, push main, force-push dev, `git add .env` | block-no-verify + luật git của dự án |
 | PreToolUse Write/Edit | `guardFiles.mjs` | **Chặn** sửa `.env*`, `vendor/`; **hỏi** khi sửa cấu hình eslint/prettier hoặc migration đã commit | config-protection |
 | PostToolUse Write/Edit | `checkConventions.mjs` | Kiểm file vừa sửa theo luật máy dò được; **chỉ báo vi phạm mới** (so với HEAD) để file legacy không bị nhắc mãi; file legacy vượt ngưỡng → nhắc tách | quality-gate, console-warn |
 | Stop | `stopGate.mjs` | Quét mọi file đã đổi + "service mới phải có test"; còn lỗi → yêu cầu Claude sửa (chỉ chặn 1 lần) | stop-format-typecheck, check-console-log |

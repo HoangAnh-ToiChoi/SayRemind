@@ -8,4 +8,7 @@ const SETTINGS_MESSAGES = Object.freeze({
   UPDATED: 'Đã cập nhật cài đặt',
 });
 
-export { SUMMARY_TIME_PATTERN, HHMM_LENGTH, SETTINGS_MESSAGES };
+// Tên IANA dài nhất chỉ khoảng 32 ký tự; chặn chuỗi rác trước khi đưa vào Intl
+const TIMEZONE_MAX = 64;
+
+export { TIMEZONE_MAX, SUMMARY_TIME_PATTERN, HHMM_LENGTH, SETTINGS_MESSAGES };

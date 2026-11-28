@@ -39,4 +39,6 @@ const updateReminderSchema = z.object({
   repeat: repeat.optional(),
 }).refine((body) => Object.keys(body).length > 0, { message: 'Cần ít nhất một trường để sửa' });
 
-export { idParamSchema, listQuerySchema, createReminderSchema, updateReminderSchema };
+export {
+  title, note, remindAt, repeat, idParamSchema, listQuerySchema, createReminderSchema, updateReminderSchema,
+};

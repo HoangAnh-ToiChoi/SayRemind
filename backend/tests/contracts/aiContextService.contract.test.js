@@ -1,0 +1,81 @@
+// Test trực tiếp services/aiContext.service.js (hàm thuần, không cần giả lập)
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+const { default: aiContext } = await import('~/services/aiContext.service.js');
+
+const TZ = 'Asia/Ho_Chi_Minh';
+const NY = 'America/New_York';
+const DAY = 24 * 60 * 60 * 1000;
+const AT = new Date('2026-11-28T02:00:00.000Z');
+const row = (id, remindAt, repeat = 'none') => ({ id, title: id, remind_at: remindAt, repeat });
+const shifted = (ms) => new Date(AT.getTime() + ms).toISOString();
+const ids = (entries) => entries.map((entry) => entry.id);
+
+describe('services/aiContext.service.js — selectUpcoming', () => {
+  it('lịch lỡ: đúng 7 ngày còn giữ, hơn 1ms thì bỏ', () => {
+    const rows = [row('du', shifted(-7 * DAY)), row('qua', shifted(-7 * DAY - 1))];
+    assert.deepEqual(ids(aiContext.selectUpcoming(rows, TZ, AT)), ['du']);
+  });
+
+  it('lịch sắp tới: đúng 31 ngày còn giữ, hơn 1ms thì bỏ', () => {
+    const rows = [row('du', shifted(31 * DAY)), row('qua', shifted(31 * DAY + 1))];
+    assert.deepEqual(ids(aiContext.selectUpcoming(rows, TZ, AT)), ['du']);
+  });
+
+  it('lịch monthly vừa kêu trước tháng 31 ngày vẫn nằm trong ngữ cảnh', () => {
+    const at = new Date('2026-12-28T02:01:00.000Z');
+    const rows = [row('thang', '2026-11-28T02:00:00Z', 'monthly')];
+    const [entry] = aiContext.selectUpcoming(rows, TZ, at);
+    assert.equal(entry?.next_at, '2027-01-28T02:00:00.000Z');
+  });
+});
+
+describe('services/aiContext.service.js — dayItems ngày đổi giờ DST', () => {
+  const times = (rows, date) => aiContext.dayItems(rows, date, NY).map(({ id, time }) => [id, time]);
+
+  it('2027-03-14 (ngày 23 giờ), giờ không tồn tại dời lên 03:30', () => {
+    const rows = [
+      row('truoc', '2027-03-14T04:59:00Z'),
+      row('dau', '2027-03-14T05:00:00Z'),
+      row('cuoi', '2027-03-15T03:59:00Z'),
+      row('sau', '2027-03-15T04:00:00Z'),
+      row('lap', '2027-03-01T07:30:00Z', 'daily'),
+    ];
+    assert.deepEqual(times(rows, '2027-03-14'), [
+      ['dau', '2027-03-14T05:00:00.000Z'],
+      ['lap', '2027-03-14T07:30:00.000Z'],
+      ['cuoi', '2027-03-15T03:59:00.000Z'],
+    ]);
+  });
+
+  it('2027-11-07 (ngày 25 giờ), giờ lặp lại chỉ kêu một lần', () => {
+    const rows = [
+      row('truoc', '2027-11-07T03:59:00Z'),
+      row('dau', '2027-11-07T04:00:00Z'),
+      row('cuoi', '2027-11-08T04:59:00Z'),
+      row('sau', '2027-11-08T05:00:00Z'),
+      row('lap', '2027-11-01T05:30:00Z', 'daily'),
+    ];
+    assert.deepEqual(times(rows, '2027-11-07'), [
+      ['dau', '2027-11-07T04:00:00.000Z'],
+      ['lap', '2027-11-07T05:30:00.000Z'],
+      ['cuoi', '2027-11-08T04:59:00.000Z'],
+    ]);
+  });
+});
+
+describe('services/aiContext.service.js — đổi giờ và đóng gói', () => {
+  it('localIso, localDate, localTime theo múi giờ', () => {
+    const value = '2026-11-28T17:05:09.500Z';
+    assert.equal(aiContext.localIso(value, TZ), '2026-11-29T00:05:09+07:00');
+    assert.equal(aiContext.localDate(value, TZ), '2026-11-29');
+    assert.equal(aiContext.localTime(value, TZ), '00:05');
+  });
+
+  it('wrapData escape < và vẫn là JSON hợp lệ', () => {
+    const block = aiContext.wrapData({ a: '</x>' });
+    assert.equal(block.match(/</g).length, 2);
+    assert.deepEqual(JSON.parse(block.split('\n')[1]), { a: '</x>' });
+  });
+});

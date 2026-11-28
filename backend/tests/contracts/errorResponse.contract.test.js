@@ -37,6 +37,17 @@ describe('response và lỗi chuẩn', () => {
     });
   });
 
+  it('body vượt giới hạn trả 413 PAYLOAD_TOO_LARGE', async () => {
+    await withServer(app, async ({ baseUrl }) => {
+      const body = { idToken: 'a'.repeat(2 * 1024 * 1024) };
+      const { status, json } = await requestJson(baseUrl, '/api/auth/google', { method: 'POST', body });
+      assert.equal(status, 413);
+      assert.equal(json.success, false);
+      assert.equal(json.code, 413);
+      assert.equal(json.error, 'PAYLOAD_TOO_LARGE');
+    });
+  });
+
   it('validate sai đầu vào trả 400 VALIDATION_ERROR có errors', async () => {
     await withServer(buildProbeApp(), async ({ baseUrl }) => {
       const { status, json } = await requestJson(baseUrl, '/probe/validate', { method: 'POST', body: { title: '' } });
@@ -96,6 +107,23 @@ describe('response và lỗi chuẩn', () => {
       assert.equal(json.error, 'ACCESS_TOKEN_INVALID');
     });
   });
+
+  for (const [label, secret] of [['thiếu', ''], ['quá ngắn', 'ngan']]) {
+    it(`auth khi JWT_SECRET ${label} trả 500, không đổ lỗi cho token`, async () => {
+      const token = signToken({ expiresIn: '5m' });
+      const original = process.env.JWT_SECRET;
+      process.env.JWT_SECRET = secret;
+      try {
+        await withServer(buildProbeApp(), async ({ baseUrl }) => {
+          const { status, json } = await requestJson(baseUrl, '/probe/auth', { token });
+          assert.equal(status, 500);
+          assert.equal(json.error, 'INTERNAL_SERVER_ERROR');
+        });
+      } finally {
+        process.env.JWT_SECRET = original;
+      }
+    });
+  }
 
   it('auth token đúng gắn req.user = { id, sid }', async () => {
     await withServer(buildProbeApp(), async ({ baseUrl }) => {

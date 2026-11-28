@@ -19,11 +19,18 @@ const reminder = Object.freeze({
   REPEATING_CANNOT_DONE: { statusCode: 400, code: 'REMINDER_REPEATING_CANNOT_DONE', message: 'Lịch lặp không thể đánh dấu xong.' },
 });
 
+// Trợ lý AI; app thấy hai mã này thì chuyển sang nhập tay
+const ai = Object.freeze({
+  AI_UNAVAILABLE: { statusCode: 502, code: 'AI_UNAVAILABLE', message: 'Trợ lý AI đang không phản hồi, vui lòng thử lại hoặc nhập tay.' },
+  AI_QUOTA_EXCEEDED: { statusCode: 429, code: 'AI_QUOTA_EXCEEDED', message: 'Bạn đã dùng hết lượt AI hôm nay.' },
+});
+
 // Lỗi chung của server (errorHandle.controller dùng khi gặp lỗi không phải AppError)
 const common = Object.freeze({
   INTERNAL_SERVER_ERROR: { statusCode: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Lỗi máy chủ, vui lòng thử lại sau' },
   VALIDATION_ERROR: { statusCode: 400, code: 'VALIDATION_ERROR', message: 'Dữ liệu không hợp lệ' },
   MALFORMED_JSON: { statusCode: 400, code: 'MALFORMED_JSON', message: 'Request body không phải JSON hợp lệ' },
+  PAYLOAD_TOO_LARGE: { statusCode: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Dữ liệu gửi lên quá lớn.' },
   ROUTE_NOT_FOUND: { statusCode: 404, code: 'ROUTE_NOT_FOUND', message: 'Endpoint not found' },
   TOO_MANY_REQUESTS: { statusCode: 429, code: 'TOO_MANY_REQUESTS', message: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' },
 });
@@ -54,4 +61,4 @@ class AppError extends Error {
 }
 
 // AppError cần `new` ở mọi nơi nên xuất theo tên (ngoại lệ của quy ước "chỉ export default bản dùng chung")
-export { authorization, auth, reminder, common, postgres, AppError };
+export { authorization, auth, reminder, ai, common, postgres, AppError };

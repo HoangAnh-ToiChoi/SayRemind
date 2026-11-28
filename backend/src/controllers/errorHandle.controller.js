@@ -30,7 +30,7 @@ class ErrorHandleController {
     const resolved = ErrorHandleController.#zodError(err)
       ?? ErrorHandleController.#postgresError(err)
       ?? ErrorHandleController.#jwtError(err)
-      ?? ErrorHandleController.#malformedJsonError(err)
+      ?? ErrorHandleController.#bodyParserError(err)
       ?? ErrorHandleController.#appError(err);
     return resolved ?? ErrorHandleController.#build(common.INTERNAL_SERVER_ERROR);
   }
@@ -63,8 +63,10 @@ class ErrorHandleController {
     return null;
   }
 
-  static #malformedJsonError(err) {
-    return err.type === 'entity.parse.failed' ? ErrorHandleController.#build(common.MALFORMED_JSON) : null;
+  static #bodyParserError(err) {
+    if (err.type === 'entity.parse.failed') return ErrorHandleController.#build(common.MALFORMED_JSON);
+    if (err.type === 'entity.too.large') return ErrorHandleController.#build(common.PAYLOAD_TOO_LARGE);
+    return null;
   }
 
   static #appError(err) {

@@ -34,17 +34,6 @@ class SessionModel {
     if (error) throw error;
     return data.length;
   }
-
-  async deleteByIdAndUser(id, userId) {
-    const { data, error } = await getSupabase()
-      .from('user_sessions')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId)
-      .select('id');
-    if (error) throw error;
-    return data.length;
-  }
 }
 
 export default new SessionModel();
