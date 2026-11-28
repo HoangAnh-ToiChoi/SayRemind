@@ -1,0 +1,51 @@
+import 'dart:math';
+
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+// Nạp bảng múi giờ một lần, ở lần dùng đầu tiên
+final bool _zonesReady = () {
+  tz_data.initializeTimeZones();
+  return true;
+}();
+
+/// Đổi qua lại giữa mốc thời gian thật và giờ treo tường của một múi giờ.
+/// Giờ treo tường được biểu diễn bằng DateTime UTC để cộng trừ không dính DST.
+class WallClock {
+  WallClock(String timezone) : _location = _find(timezone);
+
+  final tz.Location _location;
+
+  static tz.Location _find(String timezone) {
+    assert(_zonesReady);
+    return tz.getLocation(timezone);
+  }
+
+  /// Giờ treo tường tại [instant], bỏ phần lẻ dưới một giây.
+  DateTime wallTimeOf(DateTime instant) {
+    final ms = _floorToSecond(instant.millisecondsSinceEpoch);
+    return DateTime.fromMillisecondsSinceEpoch(ms + _offsetMs(ms), isUtc: true);
+  }
+
+  /// Giờ mơ hồ (lùi giờ) lấy lần đầu; giờ không tồn tại (nhảy giờ, ví dụ
+  /// 02:30) thì dời lên giờ hợp lệ kế tiếp (03:30).
+  DateTime toUtc(DateTime wallTime) {
+    final wall = wallTime.millisecondsSinceEpoch;
+    const day = Duration.millisecondsPerDay;
+    // Thử độ lệch của một ngày trước và sau để đúng quanh đợt đổi giờ
+    final candidates = [
+      wall - _offsetMs(wall - day),
+      wall - _offsetMs(wall + day),
+    ];
+    final valid = candidates.where((ms) => ms + _offsetMs(ms) == wall);
+    return DateTime.fromMillisecondsSinceEpoch(
+      valid.isEmpty ? candidates.reduce(max) : valid.reduce(min),
+      isUtc: true,
+    );
+  }
+
+  int _offsetMs(int instantMs) =>
+      _location.timeZone(instantMs).offset.inMilliseconds;
+
+  static int _floorToSecond(int ms) => ms - ms % Duration.millisecondsPerSecond;
+}
