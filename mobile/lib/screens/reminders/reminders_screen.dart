@@ -22,6 +22,11 @@ class RemindersScreen extends ConsumerWidget {
     final reminders = ref.watch(remindersProvider);
     Future<void> refresh() => ref.read(remindersProvider.notifier).refresh();
     final data = reminders.value;
+    // Máy nằm ngang: đầu trang cuộn đi để danh sách còn chỗ
+    final header =
+        MediaQuery.sizeOf(context).height < AppSizes.shortScreenHeight
+        ? const ListHeader(inScroll: true)
+        : null;
 
     return Scaffold(
       bottomNavigationBar: const BottomActions(),
@@ -29,7 +34,7 @@ class RemindersScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            const ListHeader(),
+            if (header == null) const ListHeader(),
             // Máy chủ có thể đang thức dậy: báo nhỏ, không chặn màn
             if (data != null && data.syncing)
               const LinearProgressIndicator(semanticsLabel: 'Đang cập nhật'),
@@ -37,11 +42,13 @@ class RemindersScreen extends ConsumerWidget {
               child: RefreshIndicator(
                 onRefresh: refresh,
                 child: switch (reminders) {
-                  _ when data != null => _content(data, refresh),
-                  AsyncValue(isLoading: true) => _scroll(const [
-                    SkeletonList(),
+                  _ when data != null => _content(data, refresh, header),
+                  AsyncValue(isLoading: true) => _scroll([
+                    ?header,
+                    const SkeletonList(),
                   ]),
                   AsyncValue(:final error) => _scroll([
+                    ?header,
                     StatusBanner(
                       title: _errorTitle,
                       message: error is ApiException
@@ -60,7 +67,7 @@ class RemindersScreen extends ConsumerWidget {
     );
   }
 
-  Widget _content(RemindersState state, VoidCallback onRetry) {
+  Widget _content(RemindersState state, VoidCallback onRetry, Widget? header) {
     final banner = state.syncError == null
         ? null
         : StatusBanner(
@@ -70,7 +77,7 @@ class RemindersScreen extends ConsumerWidget {
             onAction: onRetry,
           );
     if (state.items.isNotEmpty) {
-      return _scroll([?banner, ReminderList(reminders: state.items)]);
+      return _scroll([?header, ?banner, ReminderList(reminders: state.items)]);
     }
     // Rỗng: giữa màn, vẫn kéo xuống làm mới được
     return CustomScrollView(
@@ -83,6 +90,7 @@ class RemindersScreen extends ConsumerWidget {
             child: Column(
               spacing: AppSizes.s16,
               children: [
+                ?header,
                 ?banner,
                 const Expanded(child: Center(child: EmptyReminders())),
               ],

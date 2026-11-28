@@ -17,6 +17,8 @@ class AlarmButtons extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSizes.rCard),
     );
     return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSizes.s12,
       children: [
         FilledButton(
@@ -39,7 +41,7 @@ class AlarmButtons extends StatelessWidget {
             shape: shape,
             textStyle: AppText.button,
           ),
-          child: const Text('Hoãn 10 phút'),
+          child: const Text('Hoãn 10 phút', textAlign: TextAlign.center),
         ),
       ],
     );

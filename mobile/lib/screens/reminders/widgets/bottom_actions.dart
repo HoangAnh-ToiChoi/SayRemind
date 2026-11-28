@@ -11,6 +11,8 @@ class BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final short =
+        MediaQuery.sizeOf(context).height < AppSizes.shortScreenHeight;
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.background,
@@ -19,7 +21,10 @@ class BottomActions extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.screenPadding),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSizes.screenPadding,
+            vertical: short ? AppSizes.s8 : AppSizes.screenPadding,
+          ),
           child: Row(
             spacing: AppSizes.s12,
             children: [
