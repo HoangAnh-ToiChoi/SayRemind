@@ -64,7 +64,7 @@ Font **Be Vietnam Pro** (gói `google_fonts` hoặc nhúng file vào `assets/fon
 
 | Thành phần | Mô tả | Màn dùng |
 |---|---|---|
-| `ReminderCard` | giờ (time) + ngày (caption) bên trái rộng 56, tên (bodyStrong) + kiểu lặp (caption) | Danh sách, Tóm tắt |
+| `ReminderCard` | giờ (time) + ngày (caption) bên trái rộng 64 (đủ cho "T2 30/11" cỡ 13), tên (bodyStrong) + kiểu lặp (caption) | Danh sách, Tóm tắt |
 | `NextUpBanner` | nền brandSoft, "Việc kế tiếp · còn …" | Danh sách |
 | `MicButton` | viên thuốc cao 64, nền brand, icon mic + "Nhấn và nói" | Danh sách, Rỗng, Tóm tắt |
 | `ConfirmSheet` | sheet bo 24, dòng "Bạn nói: …", nội dung theo action, 2 nút (phụ 1 : chính 2) | Tạo, Sửa |

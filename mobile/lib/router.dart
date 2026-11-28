@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'constants/routes.dart';
 import 'core/auth_storage/auth_providers.dart';
-import 'screens/home/home_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
+import 'screens/reminder_form/reminder_form_screen.dart';
+import 'screens/reminders/reminders_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
 String? authRedirect(AuthStatus status, String location) {
@@ -37,7 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: Routes.home,
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const RemindersScreen(),
       ),
       GoRoute(
         path: Routes.login,
@@ -46,8 +47,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       _placeholder(Routes.permissions, 'Hướng dẫn quyền'),
       _placeholder(Routes.voice, 'Đang nghe'),
       // Phải đứng trước reminderDetail, nếu không "new" bị hiểu là id
-      _placeholder(Routes.reminderNew, 'Tạo lịch'),
-      _placeholder(Routes.reminderDetail, 'Sửa lịch'),
+      GoRoute(
+        path: Routes.reminderNew,
+        builder: (context, state) => const ReminderFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.reminderDetail,
+        builder: (context, state) =>
+            ReminderFormScreen(reminderId: state.pathParameters['id']),
+      ),
       _placeholder(Routes.alarm, 'Báo thức'),
       _placeholder(Routes.summary, 'Tóm tắt buổi sáng'),
       _placeholder(Routes.settings, 'Cài đặt'),

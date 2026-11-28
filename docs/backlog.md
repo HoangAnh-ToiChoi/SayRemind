@@ -13,3 +13,4 @@
 - 2026-11-28 · guardBash đọc nhầm thư mục khi phiên đổi working directory/worktree → vừa chặn nhầm vừa có thể bỏ lọt commit trên dev; cần dùng cwd của lệnh · chưa làm: ngoài phạm vi task mobile, không sửa .claude/.
 - 2026-11-28 · Dòng "Chính sách quyền riêng tư" ở màn đăng nhập bấm được để mở trang chính sách · chưa có URL trang công khai (làm ở giai đoạn phát hành).
 - 2026-11-28 · Logo "G" nhiều màu trên nút Google như artboard Login · cần file logo chính thức theo hướng dẫn thương hiệu Google; hiện nút chỉ có chữ.
+- 2026-11-28 · Test SqfliteReminderStore bằng SQLite thật (thêm dev dependency sqflite_common_ffi): giữ alarm_id khi replaceAll, clear xóa cả pending_done · chưa thêm gói mới, hiện chỉ bản trong bộ nhớ có test.

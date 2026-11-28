@@ -5,7 +5,14 @@ import 'package:sayremind/app.dart';
 import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/router.dart';
-import 'package:sayremind/screens/home/home_screen.dart';
+import 'package:sayremind/core/clock/clock_providers.dart';
+import 'package:sayremind/core/local_db/local_db_providers.dart';
+import 'package:sayremind/screens/reminders/reminders_screen.dart';
+import 'package:sayremind/services/reminder_service.dart';
+
+import '../preview/memory_reminder_store.dart';
+import 'helpers/fake_reminder_service.dart';
+
 import 'package:sayremind/screens/login/login_screen.dart';
 
 void main() {
@@ -14,7 +21,12 @@ void main() {
     AuthStatus status,
   ) async {
     final container = ProviderContainer(
-      overrides: [initialAuthStatusProvider.overrideWithValue(status)],
+      overrides: [
+        initialAuthStatusProvider.overrideWithValue(status),
+        reminderStoreProvider.overrideWithValue(MemoryReminderStore()),
+        reminderServiceProvider.overrideWithValue(FakeReminderService()),
+        nowProvider.overrideWithBuild((ref, notifier) => testNow),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -39,12 +51,12 @@ void main() {
 
   testWidgets('hết phiên thì tự quay về màn đăng nhập', (tester) async {
     final container = await pumpApp(tester, AuthStatus.signedIn);
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RemindersScreen), findsOneWidget);
 
     container.read(authStatusProvider.notifier).markSignedOut();
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeScreen), findsNothing);
+    expect(find.byType(RemindersScreen), findsNothing);
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
@@ -56,6 +68,6 @@ void main() {
     container.read(routerProvider).go(Routes.reminderNew);
     await tester.pumpAndSettle();
 
-    expect(find.text('Tạo lịch'), findsOneWidget);
+    expect(find.text('Thêm lịch'), findsOneWidget);
   });
 }

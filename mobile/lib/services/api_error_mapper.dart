@@ -17,7 +17,7 @@ ApiException toApiException(DioException exception) {
   final body = response.data;
   final message = body is Map ? body['message'] : null;
   return ApiException(
-    message: message is String ? message : 'Có lỗi xảy ra. Thử lại sau.',
+    message: message is String ? message : 'Có lỗi xảy ra.',
     code: errorCodeOf(body) ?? ApiException.unknownCode,
     statusCode: response.statusCode,
   );

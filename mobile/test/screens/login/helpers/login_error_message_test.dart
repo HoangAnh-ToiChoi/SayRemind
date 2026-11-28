@@ -21,7 +21,20 @@ void main() {
   test('lỗi lạ không lộ chi tiết kỹ thuật', () {
     expect(
       loginErrorMessage(Exception('keystore 0x1')),
-      'Không đăng nhập được. Thử lại.',
+      'Không đăng nhập được.',
     );
+  });
+
+  test('câu trên banner không lặp chữ của nút "Thử lại"', () {
+    for (final error in [
+      ApiException.network,
+      ApiException.invalidResponse,
+      Exception('x'),
+    ]) {
+      expect(
+        loginErrorMessage(error).toLowerCase(),
+        isNot(contains('thử lại')),
+      );
+    }
   });
 }

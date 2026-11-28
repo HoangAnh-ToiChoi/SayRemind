@@ -8,6 +8,7 @@ class PreviewOptions {
     this.state = PreviewState.data,
     this.signedIn = true,
     this.loginFails = false,
+    this.cached = false,
   });
 
   factory PreviewOptions.fromUri(Uri uri) {
@@ -17,6 +18,7 @@ class PreviewOptions {
           PreviewState.values.asNameMap()[query['state']] ?? PreviewState.data,
       signedIn: query['auth'] != 'out',
       loginFails: query['login'] == 'fail',
+      cached: query['cache'] == '1',
     );
   }
 
@@ -25,4 +27,7 @@ class PreviewOptions {
 
   /// `?login=fail`: bước đăng nhập Google giả báo lỗi.
   final bool loginFails;
+
+  /// `?cache=1`: máy đã có bản lưu (thử cùng `state=error` / `loading`).
+  final bool cached;
 }

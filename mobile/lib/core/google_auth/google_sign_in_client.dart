@@ -6,9 +6,7 @@ import 'google_auth_client.dart';
 /// Web client ID, đổi bằng `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
 const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
-const _failed = GoogleAuthException(
-  'Không đăng nhập được bằng Google. Thử lại.',
-);
+const _failed = GoogleAuthException('Không đăng nhập được bằng Google.');
 
 class GoogleSignInClient implements GoogleAuthClient {
   GoogleSignInClient({this.serverClientId = googleServerClientId});

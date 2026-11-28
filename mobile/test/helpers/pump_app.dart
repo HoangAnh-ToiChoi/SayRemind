@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/app.dart';
+import 'package:sayremind/core/auth_storage/auth_providers.dart';
+import 'package:sayremind/core/clock/clock_providers.dart';
+import 'package:sayremind/core/local_db/local_db_providers.dart';
+import 'package:sayremind/services/reminder_service.dart';
+
+import '../../preview/memory_reminder_store.dart';
+import 'fake_auth_storage.dart';
+import 'fake_reminder_service.dart';
+
+ProviderContainer testContainer({
+  required FakeReminderService service,
+  MemoryReminderStore? store,
+  AuthStatus status = AuthStatus.signedIn,
+}) {
+  final container = ProviderContainer(
+    retry: (retryCount, error) => null,
+    overrides: [
+      initialAuthStatusProvider.overrideWithValue(status),
+      authStorageProvider.overrideWithValue(FakeAuthStorage()),
+      reminderStoreProvider.overrideWithValue(store ?? MemoryReminderStore()),
+      reminderServiceProvider.overrideWithValue(service),
+      clockProvider.overrideWithValue(() => testNow),
+      // Giờ đứng yên: bản thật có Timer, test widget không cho Timer treo
+      nowProvider.overrideWithBuild((ref, notifier) => testNow),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+/// Chạy app thật (router, theme). [small] là màn 360x640, cỡ chữ 1.3.
+Future<void> pumpApp(
+  WidgetTester tester,
+  ProviderContainer container, {
+  bool small = false,
+}) async {
+  if (small) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const SayRemindApp(),
+    ),
+  );
+}

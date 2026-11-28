@@ -5,16 +5,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sayremind/app.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
+import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/services/api_client.dart';
 
 import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
 import 'fake_google_auth_client.dart';
+import 'memory_reminder_store.dart';
 import 'preview_options.dart';
+import 'sample_data.dart';
+
+import 'package:sayremind/core/reminders/reminder.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final options = PreviewOptions.fromUri(Uri.base);
+  // Giữ một backend giả suốt phiên xem thử: lịch đã thêm / sửa / xóa còn đó
+  final backend = PreviewApiAdapter(options.state);
+  final store = MemoryReminderStore([
+    if (options.cached)
+      ...sampleReminders(DateTime.now()).map(Reminder.fromJson),
+  ]);
 
   runApp(
     ProviderScope(
@@ -30,6 +41,7 @@ void main() {
         googleAuthClientProvider.overrideWithValue(
           PreviewGoogleAuthClient(fails: options.loginFails),
         ),
+        reminderStoreProvider.overrideWithValue(store),
         apiClientProvider.overrideWith(
           (ref) => ApiClient(
             storage: ref.watch(authStorageProvider),
@@ -37,7 +49,7 @@ void main() {
                 ref.read(authStatusProvider.notifier).markSignedOut(),
             // Tên miền không tồn tại: lỡ quên adapter cũng không gọi ra ngoài
             baseUrl: 'https://preview.invalid/api',
-            adapter: PreviewApiAdapter(options.state),
+            adapter: backend,
           ),
         ),
       ],
