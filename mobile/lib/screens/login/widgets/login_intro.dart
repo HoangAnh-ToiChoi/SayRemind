@@ -2,87 +2,68 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
-import '../../../theme/app_icons.dart';
+import '../../../theme/app_text.dart';
+import '../../../theme/app_theme.dart';
 
-const _benefits = [
-  'AI tự hiểu ngày, giờ, kiểu lặp',
-  'Bạn xem lại rồi mới lưu',
-  'Tóm tắt lịch mỗi sáng',
-];
-
-/// Phần giới thiệu: biểu tượng, tiêu đề, mô tả và các lợi ích.
+/// Minh họa trên nền xanh: một câu nói thành một lịch nhắc.
 class LoginIntro extends StatelessWidget {
   const LoginIntro({super.key});
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    const round = Radius.circular(AppSizes.rPanel);
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s20,
-      children: [
-        const _AppMark(),
-        Semantics(
-          header: true,
-          child: Text('Nói một câu.\nNhớ đúng giờ.', style: text.headlineLarge),
-        ),
-        Text(
-          'SayRemind ghi lịch hẹn từ giọng nói của bạn và kêu như báo thức '
-          'khi tới giờ — kể cả lúc màn hình đang khóa.',
-          style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
-        ),
-        Column(
-          spacing: AppSizes.s12,
-          children: [for (final benefit in _benefits) _Benefit(benefit)],
-        ),
-      ],
-    );
-  }
-}
-
-class _AppMark extends StatelessWidget {
-  const _AppMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSizes.appMark,
-      height: AppSizes.appMark,
-      decoration: BoxDecoration(
-        color: AppColors.brand,
-        borderRadius: BorderRadius.circular(AppSizes.rAppMark),
-      ),
-      child: const Icon(
-        AppIcons.mic,
-        size: AppSizes.appMarkIcon,
-        color: AppColors.surface,
-      ),
-    );
-  }
-}
-
-class _Benefit extends StatelessWidget {
-  const _Benefit(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
       spacing: AppSizes.s12,
       children: [
-        const CircleAvatar(
-          radius: AppSizes.benefitMarkRadius,
-          backgroundColor: AppColors.brandSoft,
-          child: Icon(
-            AppIcons.check,
-            size: AppSizes.s16,
-            color: AppColors.brand,
+        Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            padding: const EdgeInsets.all(AppSizes.s16),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              boxShadow: AppTheme.softShadow,
+              borderRadius: BorderRadius.only(
+                topLeft: round,
+                topRight: round,
+                bottomLeft: round,
+                bottomRight: Radius.circular(AppSizes.rBubbleTail),
+              ),
+            ),
+            child: Text('“Tối nay 8h nhắc tui đi ăn”', style: text.bodyMedium),
           ),
         ),
-        Expanded(
-          child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+        Container(
+          margin: const EdgeInsets.only(right: AppSizes.s24),
+          padding: const EdgeInsets.all(AppSizes.s16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            boxShadow: AppTheme.softShadow,
+            borderRadius: BorderRadius.circular(AppSizes.rPanel),
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSizes.s16,
+            runSpacing: AppSizes.s4,
+            children: [
+              Text(
+                '20:00',
+                style: AppText.demoTime.copyWith(color: AppColors.brand),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Đi ăn', style: text.titleSmall),
+                  Text(
+                    'Hôm nay · Một lần',
+                    style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );

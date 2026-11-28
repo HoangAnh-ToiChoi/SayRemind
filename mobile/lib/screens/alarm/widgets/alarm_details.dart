@@ -6,10 +6,10 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../../../theme/app_text.dart';
 import '../helpers/spoken_text.dart';
-import '../../../theme/app_icons.dart';
+import 'alarm_clock.dart';
 
-/// Giờ, tiêu đề, ghi chú. Giờ và tiêu đề luôn thấy ngay: màn thấp thì thu nhỏ
-/// giờ, bỏ chuông; chỉ ghi chú và câu đang đọc phải cuộn.
+/// Ngày, giờ, tiêu đề, ghi chú. Giờ và tiêu đề luôn thấy ngay: màn thấp thì thu
+/// nhỏ giờ, bỏ vòng chuông; chỉ ghi chú và câu đang đọc phải cuộn.
 class AlarmDetails extends StatelessWidget {
   const AlarmDetails({
     super.key,
@@ -32,38 +32,38 @@ class AlarmDetails extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // Chữ càng to thì càng cần cao mới đủ chỗ cho bản đầy đủ
-        final roomy = box.maxHeight >= scaler.scale(AppSizes.alarmRoomyHeight);
+        final roomy =
+            box.maxHeight >= scaler.scale(AppSizes.alarmRoomyHeight) &&
+            box.maxWidth >= AppSizes.alarmRing;
         final muted = AppText.body.copyWith(color: AppColors.alarmInkMuted);
-        final time = roomy ? AppText.alarmTime : AppText.alarmTimeCompact;
-        final gap = SizedBox(height: roomy ? AppSizes.s32 : AppSizes.s8);
+        final time = timeLabel(wall);
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(headerDateLabel(wall), style: muted),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                timeLabel(wall),
-                style: time.copyWith(color: AppColors.ink),
-              ),
-            ),
-            gap,
-            if (roomy) ...[const _Bell(), gap],
-            Semantics(
-              header: true,
-              child: Text(
-                alarm.title,
-                textAlign: TextAlign.center,
-                maxLines: roomy ? 3 : 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.hero.copyWith(color: AppColors.ink),
-              ),
-            ),
-            Flexible(
-              child: _Extras(
-                alarm: alarm,
-                style: muted,
-                readsAloud: readsAloud,
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (roomy) AlarmRing(time) else CompactAlarmTime(time),
+                  SizedBox(height: roomy ? AppSizes.s24 : AppSizes.s8),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      alarm.title,
+                      textAlign: TextAlign.center,
+                      maxLines: roomy ? 3 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.hero.copyWith(color: AppColors.ink),
+                    ),
+                  ),
+                  Flexible(
+                    child: _Extras(
+                      alarm: alarm,
+                      style: muted,
+                      readsAloud: readsAloud,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -103,27 +103,6 @@ class _Extras extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Bell extends StatelessWidget {
-  const _Bell();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSizes.emptyMarkRadius * 2,
-      height: AppSizes.emptyMarkRadius * 2,
-      decoration: const BoxDecoration(
-        color: AppColors.alarmSurface,
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(
-        AppIcons.ringing,
-        size: AppSizes.emptyMarkIcon,
-        color: AppColors.brand,
       ),
     );
   }

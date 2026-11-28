@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../constants/routes.dart';
 import '../../../core/clock/clock_providers.dart';
 import '../../../core/format/date_labels.dart';
 import '../../../core/timezone/device_timezone.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
-import '../../../theme/app_icons.dart';
+import '../../../theme/app_text.dart';
+import 'avatar_button.dart';
 
 class ListHeader extends ConsumerWidget {
   const ListHeader({super.key, this.inScroll = false});
@@ -25,7 +24,7 @@ class ListHeader extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         inScroll ? 0 : AppSizes.screenPadding,
-        inScroll ? AppSizes.s8 : AppSizes.s16,
+        inScroll ? AppSizes.s8 : AppSizes.s20,
         inScroll ? 0 : AppSizes.screenPadding,
         AppSizes.s8,
       ),
@@ -42,22 +41,15 @@ class ListHeader extends ConsumerWidget {
                 ),
                 Semantics(
                   header: true,
-                  child: Text('Lịch của bạn', style: text.headlineSmall),
+                  child: Text(
+                    'Hôm nay',
+                    style: AppText.headline.copyWith(color: AppColors.ink),
+                  ),
                 ),
               ],
             ),
           ),
-          IconButton.outlined(
-            tooltip: 'Cài đặt',
-            onPressed: () => context.push(Routes.settings),
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.ink,
-              side: const BorderSide(color: AppColors.line),
-              fixedSize: const Size.square(AppSizes.roundButton),
-            ),
-            icon: const Icon(AppIcons.settings),
-          ),
+          const AvatarButton(),
         ],
       ),
     );

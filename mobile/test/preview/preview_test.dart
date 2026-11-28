@@ -50,6 +50,39 @@ void main() {
     });
   });
 
+  group('ảnh, quyền và hướng dẫn giả', () {
+    PreviewOptions read(String query) =>
+        PreviewOptions.fromUri(Uri.parse('http://x/?$query'));
+
+    test('đọc ?avatar=, ?perm=ok và ?guide=1', () {
+      expect(read('avatar=photo').avatar, PreviewAvatar.photo);
+      expect(read('avatar=broken').avatar, PreviewAvatar.broken);
+      expect(read('avatar=zzz').avatar, PreviewAvatar.none);
+      expect(read('perm=ok').allGranted, isTrue);
+      expect(read('guide=1').guide, isTrue);
+      expect(read('').allGranted, isFalse);
+      expect(read('').guide, isFalse);
+    });
+
+    test('hồ sơ giả đọc được bằng service thật', () async {
+      final api = ApiClient(
+        storage: MemoryAuthStorage(signedIn: true),
+        onSignedOut: () {},
+        baseUrl: 'https://preview.invalid/api',
+        adapter: PreviewApiAdapter(
+          PreviewState.data,
+          hasAvatar: true,
+          latency: Duration.zero,
+        ),
+      );
+
+      final profile = await ApiAuthService(api).me();
+
+      expect(profile?.fullName, 'Nguyễn Văn An');
+      expect(profile?.avatarUrl, startsWith('https://'));
+    });
+  });
+
   group('đăng nhập giả', () {
     test('?login=fail thì Google giả báo lỗi', () async {
       final options = PreviewOptions.fromUri(

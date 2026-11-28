@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/slide_in.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/app_icons.dart';
 import '../../../theme/app_sizes.dart';
 import '../providers/account_provider.dart';
 import 'delete_account_dialog.dart';
 import 'logout_dialog.dart';
-import '../../../theme/app_icons.dart';
-import '../../../core/widgets/slide_in.dart';
 
 /// Đăng xuất và xóa tài khoản, cả hai đều hỏi lại.
 class AccountSection extends ConsumerStatefulWidget {
@@ -63,6 +63,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           style: OutlinedButton.styleFrom(
             backgroundColor: AppColors.surface,
             foregroundColor: AppColors.ink,
+            minimumSize: const Size.fromHeight(AppSizes.buttonHeightBottom),
           ),
           icon: const Icon(AppIcons.logOut),
           label: const Text('Đăng xuất'),

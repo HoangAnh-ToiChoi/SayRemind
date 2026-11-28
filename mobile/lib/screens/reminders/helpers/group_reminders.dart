@@ -23,30 +23,24 @@ class ReminderEntry {
 
 class ReminderGroups {
   const ReminderGroups({
-    required this.today,
-    required this.upcoming,
-    required this.repeatingOrMissed,
     required this.next,
+    required this.today,
+    required this.missed,
+    required this.upcoming,
   });
 
-  final List<ReminderEntry> today;
-  final List<ReminderEntry> upcoming;
-
-  /// Lịch đã lỡ đứng trước, sau đó là lịch lặp không kêu hôm nay.
-  final List<ReminderEntry> repeatingOrMissed;
-
-  /// Việc sắp kêu sớm nhất, null nếu không còn việc nào.
+  /// Việc sắp kêu sớm nhất, hiện ở ô lớn; null nếu không còn việc nào.
   final ReminderEntry? next;
 
-  bool get isEmpty =>
-      today.isEmpty && upcoming.isEmpty && repeatingOrMissed.isEmpty;
+  /// Còn lại trong hôm nay, không gồm [next].
+  final List<ReminderEntry> today;
+  final List<ReminderEntry> missed;
 
-  String get lastTitle {
-    final missed = repeatingOrMissed.any((e) => e.missed);
-    final repeating = repeatingOrMissed.any((e) => !e.missed);
-    if (missed && repeating) return 'Lặp lại hoặc đã lỡ';
-    return missed ? 'Đã lỡ' : 'Lặp lại';
-  }
+  /// Từ ngày mai trở đi, kể cả lịch lặp; không gồm [next].
+  final List<ReminderEntry> upcoming;
+
+  bool get isEmpty =>
+      next == null && today.isEmpty && missed.isEmpty && upcoming.isEmpty;
 }
 
 ReminderGroups groupReminders(
@@ -57,7 +51,6 @@ ReminderGroups groupReminders(
   final today = <ReminderEntry>[];
   final upcoming = <ReminderEntry>[];
   final missed = <ReminderEntry>[];
-  final repeating = <ReminderEntry>[];
   final todayWall = clock.wallTimeOf(now);
 
   for (final reminder in reminders.where((r) => !r.done)) {
@@ -73,23 +66,22 @@ ReminderGroups groupReminders(
       missed.add(entry);
     } else if (_sameDay(entry.wall, todayWall)) {
       today.add(entry);
-    } else if (reminder.repeat == Repeat.none) {
-      upcoming.add(entry);
     } else {
-      repeating.add(entry);
+      upcoming.add(entry);
     }
   }
 
-  for (final list in [today, upcoming, missed, repeating]) {
+  for (final list in [today, upcoming, missed]) {
     list.sort((a, b) => a.at.compareTo(b.at));
   }
-  final future = [...today, ...upcoming, ...repeating]
-    ..sort((a, b) => a.at.compareTo(b.at));
+  // Mọi lịch hôm nay đều sớm hơn lịch các ngày sau
+  final soonest = today.isNotEmpty ? today : upcoming;
+  final next = soonest.isEmpty ? null : soonest.removeAt(0);
   return ReminderGroups(
+    next: next,
     today: today,
+    missed: missed,
     upcoming: upcoming,
-    repeatingOrMissed: [...missed, ...repeating],
-    next: future.firstOrNull,
   );
 }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hai gói thông báo chỉ tìm icon bằng tên (getIdentifier), nên bước lược
+     tài nguyên của bản release không thấy ai dùng nó -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_sayremind" />

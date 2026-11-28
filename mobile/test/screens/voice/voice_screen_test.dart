@@ -15,8 +15,10 @@ import 'package:sayremind/screens/login/login_screen.dart';
 import 'package:sayremind/screens/reminder_form/reminder_form_screen.dart';
 import 'package:sayremind/screens/voice/helpers/voice_card.dart';
 import 'package:sayremind/screens/voice/voice_screen.dart';
-import 'package:sayremind/screens/voice/widgets/diff_table.dart';
+import 'package:sayremind/screens/voice/widgets/update_summary.dart';
+import 'package:sayremind/services/ai_service.dart';
 import 'package:sayremind/services/api_exception.dart';
+import 'package:sayremind/theme/app_icons.dart';
 
 import '../../../preview/fake_alarm_gateway.dart';
 import '../../../preview/fake_permissions.dart';
@@ -27,6 +29,16 @@ import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/pump_app.dart';
 
 const title = Key('titleField');
+
+const noteProposal = AiProposal(
+  action: 'create',
+  payload: {
+    'title': 'Đi nha sĩ',
+    'remind_at': '2026-11-29T15:00:00+07:00',
+    'repeat': 'none',
+    'note': 'Mang sổ khám',
+  },
+);
 
 void main() {
   final saved = reminderAt('a', const Duration(days: 1), title: 'Đi nha sĩ');
@@ -58,7 +70,7 @@ void main() {
     );
     await pumpApp(tester, container);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nhấn và nói'));
+    await tester.tap(find.text('Nhấn để nói'));
     await tester.pumpAndSettle();
   }
 
@@ -117,9 +129,9 @@ void main() {
     await open(tester);
     await say(tester, 'chiều mai 3 giờ đi nha sĩ');
 
-    expect(find.text('Tạo lịch mới?'), findsOneWidget);
-    expect(find.text('Bạn nói: "chiều mai 3 giờ đi nha sĩ"'), findsOneWidget);
-    expect(find.text('29/11/2026'), findsOneWidget);
+    expect(find.text('Chốt lịch này nhé?'), findsOneWidget);
+    expect(find.text('Bạn nói: “chiều mai 3 giờ đi nha sĩ”'), findsOneWidget);
+    expect(find.text('Ngày mai · CN 29/11'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
     expect(writes(), isEmpty);
 
@@ -203,22 +215,30 @@ void main() {
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
   });
 
-  testWidgets('thẻ sửa: bảng cũ và mới, bấm mới gửi', (tester) async {
+  testWidgets('thẻ sửa: giá trị cũ và mới, bấm mới gửi', (tester) async {
     ai.proposal = updateProposal('a');
     await open(tester);
     await say(tester);
 
-    expect(find.text('Sửa lịch này?'), findsOneWidget);
-    final table = find.byType(DiffTable);
-    for (final text in ['Hiện tại', 'Sau khi sửa', '29/11/2026', '12:00']) {
+    expect(find.text('Sửa lịch này nhé?'), findsOneWidget);
+    final card = find.byType(UpdateSummary);
+    for (final text in [
+      'Đi nha sĩ',
+      'Một lần · không đổi',
+      'Đang là',
+      '12:00 · CN 29/11',
+      'Đổi thành',
+      '16:00',
+      'T2 30/11',
+    ]) {
       expect(
-        find.descendant(of: table, matching: find.text(text)),
+        find.descendant(of: card, matching: find.text(text)),
         findsOneWidget,
         reason: text,
       );
     }
-    expect(find.text('30/11/2026'), findsOneWidget);
-    expect(find.text('16:00'), findsOneWidget);
+    final before = tester.widget<Text>(find.text('12:00 · CN 29/11'));
+    expect(before.style?.decoration, TextDecoration.lineThrough);
     expect(find.byKey(title), findsNothing);
     expect(writes(), isEmpty);
 
@@ -227,6 +247,93 @@ void main() {
     expect(writes(), ['update a']);
     expect(service.changes.single.keys, ['remind_at']);
     expect(find.byType(VoiceScreen), findsNothing);
+  });
+
+  testWidgets('thẻ sửa đổi tên, lặp, ghi chú: nêu rõ từng mục, giờ giữ', (
+    tester,
+  ) async {
+    ai.proposal = updateProposal('a', {
+      'remind_at': '2026-11-29T12:00:00+07:00',
+      'title': 'Khám răng',
+      'repeat': 'weekly',
+      'note': 'Mang sổ',
+    });
+    await open(tester);
+    await say(tester);
+
+    for (final text in [
+      'Nội dung · đổi thành',
+      'Đi nha sĩ',
+      'Khám răng',
+      'Lặp lại · đổi thành',
+      'Hằng tuần',
+      'Ghi chú · đổi thành',
+      'Mang sổ',
+      'Giờ nhắc · không đổi',
+      '12:00',
+      'CN 29/11',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(UpdateSummary),
+          matching: find.text(text),
+        ),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+    // Giờ không đổi thì không được trình bày như vừa đổi
+    expect(find.text('Đổi thành'), findsNothing);
+    expect(find.text('Đang là'), findsNothing);
+  });
+
+  testWidgets('ghi chú thu gọn; bấm thêm thì mở và lưu được', (tester) async {
+    ai.proposal = createProposal;
+    await open(tester);
+    await say(tester);
+    const note = Key('noteField');
+    expect(find.byKey(note), findsNothing);
+
+    await tester.ensureVisible(find.text('+ Thêm ghi chú'));
+    await tester.pumpAndSettle();
+    await tap(tester, '+ Thêm ghi chú');
+    await tester.enterText(find.byKey(note), 'Mang sổ');
+    await tap(tester, 'Lưu lịch');
+
+    expect(service.created.single.note, 'Mang sổ');
+  });
+
+  testWidgets('đề xuất có ghi chú: ô ghi chú mở sẵn', (tester) async {
+    ai.proposal = noteProposal;
+    await open(tester);
+    await say(tester);
+
+    expect(find.byKey(const Key('noteField')), findsOneWidget);
+    expect(find.text('Mang sổ khám'), findsOneWidget);
+    expect(find.text('+ Thêm ghi chú'), findsNothing);
+  });
+
+  testWidgets('chạm ô giờ: chọn ngày rồi chọn giờ', (tester) async {
+    ai.proposal = createProposal;
+    await open(tester);
+    await say(tester);
+
+    await tap(tester, 'Chạm để đổi ngày giờ');
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tap(tester, 'OK');
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.keyboard));
+    await tester.pumpAndSettle();
+    final inputs = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(inputs.first, '17');
+    await tester.enterText(inputs.last, '45');
+    await tap(tester, 'OK');
+
+    expect(find.text('17:45'), findsOneWidget);
+    expect(writes(), isEmpty);
   });
 
   testWidgets('thẻ sửa với giờ đã qua: có ô chọn lại giờ, nút bị khóa', (
@@ -307,7 +414,7 @@ void main() {
 
     expect(find.text('Xóa lịch này?'), findsOneWidget);
     expect(find.textContaining('CN 29/11, 12:00'), findsOneWidget);
-    expect(find.textContaining('Bạn nói: "'), findsOneWidget);
+    expect(find.textContaining('Bạn nói: “'), findsOneWidget);
     expect(writes(), isEmpty);
 
     await tap(tester, 'Giữ lại');
@@ -415,7 +522,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Quay lại'));
     await tester.pumpAndSettle();
-    expect(find.text('Nhấn và nói'), findsOneWidget);
+    expect(find.text('Nhấn để nói'), findsOneWidget);
   });
 
   testWidgets('chưa cho micro: giải thích, cho phép rồi nghe', (tester) async {

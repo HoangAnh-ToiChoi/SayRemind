@@ -3,22 +3,24 @@ import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/screens/settings/helpers/permission_hint.dart';
 
 void main() {
-  test('đếm quyền còn thiếu', () {
-    final hint = permissionHint({
+  test('đếm quyền đã bật', () {
+    final label = allPermissionsLabel({
       AppPermission.microphone: false,
-      AppPermission.battery: false,
+      AppPermission.battery: true,
       AppPermission.notifications: true,
     }, failed: false);
 
-    expect(hint, (text: '2 việc cần bật', needsAction: true));
+    expect(label, 'Xem tất cả quyền (2 đã bật)');
   });
 
-  test('đủ quyền, đang đọc, đọc lỗi', () {
+  test('đang đọc và đọc lỗi nói khác nhau', () {
     expect(
-      permissionHint({AppPermission.battery: true}, failed: false).needsAction,
-      isFalse,
+      allPermissionsLabel(null, failed: false),
+      'Xem tất cả quyền (đang kiểm tra…)',
     );
-    expect(permissionHint(null, failed: false).needsAction, isFalse);
-    expect(permissionHint(null, failed: true).needsAction, isTrue);
+    expect(
+      allPermissionsLabel(null, failed: true),
+      'Xem tất cả quyền (không đọc được trạng thái)',
+    );
   });
 }

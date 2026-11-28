@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/home_back_button.dart';
-import '../../core/widgets/section_title.dart';
 import '../../core/widgets/slide_in.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/account_section.dart';
-import 'widgets/alarm_check_tile.dart';
-import 'widgets/alarm_prefs_section.dart';
-import 'widgets/privacy_tile.dart';
-import 'widgets/summary_settings_section.dart';
+import 'widgets/alarm_group.dart';
+import 'widgets/other_section.dart';
+import 'widgets/permissions_section.dart';
+import 'widgets/profile_card.dart';
+import 'widgets/section_title.dart';
 
 const _parts = <Widget>[
-  SectionTitle('Tóm tắt buổi sáng'),
-  SummarySettingsSection(),
+  ProfileCard(),
+  PermissionsSection(),
   SectionTitle('Báo thức'),
-  AlarmCheckTile(),
-  AlarmPrefsSection(),
-  SectionTitle('Thông tin'),
-  PrivacyTile(),
-  SectionTitle('Tài khoản'),
+  AlarmGroup(),
+  SectionTitle('Khác'),
+  OtherSection(),
   AccountSection(),
 ];
 
@@ -27,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Chỉ phần tóm tắt cần server: lỗi mạng vẫn đăng xuất, kiểm tra được
+    // Đầu trang đứng yên, phần dưới cuộn
     return Scaffold(
       appBar: AppBar(
         leading: homeBackButton(context),
@@ -39,7 +37,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(AppSizes.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSizes.s8,
+            spacing: AppSizes.s12,
             children: [
               for (final (index, part) in _parts.indexed)
                 SlideIn(order: index, child: part),

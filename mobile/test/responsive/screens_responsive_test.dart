@@ -73,8 +73,8 @@ void main() {
   ) async {
     await open(tester);
 
-    expectUsable(tester, find.text('Nhấn và nói'));
-    expectUsable(tester, find.byTooltip('Thêm bằng tay'));
+    expectUsable(tester, find.text('Nhấn để nói'));
+    expectUsable(tester, find.byTooltip('Ghi lịch bằng tay'));
     await tester.scrollUntilVisible(
       find.text('Lịch c'),
       100,
@@ -96,14 +96,14 @@ void main() {
     );
 
     await expectReachable(tester, find.text('Thử lại'));
-    expectUsable(tester, find.text('Nhấn và nói'));
+    expectUsable(tester, find.text('Nhấn để nói'));
   });
 
   testOnPhones('danh sách rỗng', (tester, size) async {
     await open(tester, service: FakeReminderService());
 
     await expectReachable(tester, find.text('Chưa có lịch nào'));
-    expectUsable(tester, find.text('Nhấn và nói'));
+    expectUsable(tester, find.text('Nhấn để nói'));
   });
 
   testOnPhones('form sửa: tới được mọi ô, nút Lưu dùng được', (

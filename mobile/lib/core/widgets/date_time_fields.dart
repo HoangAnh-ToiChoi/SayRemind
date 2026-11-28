@@ -25,6 +25,27 @@ Future<TimeOfDay?> pickTime24(BuildContext context, int hour, int minute) =>
       ),
     );
 
+/// Bộ chọn ngày của hệ thống.
+Future<DateTime?> pickDate(
+  BuildContext context,
+  DateTime wall,
+  DateTime today,
+) {
+  final selected = DateTime(wall.year, wall.month, wall.day);
+  final first = DateTime(today.year, today.month, today.day);
+  final last = DateTime(today.year + _yearsAhead, 12, 31);
+  return showDatePicker(
+    context: context,
+    initialDate: selected,
+    // Lịch đã lỡ có ngày trong quá khứ: bộ chọn vẫn phải chứa nó
+    firstDate: selected.isBefore(first) ? selected : first,
+    lastDate: selected.isAfter(last) ? selected : last,
+    switchToInputEntryModeIcon: const Icon(AppIcons.edit),
+    switchToCalendarEntryModeIcon: const Icon(AppIcons.calendar),
+    builder: (_, child) => SlideIn(child: child ?? const SizedBox.shrink()),
+  );
+}
+
 /// Hai ô ngày và giờ mở bộ chọn của hệ thống; lỗi giờ hiện ngay dưới hai ô.
 class DateTimeFields extends StatelessWidget {
   const DateTimeFields({
@@ -43,19 +64,7 @@ class DateTimeFields extends StatelessWidget {
   final String? error;
 
   Future<void> _pickDate(BuildContext context) async {
-    final selected = DateTime(wall.year, wall.month, wall.day);
-    final first = DateTime(today.year, today.month, today.day);
-    final last = DateTime(today.year + _yearsAhead, 12, 31);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: selected,
-      // Lịch đã lỡ có ngày trong quá khứ: bộ chọn vẫn phải chứa nó
-      firstDate: selected.isBefore(first) ? selected : first,
-      lastDate: selected.isAfter(last) ? selected : last,
-      switchToInputEntryModeIcon: const Icon(AppIcons.edit),
-      switchToCalendarEntryModeIcon: const Icon(AppIcons.calendar),
-      builder: (_, child) => SlideIn(child: child ?? const SizedBox.shrink()),
-    );
+    final picked = await pickDate(context, wall, today);
     if (picked != null) onDate(picked);
   }
 
@@ -121,7 +130,7 @@ class _PickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(AppSizes.rButton);
+    final shape = BorderRadius.circular(AppSizes.rField);
     return LabeledField(
       label: label,
       child: Semantics(

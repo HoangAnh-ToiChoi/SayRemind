@@ -16,10 +16,10 @@ class PermissionRowsSkeleton extends StatelessWidget {
         children: [
           for (final _ in AppPermission.values)
             Container(
-              height: AppSizes.appMark,
+              height: AppSizes.skeletonRow,
               decoration: BoxDecoration(
                 color: AppColors.skeleton,
-                borderRadius: BorderRadius.circular(AppSizes.rCard),
+                borderRadius: BorderRadius.circular(AppSizes.rField),
               ),
             ),
         ],

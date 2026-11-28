@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../format/date_labels.dart';
-import '../recurrence/next_occurrence.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../format/date_labels.dart';
+import '../recurrence/next_occurrence.dart';
 import 'labeled_field.dart';
 
-/// Bốn kiểu lặp, lưới 2×2.
+/// Bốn kiểu lặp dạng chip, tự xuống dòng khi hết chỗ.
 class RepeatPicker extends StatelessWidget {
   const RepeatPicker({super.key, required this.value, required this.onChanged});
 
@@ -17,22 +17,15 @@ class RepeatPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return LabeledField(
       label: 'Lặp lại',
-      child: Column(
+      child: Wrap(
         spacing: AppSizes.s8,
+        runSpacing: AppSizes.s8,
         children: [
-          for (var row = 0; row < Repeat.values.length; row += 2)
-            Row(
-              spacing: AppSizes.s8,
-              children: [
-                for (final repeat in Repeat.values.skip(row).take(2))
-                  Expanded(
-                    child: _Choice(
-                      label: repeatLabel(repeat),
-                      selected: repeat == value,
-                      onTap: () => onChanged(repeat),
-                    ),
-                  ),
-              ],
+          for (final repeat in Repeat.values)
+            _Choice(
+              label: repeatLabel(repeat),
+              selected: repeat == value,
+              onTap: () => onChanged(repeat),
             ),
         ],
       ),
@@ -58,14 +51,11 @@ class _Choice extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppSizes.minTouch),
-          padding: const EdgeInsets.all(AppSizes.s8),
-          backgroundColor: selected ? AppColors.brandSoft : AppColors.surface,
-          foregroundColor: selected ? AppColors.brandStrong : AppColors.ink,
-          side: BorderSide(
-            color: selected ? AppColors.brand : AppColors.line,
-            width: selected ? 1.5 : 1,
-          ),
+          minimumSize: const Size.square(AppSizes.minTouch),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+          backgroundColor: selected ? AppColors.brand : AppColors.chip,
+          foregroundColor: selected ? AppColors.surface : AppColors.ink,
+          side: BorderSide.none,
         ),
         child: Text(label, textAlign: TextAlign.center),
       ),

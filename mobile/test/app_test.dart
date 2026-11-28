@@ -16,6 +16,12 @@ import 'package:sayremind/services/reminder_service.dart';
 import '../preview/fake_alarm_gateway.dart';
 import '../preview/fake_local_notifier.dart';
 import '../preview/fake_permissions.dart';
+import '../preview/memory_profile_store.dart';
+import 'helpers/fake_google_auth.dart';
+
+import 'package:sayremind/core/profile/profile_providers.dart';
+import 'package:sayremind/services/auth_service.dart';
+
 import '../preview/memory_reminder_store.dart';
 import '../preview/memory_settings_store.dart';
 import 'helpers/fake_settings_service.dart';
@@ -43,6 +49,9 @@ void main() {
         settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
         guideStoreProvider.overrideWithValue(MemoryGuideStore(seen: true)),
         nowProvider.overrideWithBuild((ref, notifier) => testNow),
+        profileStoreProvider.overrideWithValue(MemoryProfileStore()),
+        authServiceProvider.overrideWithValue(FakeAuthService()),
+        permissionGatewayProvider.overrideWithValue(FakePermissionGateway()),
       ],
     );
     addTearDown(container.dispose);

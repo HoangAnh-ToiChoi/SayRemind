@@ -4,6 +4,7 @@ abstract final class Routes {
   static const home = '/';
   static const login = '/login';
   static const permissions = '/permissions';
+  static const guide = '/guide';
   static const voice = '/voice';
   static const reminderNew = '/reminder/new';
   static const reminderDetail = '/reminder/:id';

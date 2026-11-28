@@ -32,9 +32,18 @@ class FakePermissionGateway implements PermissionGateway {
 }
 
 class MemoryGuideStore implements GuideStore {
-  MemoryGuideStore({this.seen = false});
+  /// [usageSeen] bỏ trống thì giống [seen].
+  MemoryGuideStore({this.seen = false, bool? usageSeen})
+    : usageSeen = usageSeen ?? seen;
 
   bool seen;
+  bool usageSeen;
+
+  @override
+  Future<bool> isUsageSeen() async => usageSeen;
+
+  @override
+  Future<void> markUsageSeen() async => usageSeen = true;
 
   @override
   Future<bool> isSeen() async => seen;

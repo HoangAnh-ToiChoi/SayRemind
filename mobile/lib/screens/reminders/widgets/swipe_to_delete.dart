@@ -9,7 +9,15 @@ import '../../../theme/app_icons.dart';
 
 /// Vuốt sang trái để xóa, có hỏi lại.
 class SwipeToDelete extends ConsumerWidget {
-  const SwipeToDelete({super.key, required this.entry, required this.child});
+  const SwipeToDelete({
+    super.key,
+    required this.entry,
+    required this.radius,
+    required this.child,
+  });
+
+  /// Bo góc của nền đỏ, khớp với thẻ bên trên.
+  final double radius;
 
   final ReminderEntry entry;
   final Widget child;
@@ -30,7 +38,7 @@ class SwipeToDelete extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.s24),
         decoration: BoxDecoration(
           color: AppColors.danger,
-          borderRadius: BorderRadius.circular(AppSizes.rCard),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: const Icon(
           AppIcons.delete,

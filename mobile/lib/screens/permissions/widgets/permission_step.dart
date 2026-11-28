@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/permissions/app_permission.dart';
 import '../../../core/permissions/permission_content.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/app_sizes.dart';
 import '../../../theme/app_icons.dart';
+import '../../../theme/app_sizes.dart';
+import '../../../theme/app_text.dart';
+import '../../../theme/app_theme.dart';
 
 class PermissionStep extends StatelessWidget {
   const PermissionStep({
@@ -23,45 +25,83 @@ class PermissionStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = permissionContent(permission);
-    final text = Theme.of(context).textTheme;
-    const size = Size.fromHeight(AppSizes.buttonHeightBottom);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSizes.s8,
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSizes.s16,
-              children: [
-                _Mark(icon: content.icon, granted: granted),
-                Semantics(
-                  header: true,
-                  child: Text(content.title, style: text.headlineSmall),
-                ),
-                Text(content.reason, style: text.bodyMedium),
-                Text(
-                  granted ? 'Quyền này đã bật.' : content.howTo,
-                  style: text.bodyMedium?.copyWith(
-                    color: granted ? AppColors.success : AppColors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: _Card(content: content, granted: granted),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox.shrink(),
         FilledButton(
           onPressed: granted ? onNext : onRequest,
-          style: FilledButton.styleFrom(minimumSize: size),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(AppSizes.pillButtonHeight),
+            textStyle: AppText.subtitle,
+          ),
           child: Text(granted ? 'Tiếp tục' : content.actionLabel),
         ),
         // Giữ chỗ để nút chính không nhảy khi quyền vừa bật
         Visibility.maintain(
           visible: !granted,
-          child: TextButton(onPressed: onNext, child: const Text('Để sau')),
+          child: TextButton(
+            onPressed: onNext,
+            style: TextButton.styleFrom(foregroundColor: AppColors.inkMuted),
+            child: const Text('Để sau'),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.content, required this.granted});
+
+  final PermissionContent content;
+  final bool granted;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.rHero),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSizes.s16,
+            children: [
+              _Mark(icon: content.icon, granted: granted),
+              Semantics(
+                header: true,
+                child: Text(
+                  content.title,
+                  textAlign: TextAlign.center,
+                  style: text.headlineSmall,
+                ),
+              ),
+              Text(
+                content.reason,
+                textAlign: TextAlign.center,
+                style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+              ),
+              Text(
+                granted ? 'Quyền này đã bật.' : content.howTo,
+                textAlign: TextAlign.center,
+                style: text.bodySmall?.copyWith(
+                  color: granted ? AppColors.success : AppColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -74,17 +114,13 @@ class _Mark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: AppSizes.appMark,
-      height: AppSizes.appMark,
-      decoration: BoxDecoration(
-        color: granted ? AppColors.successSoft : AppColors.brandSoft,
-        borderRadius: BorderRadius.circular(AppSizes.rAppMark),
-      ),
+    return CircleAvatar(
+      radius: AppSizes.stepMark / 2,
+      backgroundColor: granted ? AppColors.successSoft : AppColors.brandSoft,
       child: Icon(
         granted ? AppIcons.check : icon,
-        size: AppSizes.appMarkIcon,
-        color: granted ? AppColors.success : AppColors.brandStrong,
+        size: AppSizes.stepMarkIcon,
+        color: granted ? AppColors.success : AppColors.brand,
       ),
     );
   }

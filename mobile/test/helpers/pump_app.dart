@@ -12,6 +12,7 @@ import 'package:sayremind/core/clock/clock_providers.dart';
 import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
 import 'package:sayremind/core/permissions/permissions_provider.dart';
+import 'package:sayremind/core/profile/profile_providers.dart';
 import 'package:sayremind/core/settings/settings_providers.dart';
 import 'package:sayremind/core/speech/speech_providers.dart';
 import 'package:sayremind/core/tts/tts_providers.dart';
@@ -22,6 +23,8 @@ import 'package:sayremind/services/settings_service.dart';
 import '../../preview/fake_alarm_gateway.dart';
 import '../../preview/fake_alarm_sound_device.dart';
 import '../../preview/memory_alarm_prefs_store.dart';
+import '../../preview/memory_profile_store.dart';
+import '../../preview/fake_avatar_image.dart';
 import '../../preview/fake_local_notifier.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/fake_speaker.dart';
@@ -52,6 +55,8 @@ ProviderContainer testContainer({
   AuthStorage? authStorage,
   FakeAuthService? auth,
   FakeGoogleAuth? google,
+  MemoryProfileStore? profile,
+  ImageProvider Function(String url)? avatarImage,
 }) {
   final container = ProviderContainer(
     retry: (retryCount, error) => null,
@@ -61,6 +66,10 @@ ProviderContainer testContainer({
       authServiceProvider.overrideWithValue(auth ?? FakeAuthService()),
       googleAuthClientProvider.overrideWithValue(google ?? FakeGoogleAuth()),
       reminderStoreProvider.overrideWithValue(store ?? MemoryReminderStore()),
+      profileStoreProvider.overrideWithValue(profile ?? MemoryProfileStore()),
+      avatarImageProvider.overrideWithValue(
+        avatarImage ?? (_) => const FakeAvatarImage.broken(),
+      ),
       reminderServiceProvider.overrideWithValue(service),
       permissionGatewayProvider.overrideWithValue(
         permissions ?? FakePermissionGateway(),

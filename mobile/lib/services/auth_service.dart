@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth_storage/auth_storage.dart';
+import '../core/profile/user_profile.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
 
@@ -8,12 +9,19 @@ final authServiceProvider = Provider<AuthService>(
   (ref) => ApiAuthService(ref.watch(apiClientProvider)),
 );
 
-/// Cặp token và id người dùng vừa đăng nhập.
-typedef LoginResult = ({AuthTokens tokens, String userId});
+/// Cặp token, id và hồ sơ người dùng vừa đăng nhập.
+typedef LoginResult = ({
+  AuthTokens tokens,
+  String userId,
+  UserProfile? profile,
+});
 
 abstract interface class AuthService {
   /// Đổi idToken Google lấy cặp token của backend.
   Future<LoginResult> loginWithGoogle(String idToken);
+
+  /// Hồ sơ của phiên đang dùng.
+  Future<UserProfile?> me();
 
   /// Hủy phiên hiện tại ở server.
   Future<void> logout();
@@ -26,6 +34,10 @@ class ApiAuthService implements AuthService {
   ApiAuthService(this._client);
 
   final ApiClient _client;
+
+  @override
+  Future<UserProfile?> me() async =>
+      UserProfile.fromJson(await _client.get('/auth/me'));
 
   @override
   Future<void> logout() async {
@@ -43,10 +55,13 @@ class ApiAuthService implements AuthService {
     if (data case {
       'accessToken': final String access,
       'refreshToken': final String refresh,
-      'user': {'id': final String userId},
+      'user': final Map<Object?, Object?> user,
     }) {
-      final tokens = AuthTokens(accessToken: access, refreshToken: refresh);
-      return (tokens: tokens, userId: userId);
+      if (user case {'id': final String userId}) {
+        final tokens = AuthTokens(accessToken: access, refreshToken: refresh);
+        final profile = UserProfile.fromJson(user);
+        return (tokens: tokens, userId: userId, profile: profile);
+      }
     }
     throw ApiException.invalidResponse;
   }

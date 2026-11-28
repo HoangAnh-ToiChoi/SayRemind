@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/alarm/alarm_prefs.dart';
 import 'package:sayremind/core/alarm/alarm_scheduler.dart';
 import 'package:sayremind/screens/alarm/alarm_screen.dart';
+import 'package:sayremind/screens/reminders/widgets/avatar_button.dart';
 
 import '../../../preview/fake_alarm_gateway.dart';
 import '../../../preview/fake_permissions.dart';
@@ -20,9 +21,12 @@ void main() {
     );
     await pumpApp(tester, container, small: true);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Cài đặt'));
+    await tester.tap(find.byType(AvatarButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kiểm tra báo thức'));
+    final all = find.text('Xem tất cả quyền (3 đã bật)');
+    await tester.ensureVisible(all);
+    await tester.pumpAndSettle();
+    await tester.tap(all);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Còn 2 mục chưa bật'), findsOneWidget);

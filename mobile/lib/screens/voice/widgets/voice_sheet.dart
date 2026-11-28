@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/slide_in.dart';
+import '../../../core/widgets/speech_bubble.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 
@@ -21,7 +22,6 @@ class VoiceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Center(
       child: SlideIn(
         child: Padding(
@@ -47,16 +47,8 @@ class VoiceSheet extends StatelessWidget {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSizes.s16,
-                        children: [
-                          Text(
-                            'Bạn nói: "$heard"',
-                            style: text.bodySmall?.copyWith(
-                              color: AppColors.inkMuted,
-                            ),
-                          ),
-                          ...children,
-                        ],
+                        spacing: AppSizes.s12,
+                        children: [SpeechBubble(heard), ...children],
                       ),
                     ),
                   ),

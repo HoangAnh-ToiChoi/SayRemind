@@ -7,10 +7,11 @@ import '../auth_storage/auth_providers.dart';
 import '../auth_storage/auth_storage.dart';
 import '../local_db/local_db_providers.dart';
 import '../notifications/notification_providers.dart';
+import '../profile/profile_providers.dart';
 import '../settings/settings_providers.dart';
 
 /// Xóa mọi thứ thuộc người dùng trên máy: báo thức (kể cả đang kêu), thông
-/// báo (cả tóm tắt sáng đã hẹn), bản lưu, hàng chờ và cài đặt. Chỉ dùng khi
+/// báo (cả tóm tắt sáng đã hẹn), bản lưu, hàng chờ, cài đặt và hồ sơ. Chỉ dùng khi
 /// đăng xuất, xóa tài khoản hoặc đổi người dùng.
 final localDataWiperProvider = Provider<Future<void> Function()>((ref) {
   final cache = ref.watch(reminderCacheProvider);
@@ -19,6 +20,7 @@ final localDataWiperProvider = Provider<Future<void> Function()>((ref) {
   final storage = ref.watch(authStorageProvider);
   final settings = ref.watch(settingsStoreProvider);
   final summary = ref.watch(summaryNotificationSchedulerProvider);
+  final profiles = ref.watch(profileStoreProvider);
 
   // Một phần hỏng không được chặn phần còn lại, cũng không chặn đăng nhập
   Future<void> attempt(Future<void> task) async {
@@ -36,6 +38,7 @@ final localDataWiperProvider = Provider<Future<void> Function()>((ref) {
       attempt(notifier.cancelAll()),
       attempt(summary.cancel()),
       attempt(settings.clear()),
+      attempt(profiles.clear()),
     ]);
     // Xóa chủ và cờ sau cùng: tắt app giữa chừng thì lần sau vẫn biết còn dữ
     // liệu và xóa nốt

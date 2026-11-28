@@ -28,7 +28,7 @@ class StepSkeleton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSizes.s16,
           children: [
-            block(AppSizes.appMark, 0.25),
+            block(AppSizes.skeletonRow, 0.25),
             block(AppSizes.s32, 0.75),
             block(AppSizes.s20, 1),
             block(AppSizes.s20, 0.6),
