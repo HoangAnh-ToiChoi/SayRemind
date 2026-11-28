@@ -18,7 +18,6 @@ abstract final class AppIcons {
   static const IconData alarm = LucideIcons.alarmClock;
   static const IconData exactTime = LucideIcons.clockAlert;
   static const IconData time = LucideIcons.clock;
-  static const IconData readAloud = LucideIcons.volume2;
   static const IconData vibrate = LucideIcons.vibrate;
   static const IconData radioOff = LucideIcons.circle;
   static const IconData radioOn = LucideIcons.circleDot;
@@ -29,7 +28,6 @@ abstract final class AppIcons {
   static const IconData logOut = LucideIcons.logOut;
   static const IconData notHeard = LucideIcons.earOff;
   static const IconData fullScreen = LucideIcons.maximize;
-  static const IconData allDone = LucideIcons.calendarCheck;
   static const IconData battery = LucideIcons.batteryCharging;
   static const IconData keyboard = LucideIcons.keyboard;
   static const IconData edit = LucideIcons.pencil;

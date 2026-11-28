@@ -74,13 +74,5 @@ void main() {
       expect('\n'.allMatches(content.body), hasLength(5));
       expect(content.body, endsWith('và 2 việc khác'));
     });
-
-    test('câu đọc danh sách thô', () {
-      expect(
-        spokenAgenda([(title: 'Họp', wall: DateTime.utc(2026, 11, 28, 15))]),
-        'Hôm nay bạn có 1 việc. Lúc 15:00, Họp.',
-      );
-      expect(spokenAgenda(const []), 'Hôm nay bạn không có lịch nào.');
-    });
   });
 }

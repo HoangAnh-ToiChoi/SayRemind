@@ -70,12 +70,12 @@ Mở `http://127.0.0.1:5173/`. Tham số đặt **trước** dấu `#` (`mobile/
 | `login=fail` | Đăng nhập Google giả báo lỗi |
 | `cache=1` | Máy đã có bản lưu (thử cùng `state=error` hoặc `loading`) |
 | `ring=1` | Mở lúc một chuông đang kêu |
-| `ai=ok`, `down`, `quota`, `offline` | AI giả cho lệnh nói và tóm tắt |
+| `ai=ok`, `down`, `quota`, `offline` | AI giả cho lệnh nói |
 | `mic=ok`, `denied`, `silent`, `unavailable` | Micro giả |
 | `delete=fail` | Xóa tài khoản bị từ chối |
 | `unsent=1` | Còn một nút Xong chưa gửi (thử hộp đăng xuất) |
 
-Ví dụ: `http://127.0.0.1:5173/?state=empty#/settings`. Màn tóm tắt: `#/summary`. Thêm, sửa, xóa chỉ lưu trong bộ nhớ, tải lại trang là về dữ liệu mẫu.
+Ví dụ: `http://127.0.0.1:5173/?state=empty#/settings`. Thêm, sửa, xóa chỉ lưu trong bộ nhớ, tải lại trang là về dữ liệu mẫu.
 
 ## Test
 
@@ -97,7 +97,7 @@ cd backend && npm run test:aiPrompts           # chạy tay: 25 câu qua Gemini 
 | Test hook | Đã chạy: 19/19 |
 | Giao diện | Chỉ thử trên bản xem thử web với dữ liệu giả |
 | `npm audit` | Gói chạy thật: 0 lỗ hổng. Tính cả gói dev: còn 2 mức moderate (dưới `nodemon`) |
-| Gemini thật, `test:aiPrompts` | Đúng 25/25 với `gemini-3.5-flash-lite` ngày 2026-11-28; chưa thử tóm tắt buổi sáng |
+| Gemini thật, `test:aiPrompts` | Đúng 25/25 với `gemini-3.5-flash-lite` ngày 2026-11-28 |
 | Supabase thật, migration `001_init.sql` | **Chưa chạy** |
 | Đăng nhập Google thật | **Chưa chạy** |
 | Deploy Railway | **Chưa chạy** |

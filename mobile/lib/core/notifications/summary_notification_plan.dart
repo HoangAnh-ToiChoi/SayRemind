@@ -9,7 +9,7 @@ import '../summary/summary_text.dart';
 /// Đặt trước ngần này ngày; mở app hoặc danh sách đổi thì đặt tiếp.
 const summaryDaysAhead = 14;
 
-/// Chạm thông báo mang chuỗi này thì mở màn tóm tắt.
+/// Chạm thông báo mang chuỗi này thì về màn danh sách.
 const summaryPayload = 'morning_summary';
 
 // Dải riêng nằm trên mã chuông thử (2000000000). Mã báo thức của lịch đều thấp

@@ -18,11 +18,10 @@
 - 2026-11-28 · Thông báo của chuông đang kêu không có nút tắt · cố ý để lịch lặp được đặt lần kế tiếp từ màn báo thức.
 - 2026-11-28 · Thông báo trên màn khóa hiện tên lịch và ghi chú · chưa có tùy chọn ẩn nội dung riêng tư.
 - 2026-11-28 · Mở chính sách quyền riêng tư bằng trình duyệt từ màn Cài đặt (cần thêm gói url_launcher) · chưa có trang công khai; hiện app hiện bản tóm tắt và cho sao chép địa chỉ.
-- 2026-11-28 · Chạm thông báo tóm tắt khi màn tóm tắt đã nằm dưới một form đang nhập: router pop về màn tóm tắt, dữ liệu chưa lưu bị mất (`router.dart`, openSummary) · phát hiện khi viết tài liệu, chưa sửa code.
 - 2026-11-28 · Màn giọng nói bị che lúc đang chờ AI: lời gọi vẫn chạy tiếp, về sau vẫn có thể đọc to câu trả lời hoặc thay màn bằng form tay (`voice_provider.dart`, pause chỉ xử lý trạng thái đang nghe) · phát hiện khi viết tài liệu, chưa sửa code.
 - 2026-11-28 · Log lỗi database thành `Server error: undefined` vì lỗi supabase-js là object thường, không có stack (`errorHandle.controller.js`) · suy ra từ code, chưa chạy với DB thật.
 - 2026-11-28 · Gói alarm ghi tiêu đề, ghi chú ra logcat khi đặt lại sau khởi động (`BootReceiver.kt`) · nằm trong gói ngoài, cần cân nhắc cách xử lý.
-- 2026-11-28 · App khác mở được MainActivity với intent giả thông báo tóm tắt (mở màn tóm tắt, đọc to lịch, tốn lượt AI) hoặc extra `route` · suy ra từ code, cần thử trên máy.
+- 2026-11-28 · App khác mở được MainActivity với intent giả thông báo buổi sáng (đưa app về màn danh sách) hoặc extra `route` · suy ra từ code, cần thử trên máy.
 - 2026-11-28 · `/auth/google` và `/auth/refresh` chung bộ đếm 10 lượt/15 phút theo IP, người dùng chung IP dễ bị 429 · cần tách hoặc nới.
 - 2026-11-28 · Không giới hạn số lịch mỗi user khi tạo; danh sách cắt ở 1000 nên lịch sau đó không được đặt chuông · v1 chưa cần.
 - 2026-11-28 · Không dọn `user_sessions` hết hạn và `ai_usage` cũ; lịch đã xong giữ tới khi xóa tài khoản · cần quyết định thời gian giữ.

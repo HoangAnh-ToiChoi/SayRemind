@@ -10,11 +10,6 @@ const commandSchema = z.object({
   timezone,
 });
 
-const summarySchema = z.object({
-  date: z.iso.date('date phải có dạng YYYY-MM-DD').optional(),
-  timezone,
-});
-
 // Tham số Gemini trả về (khóa là tên tool); giới hạn giống API lịch nhắc để app lưu được
 const id = z.string().min(1);
 
@@ -40,4 +35,4 @@ const toolArgsSchemas = Object.freeze({
   }),
 });
 
-export { commandSchema, summarySchema, toolArgsSchemas };
+export { commandSchema, toolArgsSchemas };

@@ -4,7 +4,7 @@ import '../../theme/app_icons.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/app_text.dart';
 
-/// Nút "Nhấn để nói": hành động chính của danh sách và màn tóm tắt.
+/// Nút "Nhấn để nói": hành động chính của danh sách.
 class MicButton extends StatelessWidget {
   const MicButton({super.key, required this.onPressed});
 

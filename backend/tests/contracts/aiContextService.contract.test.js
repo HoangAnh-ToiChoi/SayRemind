@@ -31,6 +31,30 @@ describe('services/aiContext.service.js — selectUpcoming', () => {
   });
 });
 
+describe('services/aiContext.service.js — dayItems một ngày', () => {
+  it('lấy đúng [00:00, 24:00) địa phương, lịch daily đúng giờ, sắp theo giờ', () => {
+    const rows = [
+      row('cuoi', '2026-11-28T16:59:00Z'),
+      row('mai', '2026-11-28T17:00:00Z'),
+      row('qua', '2026-11-27T16:59:00Z'),
+      row('dau', '2026-11-27T17:00:00Z'),
+      row('thuoc', '2026-01-01T00:00:00Z', 'daily'),
+    ];
+    assert.deepEqual(aiContext.dayItems(rows, '2026-11-28', TZ), [
+      { id: 'dau', title: 'dau', time: '2026-11-27T17:00:00.000Z' },
+      { id: 'thuoc', title: 'thuoc', time: '2026-11-28T00:00:00.000Z' },
+      { id: 'cuoi', title: 'cuoi', time: '2026-11-28T16:59:00.000Z' },
+    ]);
+  });
+
+  it('lịch daily giữ giờ địa phương qua đổi giờ DST', () => {
+    // 07:00 New York: trước 01/11 là UTC-4, sau là UTC-5
+    const rows = [row('ny', '2026-10-01T11:00:00Z', 'daily')];
+    const items = aiContext.dayItems(rows, '2026-11-28', NY);
+    assert.deepEqual(items.map((item) => item.time), ['2026-11-28T12:00:00.000Z']);
+  });
+});
+
 describe('services/aiContext.service.js — dayItems ngày đổi giờ DST', () => {
   const times = (rows, date) => aiContext.dayItems(rows, date, NY).map(({ id, time }) => [id, time]);
 

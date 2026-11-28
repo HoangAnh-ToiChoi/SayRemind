@@ -15,14 +15,6 @@ class AiAnswerService {
     return this.#cap(text);
   }
 
-  // Tóm tắt buổi sáng: `items` là mọi lần nhắc trong ngày, đã xếp theo giờ
-  summary(items, { date, isToday, timezone }) {
-    if (!items.length) return isToday ? AI_REPLIES.NOTHING_TODAY : AI_REPLIES.NOTHING_THAT_DAY;
-    const when = isToday ? 'Hôm nay' : `Ngày ${this.#shortDate(date)}`;
-    const found = items.map((item) => ({ title: item.title, time: aiContextService.localTime(item.time, timezone) }));
-    return this.#cap(`${when} bạn có ${found.length} lịch: ${this.#list(found, true)}.`);
-  }
-
   // Đếm theo ký tự Unicode để không cắt đôi một cặp surrogate
   #cap(text) {
     return Array.from(text).slice(0, ANSWER_MAX_CHARS).join('');

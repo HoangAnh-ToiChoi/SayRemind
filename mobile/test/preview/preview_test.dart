@@ -257,7 +257,7 @@ void main() {
     });
   });
 
-  group('tóm tắt, cài đặt và tài khoản giả', () {
+  group('cài đặt và tài khoản giả', () {
     test('đọc ?delete=fail và ?unsent=1', () {
       PreviewOptions read(String query) =>
           PreviewOptions.fromUri(Uri.parse('http://x/?$query'));
@@ -274,32 +274,6 @@ void main() {
       await service.update({'summary_time': '06:30'});
 
       expect((await service.get()).summaryTime, '06:30');
-    });
-
-    test('tóm tắt đọc được bằng service thật', () async {
-      final data = await ApiAiService(build(PreviewState.data)).summary('UTC');
-      final empty = await ApiAiService(build(PreviewState.empty))
-          .summary('UTC');
-
-      expect(data.text, startsWith('Hôm nay bạn'));
-      expect(empty.items, isEmpty);
-    });
-
-    test('?ai=down cũng làm tóm tắt lỗi', () async {
-      final service = ApiAiService(
-        ApiClient(
-          storage: MemoryAuthStorage(signedIn: true),
-          onSignedOut: () {},
-          baseUrl: 'https://preview.invalid/api',
-          adapter: PreviewApiAdapter(
-            PreviewState.data,
-            ai: PreviewAi.down,
-            latency: Duration.zero,
-          ),
-        ),
-      );
-
-      await expectLater(service.summary('UTC'), throwsA(isA<ApiException>()));
     });
 
     test('đăng xuất, xóa tài khoản thành công và thất bại', () async {

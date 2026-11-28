@@ -59,7 +59,7 @@ class PreviewApiAdapter implements HttpClientAdapter {
         : _failure(handled.status, error, handled.message);
   }
 
-  /// `?ai=` áp cho cả hiểu câu nói lẫn tóm tắt.
+  /// `?ai=` giả các lỗi khi hiểu câu nói.
   ResponseBody _ai(RequestOptions options) {
     if (ai == PreviewAi.offline) {
       throw DioException.connectionError(
@@ -72,9 +72,6 @@ class PreviewApiAdapter implements HttpClientAdapter {
     }
     if (ai == PreviewAi.quota) {
       return _failure(429, 'AI_QUOTA_EXCEEDED', 'Bạn đã hết lượt AI hôm nay.');
-    }
-    if (options.uri.path == '${_aiPrefix}summary') {
-      return _success(fakeAiSummary(_reminders.openRows, DateTime.now()));
     }
     final body = options.data;
     final text = body is Map ? '${body['text']}' : '';
