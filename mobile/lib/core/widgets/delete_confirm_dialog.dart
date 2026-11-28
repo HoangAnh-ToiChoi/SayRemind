@@ -5,6 +5,8 @@ import '../../theme/app_sizes.dart';
 import '../format/date_labels.dart';
 import '../recurrence/next_occurrence.dart';
 import 'status_banner.dart';
+import '../../theme/app_icons.dart';
+import 'slide_in.dart';
 
 /// Hỏi lại trước khi xóa một lịch. Trả true khi người dùng bấm Xóa.
 Future<bool> confirmDeleteReminder(
@@ -15,12 +17,14 @@ Future<bool> confirmDeleteReminder(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => DeleteReminderDialog(
-      title: title,
-      when: when,
-      repeat: repeat,
-      onKeep: () => Navigator.pop(context, false),
-      onDelete: () => Navigator.pop(context, true),
+    builder: (context) => SlideIn(
+      child: DeleteReminderDialog(
+        title: title,
+        when: when,
+        repeat: repeat,
+        onKeep: () => Navigator.pop(context, false),
+        onDelete: () => Navigator.pop(context, true),
+      ),
     ),
   );
   return confirmed ?? false;
@@ -72,10 +76,7 @@ class DeleteReminderDialog extends StatelessWidget {
             const CircleAvatar(
               radius: AppSizes.s24,
               backgroundColor: AppColors.dangerSoft,
-              child: Icon(
-                Icons.delete_outline_rounded,
-                color: AppColors.danger,
-              ),
+              child: Icon(AppIcons.delete, color: AppColors.danger),
             ),
             Text('Xóa lịch này?', style: text.titleLarge),
             Text.rich(

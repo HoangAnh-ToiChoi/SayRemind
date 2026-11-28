@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../theme/app_sizes.dart';
 import '../constants/privacy.dart';
+import '../../../theme/app_icons.dart';
+import '../../../core/widgets/slide_in.dart';
 
 class PrivacyTile extends StatelessWidget {
   const PrivacyTile({super.key});
@@ -14,11 +16,11 @@ class PrivacyTile extends StatelessWidget {
       child: ListTile(
         onTap: () => showDialog<void>(
           context: context,
-          builder: (_) => const PrivacyDialog(),
+          builder: (_) => const SlideIn(child: PrivacyDialog()),
         ),
-        leading: const Icon(Icons.privacy_tip_outlined),
+        leading: const Icon(AppIcons.privacy),
         title: const Text('Chính sách quyền riêng tư'),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const Icon(AppIcons.next),
       ),
     );
   }

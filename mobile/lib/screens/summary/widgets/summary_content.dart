@@ -5,6 +5,7 @@ import '../../../core/widgets/status_banner.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../providers/summary_provider.dart';
+import '../../../theme/app_icons.dart';
 
 const _fromDevice = 'Chưa tóm tắt được bằng AI, đang đọc lịch lưu trên máy.';
 
@@ -43,7 +44,7 @@ class SummaryContent extends StatelessWidget {
           ),
         if (empty)
           const Icon(
-            Icons.event_available_outlined,
+            AppIcons.allDone,
             size: AppSizes.emptyMarkIcon,
             color: AppColors.brand,
           ),
@@ -56,7 +57,7 @@ class SummaryContent extends StatelessWidget {
           alignment: empty ? Alignment.center : Alignment.centerLeft,
           child: OutlinedButton.icon(
             onPressed: onReplay,
-            icon: const Icon(Icons.volume_up_outlined),
+            icon: const Icon(AppIcons.readAloud),
             label: const Text('Đọc lại'),
           ),
         ),

@@ -10,6 +10,7 @@ import 'providers/login_provider.dart';
 import 'widgets/google_login_button.dart';
 import 'widgets/login_intro.dart';
 import 'widgets/session_expired_banner.dart';
+import '../../core/widgets/slide_in.dart';
 
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
@@ -36,17 +37,22 @@ class LoginScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSizes.s16,
                   children: [
-                    const Expanded(child: Center(child: LoginIntro())),
+                    const Expanded(
+                      child: Center(child: SlideIn(child: LoginIntro())),
+                    ),
                     if (expired) const SessionExpiredBanner(),
                     if (error != null)
                       StatusBanner(
                         message: loginErrorMessage(error),
                         onAction: signIn,
                       ),
-                    GoogleLoginButton(
-                      key: googleButtonKey,
-                      loading: login.isLoading,
-                      onPressed: signIn,
+                    SlideIn(
+                      order: 3,
+                      child: GoogleLoginButton(
+                        key: googleButtonKey,
+                        loading: login.isLoading,
+                        onPressed: signIn,
+                      ),
                     ),
                     Text(
                       'Khi tiếp tục, bạn đồng ý với Chính sách quyền riêng tư.',

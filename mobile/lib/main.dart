@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app.dart';
 import 'core/auth_storage/auth_providers.dart';
@@ -11,6 +12,8 @@ import 'services/api_client.dart';
 
 Future<void> main() async {
   ensureSecureBaseUrl(apiBaseUrl, isRelease: kReleaseMode);
+  // Bản release chỉ giữ icon thật sự dùng, không kèm cả bộ font
+  LucideIcons.forceCompileTimeTreeShaking();
   WidgetsFlutterBinding.ensureInitialized();
   const storage = SecureAuthStorage();
   final status = await readInitialAuthStatus(storage);

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/constants/routes.dart';
@@ -20,6 +19,8 @@ import '../../../preview/memory_reminder_store.dart';
 import '../../helpers/fake_ai_service.dart';
 import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/pump_app.dart';
+
+import 'package:sayremind/theme/app_icons.dart';
 
 void main() {
   final dentist = reminderAt('a', const Duration(hours: 3), title: 'Nha sĩ');
@@ -96,7 +97,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hôm nay bạn không có lịch nào.'), findsOneWidget);
-    expect(find.byIcon(Icons.event_available_outlined), findsOneWidget);
+    expect(find.byIcon(AppIcons.allDone), findsOneWidget);
     expect(speaker.spoken, ['Hôm nay bạn không có lịch nào.']);
   });
 

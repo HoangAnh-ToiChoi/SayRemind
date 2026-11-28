@@ -60,6 +60,8 @@ Font **Be Vietnam Pro** (gói `google_fonts` hoặc nhúng file vào `assets/fon
 - Chiều cao: ô nhập 52, nút 52 (trong sheet) / 56 (cuối màn), nút mic 64, nút báo thức 64, nút tròn 48.
 - Vùng chạm tối thiểu 48.
 - Chuyển động 150–250ms; tắt khi `MediaQuery.disableAnimations`.
+- Nội dung xuất hiện bằng `SlideIn` (trượt lên 24 và hiện dần, các phần kế nhau trễ 40ms, tối đa 6 bậc). Màn mới dùng `SlideUpPageTransitionsBuilder`. Màn báo thức không dùng `SlideIn` cho nút để bấm được ngay.
+- Icon: bộ Lucide (`lucide_icons_flutter`), chỉ lấy qua `theme/app_icons.dart`; widget không gọi `Icons.` hay `LucideIcons.`.
 
 ## Thành phần
 

@@ -19,6 +19,8 @@ import '../../helpers/fake_reminder_service.dart';
 import '../../helpers/fake_settings_service.dart';
 import '../../helpers/pump_app.dart';
 
+import 'package:sayremind/theme/app_icons.dart';
+
 void main() {
   late FakeSettingsService service;
   late MemorySettingsStore store;
@@ -141,7 +143,7 @@ void main() {
 
     await tester.tap(find.text('Giờ nhắc'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.tap(find.byIcon(AppIcons.keyboard));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '08');
     await tester.enterText(find.byType(TextField).last, '15');

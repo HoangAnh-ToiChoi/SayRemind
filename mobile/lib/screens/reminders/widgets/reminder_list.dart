@@ -7,6 +7,7 @@ import '../../../core/clock/clock_providers.dart';
 import '../../../core/format/date_labels.dart';
 import '../../../core/widgets/reminder_card.dart';
 import '../../../core/widgets/section_title.dart';
+import '../../../core/widgets/slide_in.dart';
 import '../../../core/timezone/device_timezone.dart';
 import '../../../core/reminders/reminder.dart';
 import '../../../theme/app_sizes.dart';
@@ -50,20 +51,31 @@ class ReminderList extends ConsumerWidget {
       );
     }
 
+    final parts = <(Key, Widget)>[
+      if (next != null)
+        (
+          const ValueKey('next'),
+          NextUpBanner(entry: next, now: now, today: today),
+        ),
+      for (final (title, entries) in [
+        ('Hôm nay', groups.today),
+        ('Sắp tới', groups.upcoming),
+        (groups.lastTitle, groups.repeatingOrMissed),
+      ])
+        if (entries.isNotEmpty) ...[
+          (ValueKey('title-$title'), SectionTitle(title)),
+          for (final entry in entries)
+            (ValueKey('slide-${entry.reminder.id}'), card(entry)),
+        ],
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSizes.s8,
       children: [
-        if (next != null) NextUpBanner(entry: next, now: now, today: today),
-        for (final (title, entries) in [
-          ('Hôm nay', groups.today),
-          ('Sắp tới', groups.upcoming),
-          (groups.lastTitle, groups.repeatingOrMissed),
-        ])
-          if (entries.isNotEmpty) ...[
-            SectionTitle(title),
-            for (final entry in entries) card(entry),
-          ],
+        // Khóa theo nội dung: xóa một lịch thì các thẻ còn lại không trượt lại
+        for (final (index, (key, part)) in parts.indexed)
+          SlideIn(key: key, order: index, child: part),
       ],
     );
   }

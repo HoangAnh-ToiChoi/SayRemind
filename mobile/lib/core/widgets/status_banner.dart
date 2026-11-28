@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../../theme/app_icons.dart';
 
 enum StatusKind { warning, danger }
 
@@ -12,7 +13,7 @@ class StatusBanner extends StatelessWidget {
     required this.message,
     this.title,
     this.kind = StatusKind.danger,
-    this.icon = Icons.error_outline_rounded,
+    this.icon = AppIcons.error,
     this.actionLabel = 'Thử lại',
     this.onAction,
   });

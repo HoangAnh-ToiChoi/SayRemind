@@ -11,6 +11,7 @@ import 'widgets/empty_reminders.dart';
 import 'widgets/list_header.dart';
 import 'widgets/reminder_list.dart';
 import '../../core/widgets/skeleton_card.dart';
+import '../../theme/app_icons.dart';
 
 const _errorTitle = 'Không tải được lịch mới';
 
@@ -54,7 +55,7 @@ class RemindersScreen extends ConsumerWidget {
                       message: error is ApiException
                           ? error.message
                           : 'Có lỗi xảy ra.',
-                      icon: Icons.wifi_off_rounded,
+                      icon: AppIcons.offline,
                       onAction: refresh,
                     ),
                   ]),
@@ -73,7 +74,7 @@ class RemindersScreen extends ConsumerWidget {
         : StatusBanner(
             title: _errorTitle,
             message: 'Đang hiện bản lưu trên máy. Báo thức vẫn kêu đúng giờ.',
-            icon: Icons.wifi_off_rounded,
+            icon: AppIcons.offline,
             onAction: onRetry,
           );
     if (state.items.isNotEmpty) {

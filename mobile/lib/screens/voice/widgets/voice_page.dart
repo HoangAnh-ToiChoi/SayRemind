@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 /// Khung các bước chưa có thẻ: nút đóng, nội dung cuộn được ở giữa, nút đáy.
 class VoicePage extends StatelessWidget {
@@ -27,7 +28,7 @@ class VoicePage extends StatelessWidget {
             child: IconButton(
               tooltip: 'Đóng',
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(AppIcons.close),
             ),
           ),
         ),

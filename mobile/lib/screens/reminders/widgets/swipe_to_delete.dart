@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../helpers/group_reminders.dart';
 import 'reminder_actions.dart';
+import '../../../theme/app_icons.dart';
 
 /// Vuốt sang trái để xóa, có hỏi lại.
 class SwipeToDelete extends ConsumerWidget {
@@ -32,7 +33,7 @@ class SwipeToDelete extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppSizes.rCard),
         ),
         child: const Icon(
-          Icons.delete_outline_rounded,
+          AppIcons.delete,
           color: AppColors.surface,
           semanticLabel: 'Xóa',
         ),

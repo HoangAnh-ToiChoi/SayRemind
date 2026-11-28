@@ -6,6 +6,8 @@ import '../../../theme/app_sizes.dart';
 import '../providers/account_provider.dart';
 import 'delete_account_dialog.dart';
 import 'logout_dialog.dart';
+import '../../../theme/app_icons.dart';
+import '../../../core/widgets/slide_in.dart';
 
 /// Đăng xuất và xóa tài khoản, cả hai đều hỏi lại.
 class AccountSection extends ConsumerStatefulWidget {
@@ -35,7 +37,9 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => LogoutDialog(unsent: unsent, onLogout: actions.logout),
+      builder: (_) => SlideIn(
+        child: LogoutDialog(unsent: unsent, onLogout: actions.logout),
+      ),
     );
   });
 
@@ -43,7 +47,8 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     final actions = ref.read(accountProvider);
     return showDialog<void>(
       context: context,
-      builder: (_) => DeleteAccountDialog(onDelete: actions.deleteAccount),
+      builder: (_) =>
+          SlideIn(child: DeleteAccountDialog(onDelete: actions.deleteAccount)),
     );
   });
 
@@ -59,7 +64,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             backgroundColor: AppColors.surface,
             foregroundColor: AppColors.ink,
           ),
-          icon: const Icon(Icons.logout_rounded),
+          icon: const Icon(AppIcons.logOut),
           label: const Text('Đăng xuất'),
         ),
         TextButton(

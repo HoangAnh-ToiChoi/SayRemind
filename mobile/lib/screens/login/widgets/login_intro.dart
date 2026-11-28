@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 const _benefits = [
   'AI tự hiểu ngày, giờ, kiểu lặp',
@@ -53,7 +54,7 @@ class _AppMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.rAppMark),
       ),
       child: const Icon(
-        Icons.mic_none_rounded,
+        AppIcons.mic,
         size: AppSizes.appMarkIcon,
         color: AppColors.surface,
       ),
@@ -75,7 +76,7 @@ class _Benefit extends StatelessWidget {
           radius: AppSizes.benefitMarkRadius,
           backgroundColor: AppColors.brandSoft,
           child: Icon(
-            Icons.check_rounded,
+            AppIcons.check,
             size: AppSizes.s16,
             color: AppColors.brand,
           ),

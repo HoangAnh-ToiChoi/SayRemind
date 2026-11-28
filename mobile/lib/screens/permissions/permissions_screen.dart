@@ -13,6 +13,7 @@ import '../../core/widgets/permissions_error.dart';
 import 'widgets/permission_step.dart';
 import 'widgets/step_progress.dart';
 import 'widgets/step_skeleton.dart';
+import '../../core/widgets/slide_in.dart';
 
 /// Hướng dẫn bật từng quyền, mỗi quyền một bước.
 class PermissionsScreen extends ConsumerStatefulWidget {
@@ -51,12 +52,16 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
               StepProgress(current: _index, total: AppPermission.values.length),
               Expanded(
                 child: switch (permissions) {
-                  _ when granted != null => PermissionStep(
-                    permission: permission,
-                    granted: granted[permission] ?? false,
-                    onRequest: () =>
-                        requestPermission(context, ref, permission),
-                    onNext: _next,
+                  _ when granted != null => SlideIn(
+                    // Mỗi bước một khóa: sang bước mới thì trượt lên lại
+                    key: ValueKey(permission),
+                    child: PermissionStep(
+                      permission: permission,
+                      granted: granted[permission] ?? false,
+                      onRequest: () =>
+                          requestPermission(context, ref, permission),
+                      onNext: _next,
+                    ),
                   ),
                   AsyncError() => PermissionsError(
                     onRetry: ref.read(permissionsProvider.notifier).reload,

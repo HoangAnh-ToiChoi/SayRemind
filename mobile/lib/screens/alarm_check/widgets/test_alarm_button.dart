@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/alarm/alarm_providers.dart';
 import '../../../theme/app_sizes.dart';
 import '../helpers/test_alarm_message.dart';
+import '../../../theme/app_icons.dart';
 
 class TestAlarmButton extends ConsumerWidget {
   const TestAlarmButton({super.key});
@@ -36,7 +37,7 @@ class TestAlarmButton extends ConsumerWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(AppSizes.buttonHeightBottom),
           ),
-          icon: const Icon(Icons.alarm_rounded),
+          icon: const Icon(AppIcons.alarm),
           label: const Text('Thử kêu sau 10 giây'),
         ),
       ),

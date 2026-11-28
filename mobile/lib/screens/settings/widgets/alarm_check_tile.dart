@@ -6,6 +6,7 @@ import '../../../constants/routes.dart';
 import '../../../core/permissions/permissions_provider.dart';
 import '../../../theme/app_colors.dart';
 import '../helpers/permission_hint.dart';
+import '../../../theme/app_icons.dart';
 
 /// Lối vào Kiểm tra báo thức, báo ngay còn mấy quyền chưa bật.
 class AlarmCheckTile extends ConsumerWidget {
@@ -24,7 +25,7 @@ class AlarmCheckTile extends ConsumerWidget {
       child: ListTile(
         onTap: () => context.push(Routes.alarmCheck),
         leading: Icon(
-          warn ? Icons.error_outline_rounded : Icons.alarm_rounded,
+          warn ? AppIcons.error : AppIcons.alarm,
           color: warn ? AppColors.warning : AppColors.brand,
         ),
         title: const Text('Kiểm tra báo thức'),
@@ -32,7 +33,7 @@ class AlarmCheckTile extends ConsumerWidget {
           hint.text,
           style: TextStyle(color: warn ? AppColors.warning : null),
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const Icon(AppIcons.next),
       ),
     );
   }

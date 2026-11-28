@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
+import '../../../theme/app_icons.dart';
 
 class EmptyReminders extends StatelessWidget {
   const EmptyReminders({super.key});
@@ -19,7 +20,7 @@ class EmptyReminders extends StatelessWidget {
             radius: AppSizes.emptyMarkRadius,
             backgroundColor: AppColors.brandSoft,
             child: Icon(
-              Icons.mic_none_rounded,
+              AppIcons.mic,
               size: AppSizes.emptyMarkIcon,
               color: AppColors.brand,
             ),

@@ -48,6 +48,14 @@ abstract final class AppSizes {
   static const motionFast = Duration(milliseconds: 150);
   static const motionSlow = Duration(milliseconds: 250);
 
+  /// Độ trễ giữa hai phần xuất hiện lần lượt, và số bậc trễ tối đa.
+  static const motionStagger = Duration(milliseconds: 40);
+  static const motionStaggerMax = 6;
+
+  /// Quãng trượt lên của một phần nội dung, và của cả màn (theo chiều cao).
+  static const double slideDistance = 24;
+  static const double pageSlideFraction = 0.06;
+
   /// Trả Duration.zero khi người dùng bật "giảm chuyển động" của hệ thống.
   static Duration motion(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

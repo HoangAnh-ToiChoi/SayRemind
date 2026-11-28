@@ -15,6 +15,8 @@ import '../../../preview/memory_reminder_store.dart';
 import '../../helpers/fake_auth_storage.dart';
 import '../../helpers/fake_google_auth.dart';
 
+import 'package:sayremind/theme/app_icons.dart';
+
 const buttonText = 'Tiếp tục với Google';
 const policyText = 'Khi tiếp tục, bạn đồng ý với Chính sách quyền riêng tư.';
 
@@ -66,7 +68,7 @@ void main() {
     expect(find.text('AI tự hiểu ngày, giờ, kiểu lặp'), findsOneWidget);
     expect(find.text('Bạn xem lại rồi mới lưu'), findsOneWidget);
     expect(find.text('Tóm tắt lịch mỗi sáng'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
+    expect(find.byIcon(AppIcons.check), findsNWidgets(3));
     expect(find.text(buttonText), findsOneWidget);
     expect(find.text(policyText), findsOneWidget);
     expect(find.text('Thử lại'), findsNothing);

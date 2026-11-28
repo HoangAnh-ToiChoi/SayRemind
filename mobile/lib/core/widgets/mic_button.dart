@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_sizes.dart';
+import '../../theme/app_icons.dart';
 
 /// Nút "Nhấn và nói": hành động chính của danh sách và màn tóm tắt.
 class MicButton extends StatelessWidget {
@@ -16,7 +17,7 @@ class MicButton extends StatelessWidget {
         shape: const StadiumBorder(),
         minimumSize: const Size.fromHeight(AppSizes.micButtonHeight),
       ),
-      icon: const Icon(Icons.mic_none_rounded),
+      icon: const Icon(AppIcons.mic),
       label: const Text('Nhấn và nói'),
     );
   }

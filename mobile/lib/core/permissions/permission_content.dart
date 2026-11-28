@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_permission.dart';
+import '../../theme/app_icons.dart';
 
 /// Chữ và biểu tượng của một quyền.
 typedef PermissionContent = ({
@@ -23,7 +24,7 @@ PermissionContent permissionContent(AppPermission permission) =>
         reason: 'Để nghe bạn nói và chuyển thành lịch nhắc.',
         howTo: 'Bấm "Cho phép", rồi chọn "Khi dùng ứng dụng".',
         actionLabel: _allow,
-        icon: Icons.mic_none_rounded,
+        icon: AppIcons.mic,
       ),
       AppPermission.notifications => (
         name: 'Thông báo',
@@ -31,7 +32,7 @@ PermissionContent permissionContent(AppPermission permission) =>
         reason: 'Để hiện báo thức, tóm tắt buổi sáng và nhắc lịch đã lỡ.',
         howTo: 'Bấm "Cho phép", rồi chọn "Cho phép" trong hộp hỏi.',
         actionLabel: _allow,
-        icon: Icons.notifications_none_rounded,
+        icon: AppIcons.notification,
       ),
       AppPermission.exactAlarm => (
         name: 'Báo thức đúng giờ',
@@ -39,7 +40,7 @@ PermissionContent permissionContent(AppPermission permission) =>
         reason: 'Để chuông kêu đúng giờ hẹn, không bị máy dời lại.',
         howTo: 'Bấm "Mở cài đặt", bật "Cho phép đặt báo thức và lời nhắc".',
         actionLabel: _openSettings,
-        icon: Icons.alarm_rounded,
+        icon: AppIcons.alarm,
       ),
       AppPermission.fullScreen => (
         name: 'Hiện toàn màn hình',
@@ -47,7 +48,7 @@ PermissionContent permissionContent(AppPermission permission) =>
         reason: 'Để báo thức hiện lên cả khi điện thoại đang khóa.',
         howTo: 'Bấm "Mở cài đặt", bật quyền hiện thông báo toàn màn hình.',
         actionLabel: _openSettings,
-        icon: Icons.fullscreen_rounded,
+        icon: AppIcons.fullScreen,
       ),
       AppPermission.battery => (
         name: 'Bỏ tối ưu pin',
@@ -57,7 +58,7 @@ PermissionContent permissionContent(AppPermission permission) =>
             'làm mất báo thức.',
         howTo: 'Bấm "Cho phép", rồi đồng ý cho app chạy không giới hạn pin.',
         actionLabel: _allow,
-        icon: Icons.battery_charging_full_rounded,
+        icon: AppIcons.battery,
       ),
     };
 
@@ -66,8 +67,8 @@ PermissionContent permissionContent(AppPermission permission) =>
 typedef PermissionStatusView = ({String label, IconData icon, bool canEnable});
 
 PermissionStatusView permissionStatusView({required bool granted}) => granted
-    ? (label: 'Đã bật', icon: Icons.check_rounded, canEnable: false)
-    : (label: 'Chưa bật', icon: Icons.priority_high_rounded, canEnable: true);
+    ? (label: 'Đã bật', icon: AppIcons.check, canEnable: false)
+    : (label: 'Chưa bật', icon: AppIcons.warning, canEnable: true);
 
 /// Câu tổng kết đầu màn Kiểm tra báo thức.
 String permissionSummary(Map<AppPermission, bool> granted) {

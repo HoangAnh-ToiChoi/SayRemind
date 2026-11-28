@@ -10,6 +10,7 @@ import '../../core/widgets/status_banner.dart';
 import '../../services/api_exception.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/reminder_form_view.dart';
+import '../../theme/app_icons.dart';
 
 /// Tạo lịch ([reminderId] null) hoặc sửa lịch.
 class ReminderFormScreen extends ConsumerStatefulWidget {
@@ -55,7 +56,7 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
         leading: IconButton(
           tooltip: 'Quay lại',
           onPressed: _back,
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(AppIcons.back),
         ),
         title: Text(id == null ? 'Thêm lịch' : 'Sửa lịch'),
       ),
