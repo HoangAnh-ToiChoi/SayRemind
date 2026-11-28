@@ -41,6 +41,9 @@ abstract final class AppSizes {
   /// Thẻ lịch hẹp hơn mức này (nhân theo cỡ chữ) thì nút "Xong" xuống dòng.
   static const double reminderCardSideActionWidth = 280;
 
+  static const double waveHeight = 48;
+  static const double waveBarWidth = 6;
+
   static const motionFast = Duration(milliseconds: 150);
   static const motionSlow = Duration(milliseconds: 250);
 

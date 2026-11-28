@@ -16,6 +16,7 @@ import 'screens/permissions/permissions_screen.dart';
 import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
+import 'screens/voice/voice_screen.dart';
 
 /// Trả đường dẫn cần chuyển tới, hoặc null nếu được ở lại.
 String? authRedirect(AuthStatus status, String location) {
@@ -56,7 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.permissions,
         builder: (context, state) => const PermissionsScreen(),
       ),
-      _placeholder(Routes.voice, 'Đang nghe'),
+      GoRoute(
+        path: Routes.voice,
+        builder: (context, state) => const VoiceScreen(),
+      ),
       // Phải đứng trước reminderDetail, nếu không "new" bị hiểu là id
       GoRoute(
         path: Routes.reminderNew,
