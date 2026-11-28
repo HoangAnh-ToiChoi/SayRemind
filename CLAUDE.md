@@ -16,7 +16,7 @@ Tài liệu lệch code thì **code là đúng**.
 
 ### 0.1 LÀM (v1)
 
-- Đăng nhập Google → backend tự phát JWT (access 15 phút, refresh 30 ngày xoay vòng).
+- Đăng nhập Google → backend tự phát JWT (access 30 phút, refresh 7 ngày xoay vòng).
 - Lịch nhắc: tạo / sửa / xóa / đánh dấu xong; lặp `none | daily | weekly | monthly`.
 - Báo thức toàn màn hình trên máy (package `alarm`): chuông + rung + đọc to, Hoãn 10 phút / Xong.
 - Giọng nói → chữ (speech_to_text vi-VN) → `/ai/command` → Gemini chọn 1 trong 4 tool → **thẻ xác nhận**, người dùng bấm mới lưu.

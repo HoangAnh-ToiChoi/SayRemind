@@ -126,11 +126,11 @@ Các mức cộng dồn. Response kèm header `RateLimit-Policy`, `RateLimit-Lim
 ### Xác thực và refresh xoay vòng
 
 - Gửi `Authorization: Bearer <accessToken>` (đúng chữ `Bearer` và một dấu cách). Không dùng cookie.
-- Access token: JWT HS256, sống **15 phút**. Refresh token: chuỗi ngẫu nhiên, sống **30 ngày**, server chỉ lưu hash.
-- **Mỗi refresh token dùng đúng một lần.** `/auth/refresh` hủy token cũ và trả cặp mới; client phải lưu ngay cả hai. Token mới có hạn 30 ngày tính từ lúc đổi.
+- Access token: JWT HS256, sống **30 phút**. Refresh token: chuỗi ngẫu nhiên, sống **7 ngày**, server chỉ lưu hash.
+- **Mỗi refresh token dùng đúng một lần.** `/auth/refresh` hủy token cũ và trả cặp mới; client phải lưu ngay cả hai. Token mới có hạn 7 ngày tính từ lúc đổi.
 - Client chỉ nên chạy **một** lệnh refresh tại một thời điểm: hai request cùng dùng một token thì tối đa một bên thành công.
 - Luồng khuyên dùng: nhận 401 `ACCESS_TOKEN_EXPIRED` → refresh một lần → gửi lại request. Nhận `REFRESH_TOKEN_INVALID` → xóa token, về màn đăng nhập. Lỗi mạng, 429 hoặc 500 khi refresh chưa chắc là token hỏng. Nếu server đã đổi token mà client không nhận được response, lần thử lại sẽ nhận `REFRESH_TOKEN_INVALID` và phải đăng nhập lại.
-- Đăng xuất hủy refresh token của phiên, nhưng access token đã phát vẫn qua được auth tới khi hết hạn (tối đa 15 phút). Client phải tự xóa.
+- Đăng xuất hủy refresh token của phiên, nhưng access token đã phát vẫn qua được auth tới khi hết hạn (tối đa 30 phút). Client phải tự xóa.
 
 ---
 
