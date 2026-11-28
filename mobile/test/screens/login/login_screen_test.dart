@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
+import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/screens/login/login_screen.dart';
 import 'package:sayremind/services/api_exception.dart';
 import 'package:sayremind/services/auth_service.dart';
 import 'package:sayremind/theme/app_theme.dart';
 
+import '../../../preview/memory_reminder_store.dart';
 import '../../helpers/fake_auth_storage.dart';
 import '../../helpers/fake_google_auth.dart';
 
@@ -31,6 +33,7 @@ void main() {
         retry: (retryCount, error) => null,
         overrides: [
           authStorageProvider.overrideWithValue(FakeAuthStorage()),
+          reminderStoreProvider.overrideWithValue(MemoryReminderStore()),
           googleAuthClientProvider.overrideWithValue(google),
           authServiceProvider.overrideWithValue(service),
         ],
@@ -117,8 +120,10 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.text(buttonText));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(buttonText));
       await tester.pumpAndSettle();
+      expect(find.text(ApiException.network.message), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.text(policyText));

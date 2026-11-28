@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/widgets/status_banner.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import 'helpers/login_error_message.dart';
 import 'providers/login_provider.dart';
 import 'widgets/google_login_button.dart';
-import 'widgets/login_error_banner.dart';
 import 'widgets/login_intro.dart';
 
 class LoginScreen extends ConsumerWidget {
@@ -35,9 +35,9 @@ class LoginScreen extends ConsumerWidget {
                   children: [
                     const Expanded(child: Center(child: LoginIntro())),
                     if (error != null)
-                      LoginErrorBanner(
+                      StatusBanner(
                         message: loginErrorMessage(error),
-                        onRetry: signIn,
+                        onAction: signIn,
                       ),
                     GoogleLoginButton(
                       key: googleButtonKey,

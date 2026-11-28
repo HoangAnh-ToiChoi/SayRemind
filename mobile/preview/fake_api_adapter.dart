@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import 'fake_reminders_backend.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
 
@@ -13,10 +14,12 @@ const _latency = Duration(milliseconds: 400);
 /// Giả backend ở tầng mạng: ApiClient, interceptor và mọi service chạy code
 /// thật. Màn mới gọi đường dẫn nào thì thêm đường dẫn đó vào [_route].
 class PreviewApiAdapter implements HttpClientAdapter {
-  PreviewApiAdapter(this.state, {this.latency = _latency});
+  PreviewApiAdapter(this.state, {this.latency = _latency})
+    : _reminders = FakeRemindersBackend(empty: state == PreviewState.empty);
 
   final PreviewState state;
   final Duration latency;
+  final FakeRemindersBackend _reminders;
 
   @override
   Future<ResponseBody> fetch(
@@ -30,16 +33,26 @@ class PreviewApiAdapter implements HttpClientAdapter {
     }
     await Future<void>.delayed(latency);
     if (state == PreviewState.error) {
-      return _failure(500, 'SERVER_ERROR', 'Máy chủ đang lỗi. Thử lại sau.');
+      return _failure(500, 'SERVER_ERROR', 'Máy chủ đang lỗi.');
     }
-    return _route('${options.method} ${options.uri.path}');
+    final reminder = _reminders.handle(
+      options.method,
+      options.uri.path,
+      options.data,
+    );
+    if (reminder == null) {
+      return _route('${options.method} ${options.uri.path}');
+    }
+    final error = reminder.error;
+    return error == null
+        ? _success(reminder.data)
+        : _failure(reminder.status, error, reminder.message);
   }
 
   ResponseBody _route(String request) {
     final empty = state == PreviewState.empty;
     final now = DateTime.now();
     return switch (request) {
-      'GET /api/reminders' => _success(empty ? [] : sampleReminders(now)),
       'GET /api/settings' => _success(sampleSettings),
       'GET /api/auth/me' => _success(sampleUser),
       'POST /api/auth/google' => _success({

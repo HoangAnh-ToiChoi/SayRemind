@@ -14,9 +14,7 @@ class PreviewGoogleAuthClient implements GoogleAuthClient {
   Future<String?> requestIdToken() async {
     await Future<void>.delayed(latency);
     if (fails) {
-      throw const GoogleAuthException(
-        'Không đăng nhập được bằng Google. Thử lại.',
-      );
+      throw const GoogleAuthException('Không đăng nhập được bằng Google.');
     }
     return 'preview-id-token';
   }

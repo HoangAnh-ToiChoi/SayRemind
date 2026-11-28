@@ -26,6 +26,9 @@ class WallClock {
 
   final tz.Location _location;
 
+  /// Tên IANA của múi giờ này.
+  String get timezone => _location.name;
+
   static tz.Location _find(String timezone) {
     _loadZones();
     return tz.getLocation(timezone);

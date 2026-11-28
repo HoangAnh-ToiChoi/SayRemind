@@ -88,7 +88,7 @@ flutter build web -t preview/main_preview.dart --no-web-resources-cdn
 node preview/serve.mjs
 ```
 
-Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, `?login=fail` (thử lỗi đăng nhập), ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
+Mở `http://127.0.0.1:5173/`. Tham số đặt trước dấu `#`: `?state=data|empty|error|loading`, `?auth=in|out`, `?login=fail` (thử lỗi đăng nhập), `?cache=1` (máy đã có bản lưu, dùng cùng `state=error`). Thêm / sửa / xóa chạy thật trong bộ nhớ, tải lại trang là về dữ liệu mẫu, ví dụ `http://127.0.0.1:5173/?state=empty#/settings`.
 
 ## Build bản release
 Bản release bắt buộc dùng HTTPS: thiếu `API_BASE_URL` hoặc URL không phải `https://` thì app ném lỗi ngay lúc khởi động.

@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/reminders/reminders_provider.dart';
+import '../../core/reminders/reminders_state.dart';
+import '../../core/widgets/status_banner.dart';
+import '../../services/api_exception.dart';
+import '../../theme/app_sizes.dart';
+import 'widgets/bottom_actions.dart';
+import 'widgets/empty_reminders.dart';
+import 'widgets/list_header.dart';
+import 'widgets/reminder_list.dart';
+import 'widgets/skeleton_card.dart';
+
+const _errorTitle = 'Không tải được lịch mới';
+
+class RemindersScreen extends ConsumerWidget {
+  const RemindersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reminders = ref.watch(remindersProvider);
+    Future<void> refresh() => ref.read(remindersProvider.notifier).refresh();
+    final data = reminders.value;
+
+    return Scaffold(
+      bottomNavigationBar: const BottomActions(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const ListHeader(),
+            // Máy chủ có thể đang thức dậy: báo nhỏ, không chặn màn
+            if (data != null && data.syncing)
+              const LinearProgressIndicator(semanticsLabel: 'Đang cập nhật'),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: refresh,
+                child: switch (reminders) {
+                  _ when data != null => _content(data, refresh),
+                  AsyncValue(isLoading: true) => _scroll(const [
+                    SkeletonList(),
+                  ]),
+                  AsyncValue(:final error) => _scroll([
+                    StatusBanner(
+                      title: _errorTitle,
+                      message: error is ApiException
+                          ? error.message
+                          : 'Có lỗi xảy ra.',
+                      icon: Icons.wifi_off_rounded,
+                      onAction: refresh,
+                    ),
+                  ]),
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _content(RemindersState state, VoidCallback onRetry) {
+    final banner = state.syncError == null
+        ? null
+        : StatusBanner(
+            title: _errorTitle,
+            message: 'Đang hiện bản lưu trên máy. Báo thức vẫn kêu đúng giờ.',
+            icon: Icons.wifi_off_rounded,
+            onAction: onRetry,
+          );
+    if (state.items.isNotEmpty) {
+      return _scroll([?banner, ReminderList(reminders: state.items)]);
+    }
+    // Rỗng: giữa màn, vẫn kéo xuống làm mới được
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.screenPadding),
+            child: Column(
+              spacing: AppSizes.s16,
+              children: [
+                ?banner,
+                const Expanded(child: Center(child: EmptyReminders())),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _scroll(List<Widget> children) => ListView.separated(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.fromLTRB(
+      AppSizes.screenPadding,
+      AppSizes.s8,
+      AppSizes.screenPadding,
+      AppSizes.s24,
+    ),
+    itemCount: children.length,
+    separatorBuilder: (_, _) => const SizedBox(height: AppSizes.s8),
+    itemBuilder: (_, index) => children[index],
+  );
+}

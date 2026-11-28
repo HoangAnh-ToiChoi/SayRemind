@@ -5,27 +5,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_client.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
+import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/screens/login/providers/login_provider.dart';
 import 'package:sayremind/services/api_exception.dart';
 import 'package:sayremind/services/auth_service.dart';
 
+import '../../../../preview/memory_reminder_store.dart';
 import '../../../helpers/fake_auth_storage.dart';
 import '../../../helpers/fake_google_auth.dart';
+import '../../../helpers/fake_reminder_service.dart';
 
 void main() {
   late FakeAuthStorage storage;
+  late MemoryReminderStore cache;
   late FakeGoogleAuth google;
   late FakeAuthService service;
   late ProviderContainer container;
 
   setUp(() {
     storage = FakeAuthStorage();
+    // Bản lưu còn sót của tài khoản trước
+    cache = MemoryReminderStore([reminderAt('cuaNguoiTruoc', Duration.zero)]);
     google = FakeGoogleAuth();
     service = FakeAuthService();
     container = ProviderContainer(
       retry: (retryCount, error) => null,
       overrides: [
         authStorageProvider.overrideWithValue(storage),
+        reminderStoreProvider.overrideWithValue(cache),
         googleAuthClientProvider.overrideWithValue(google),
         authServiceProvider.overrideWithValue(service),
       ],
@@ -41,6 +48,7 @@ void main() {
     await signIn();
 
     expect(service.idTokens, ['google-id-token']);
+    expect(await cache.readAll(), isEmpty);
     expect(storage.tokens?.accessToken, 'a-1');
     expect(storage.tokens?.refreshToken, 'r-1');
     expect(container.read(authStatusProvider), AuthStatus.signedIn);

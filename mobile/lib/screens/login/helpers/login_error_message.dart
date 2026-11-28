@@ -5,5 +5,5 @@ import '../../../services/api_exception.dart';
 String loginErrorMessage(Object error) => switch (error) {
   ApiException(:final message) => message,
   GoogleAuthException(:final message) => message,
-  _ => 'Không đăng nhập được. Thử lại.',
+  _ => 'Không đăng nhập được.',
 };

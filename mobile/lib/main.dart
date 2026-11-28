@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/auth_storage/auth_providers.dart';
 import 'core/auth_storage/secure_auth_storage.dart';
+import 'core/timezone/device_timezone.dart';
 import 'services/api_base_url.dart';
 import 'services/api_client.dart';
 
@@ -13,6 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const storage = SecureAuthStorage();
   final status = await readInitialAuthStatus(storage);
+  final timezone = await readDeviceTimezone();
 
   runApp(
     ProviderScope(
@@ -22,6 +24,7 @@ Future<void> main() async {
       overrides: [
         authStorageProvider.overrideWithValue(storage),
         initialAuthStatusProvider.overrideWithValue(status),
+        timezoneProvider.overrideWithValue(timezone),
       ],
       child: const SayRemindApp(),
     ),
