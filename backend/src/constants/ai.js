@@ -29,12 +29,32 @@ const TOOL_ACTIONS = Object.freeze({
 });
 
 const AI_REPLIES = Object.freeze({
-  REMINDER_NOT_FOUND: 'Không tìm thấy lịch phù hợp.',
   NOTHING_TODAY: 'Hôm nay bạn không có lịch nào.',
   NOTHING_THAT_DAY: 'Ngày này bạn không có lịch nào.',
+  // Câu duy nhất khi không hiểu hoặc ngoài phạm vi
+  DEFAULT: 'Bạn muốn đặt lịch gì không?',
 });
+
+// Model chỉ chọn loại; chữ người dùng đọc được luôn do server ghép
+const ANSWER_KINDS = Object.freeze({ SCHEDULE: 've_lich', CLARIFY: 'hoi_lai', OUT_OF_SCOPE: 'ngoai_pham_vi' });
+
+// App không nhớ câu trước nên câu hỏi lại phải đề nghị nói cả câu
+const CLARIFY_REPLIES = Object.freeze({
+  thieu_gio: 'Bạn muốn nhắc lúc mấy giờ? Hãy nói lại cả câu kèm giờ.',
+  sang_hay_chieu: 'Buổi sáng hay buổi chiều tối? Hãy nói lại cả câu kèm buổi.',
+  chon_lich: 'Chưa rõ bạn muốn nói lịch nào. Hãy nói lại kèm tên lịch.',
+  nhieu_viec: 'Bạn nói từng việc một nhé.',
+  lap_chua_ho_tro: 'Chỉ lặp được hằng ngày, hằng tuần hoặc hằng tháng.',
+});
+
+const REPEAT_LABELS = Object.freeze({ none: 'một lần', daily: 'hằng ngày', weekly: 'hằng tuần', monthly: 'hằng tháng' });
+
+// Câu trả lời để đọc to: giới hạn số lịch và số ngày
+const ANSWER_LIST_MAX = 10;
+const ANSWER_MAX_DAYS = 7;
 
 export {
   AI_DAILY_LIMIT, AI_TIMEOUT_MS, UPCOMING_DAYS, MISSED_DAYS, MAX_CONTEXT_REMINDERS, COMMAND_TEXT_MAX,
   ANSWER_MAX_CHARS, MAX_OUTPUT_TOKENS, TOOL_ACTIONS, AI_REPLIES,
+  ANSWER_KINDS, CLARIFY_REPLIES, REPEAT_LABELS, ANSWER_LIST_MAX, ANSWER_MAX_DAYS,
 };

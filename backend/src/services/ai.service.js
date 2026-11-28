@@ -1,11 +1,12 @@
 import {
-  AI_DAILY_LIMIT, AI_REPLIES, ANSWER_MAX_CHARS, MAX_CONTEXT_REMINDERS, TOOL_ACTIONS,
+  AI_DAILY_LIMIT, AI_REPLIES, ANSWER_MAX_CHARS, CLARIFY_REPLIES, MAX_CONTEXT_REMINDERS, TOOL_ACTIONS,
 } from '~/constants/ai.js';
 import { commandInstruction, SUMMARY_INSTRUCTION, TOOL_DECLARATIONS } from '~/constants/aiPrompt.js';
 import { AppError, ai } from '~/constants/errors.js';
 import { DEFAULT_TIMEZONE } from '~/constants/reminder.js';
 import aiUsageModel from '~/models/aiUsage.model.js';
 import reminderModel from '~/models/reminder.model.js';
+import aiAnswerService from '~/services/aiAnswer.service.js';
 import aiContextService from '~/services/aiContext.service.js';
 import geminiService from '~/services/gemini.service.js';
 import { toolArgsSchemas } from '~/validations/ai.validation.js';
@@ -19,14 +20,15 @@ class AiService {
     await this.#consumeQuota(userId, at);
     const rows = await reminderModel.listPending(userId);
     const reminders = aiContextService.selectUpcoming(rows, timezone, at);
-    return this.interpret({ text, timezone, reminders, at });
+    // Câu hỏi về một ngày xa hơn cửa sổ gửi cho model vẫn phải trả lời đủ: ghép từ toàn bộ lịch chưa xong
+    return this.interpret({ text, timezone, reminders, at, rows });
   }
 
   // Tách khỏi quota và DB để script thử prompt gọi được
   async interpret(input) {
     const call = await geminiService.callTool(this.#commandRequest(input));
     const args = this.#parseArgs(call);
-    return this.#toProposal(TOOL_ACTIONS[call.name], args, input.reminders);
+    return this.#toProposal(TOOL_ACTIONS[call.name], args, input);
   }
 
   // Ngày không có lịch thì trả câu cố định: không gọi Gemini, không tính lượt
@@ -72,11 +74,14 @@ class AiService {
   }
 
   // Sửa / xóa chỉ được trỏ vào lịch đã gửi cho model (vốn đã lọc theo user)
-  #toProposal(action, payload, reminders) {
+  #toProposal(action, payload, { reminders, rows, timezone }) {
     if (action === 'create') return { action, payload };
-    if (action === 'answer') return { action, payload: { text: this.#cap(payload.text) } };
+    if (action === 'answer') {
+      const text = aiAnswerService.compose(payload, { upcoming: reminders, all: rows ?? reminders, timezone });
+      return { action, payload: { text } };
+    }
     const current = reminders.find((entry) => entry.id === payload.id);
-    if (!current) return { action: 'answer', payload: { text: AI_REPLIES.REMINDER_NOT_FOUND } };
+    if (!current) return { action: 'answer', payload: { text: CLARIFY_REPLIES.chon_lich } };
     return { action, payload: { ...payload, current } };
   }
 

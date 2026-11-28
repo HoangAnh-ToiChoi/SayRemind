@@ -26,8 +26,9 @@ const sameValue = (key, actual, expected) => {
 };
 
 // Trả danh sách chỗ lệch; rỗng nghĩa là đúng
-const mismatches = (result, { action, ...fields }) => {
+const mismatches = (result, { action, not_text: notText, ...fields }) => {
   if (result.action !== action) return [`action = ${result.action}, cần ${action}`];
+  if (notText && result.payload.text === notText) return ['trả câu mặc định trong khi đây là câu về lịch'];
   const wrong = Object.entries(fields).filter(([key, value]) => !sameValue(key, result.payload[key], value));
   return wrong.map(([key, value]) => `${key} = ${result.payload[key]}, cần ${value}`);
 };

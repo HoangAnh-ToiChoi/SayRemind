@@ -51,7 +51,7 @@ beforeEach(() => {
   listedFor = [];
   toolCalls = [];
   textCalls = [];
-  toolResult = { name: 'answer', args: { text: 'Chào bạn' } };
+  toolResult = { name: 'answer', args: { kind: 'hoi_lai', reason: 'thieu_gio', text: 'Chào bạn' } };
   aiLimiterHits = 0;
   reminderRef.current = { listPending: async (userId) => { listedFor.push(userId); return rows; } };
   usageRef.current = { increment: async (...args) => { usage.push(args); return usageResult; } };
@@ -163,7 +163,7 @@ describe('POST /api/ai/command — 4 action', () => {
 
   it('answer → answer', async () => {
     const { json } = await command();
-    assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Chào bạn' } });
+    assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Bạn muốn nhắc lúc mấy giờ? Hãy nói lại cả câu kèm giờ.' } });
   });
 
   for (const [name, args] of [['update_reminder', { title: 'x' }], ['delete_reminder', {}]]) {
@@ -171,7 +171,7 @@ describe('POST /api/ai/command — 4 action', () => {
       toolResult = { name, args: { ...args, id: 'id-bia-ra' } };
       const { status, json } = await command();
       assert.equal(status, 200);
-      assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Không tìm thấy lịch phù hợp.' } });
+      assert.deepEqual(json.data, { action: 'answer', payload: { text: 'Chưa rõ bạn muốn nói lịch nào. Hãy nói lại kèm tên lịch.' } });
     });
   }
 });
@@ -187,7 +187,7 @@ describe('POST /api/ai/command — Gemini hỏng', () => {
     'create thiếu repeat': { name: 'create_reminder', args: { ...good, repeat: undefined } },
     'update không trường đổi': { name: 'update_reminder', args: { id: ID_MEET } },
     'delete thiếu id': { name: 'delete_reminder', args: {} },
-    'answer text rỗng': { name: 'answer', args: { text: '  ' } },
+    'answer args là chuỗi': { name: 'answer', args: 'xin chào' },
     'không có args': { name: 'answer' },
   };
 
