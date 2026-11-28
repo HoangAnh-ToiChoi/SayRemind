@@ -22,7 +22,7 @@ String? authRedirect(AuthStatus status, String location) {
   if (location.startsWith(Routes.alarmPrefix)) return null;
   final onLogin = location == Routes.login;
   return switch (status) {
-    AuthStatus.signedOut => onLogin ? null : Routes.login,
+    AuthStatus.signedOut || AuthStatus.expired => onLogin ? null : Routes.login,
     AuthStatus.signedIn => onLogin ? Routes.home : null,
   };
 }

@@ -67,7 +67,7 @@ void main() {
           (ref) => ApiClient(
             storage: ref.watch(authStorageProvider),
             onSignedOut: () =>
-                ref.read(authStatusProvider.notifier).markSignedOut(),
+                ref.read(authStatusProvider.notifier).markSessionExpired(),
             // Tên miền không tồn tại: lỡ quên adapter cũng không gọi ra ngoài
             baseUrl: 'https://preview.invalid/api',
             adapter: backend,

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/alarm/alarm_providers.dart';
 import '../../../core/alarm/alarm_scheduler.dart';
 import '../../../core/alarm/scheduled_alarm.dart';
-import '../../../core/auth_storage/auth_providers.dart';
 import '../../../core/recurrence/next_occurrence.dart';
 import '../../../core/reminders/complete_reminder.dart';
 import '../../../core/tts/tts_providers.dart';
@@ -47,14 +46,13 @@ class AlarmNotifier extends AsyncNotifier<ScheduledAlarm?> {
     final alarm = state.value;
     if (alarm == null) return;
     _speaking?.cancel();
-    // Hết phiên thì chỉ tắt chuông, không gọi server
-    final signedIn = ref.read(authStatusProvider) == AuthStatus.signedIn;
     final complete = ref.read(completeReminderProvider);
-    await ref.read(alarmSchedulerProvider).finish(alarm, rearm: signedIn);
+    // Hết phiên vẫn đặt lần lặp kế tiếp; đăng xuất hẳn thì đã không còn chuông
+    await ref.read(alarmSchedulerProvider).finish(alarm);
     final isRealOneTime =
         alarm.repeat == Repeat.none && alarm.reminderId != testAlarmReminderId;
     // Không chờ mạng: chuông đã tắt là rời màn được
-    if (signedIn && isRealOneTime) unawaited(complete(alarm.reminderId));
+    if (isRealOneTime) unawaited(complete(alarm.reminderId));
   }
 
   Future<void> snooze() async {

@@ -27,11 +27,12 @@ class FakeAuthService implements AuthService {
               const AuthTokens(accessToken: 'a-1', refreshToken: 'r-1'));
 
   Future<AuthTokens> Function() result;
+  String userId = 'user-1';
   final List<String> idTokens = [];
 
   @override
-  Future<AuthTokens> loginWithGoogle(String idToken) {
+  Future<LoginResult> loginWithGoogle(String idToken) async {
     idTokens.add(idToken);
-    return result();
+    return (tokens: await result(), userId: userId);
   }
 }

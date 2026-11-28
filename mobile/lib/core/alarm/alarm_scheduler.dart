@@ -137,14 +137,12 @@ class AlarmScheduler {
     );
   });
 
-  /// Tắt chuông. [rearm] và lịch lặp thì đặt luôn lần kế tiếp.
-  Future<void> finish(ScheduledAlarm alarm, {required bool rearm}) =>
-      _enqueue(() async {
-        await _gateway.stop(alarm.id);
-        if (!rearm) return;
-        final next = followingAlarm(alarm, _now, _timezone);
-        if (next != null) await _gateway.set(next);
-      });
+  /// Tắt chuông; lịch lặp thì đặt luôn lần kế tiếp.
+  Future<void> finish(ScheduledAlarm alarm) => _enqueue(() async {
+    await _gateway.stop(alarm.id);
+    final next = followingAlarm(alarm, _now, _timezone);
+    if (next != null) await _gateway.set(next);
+  });
 
   Future<ScheduledAlarm> scheduleTest() async {
     final at = _now.add(testAlarmDelay);

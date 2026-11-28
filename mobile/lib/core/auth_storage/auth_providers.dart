@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_storage.dart';
 import 'secure_auth_storage.dart';
 
-enum AuthStatus { signedIn, signedOut }
+/// [signedOut] là người dùng tự đăng xuất (dữ liệu trên máy bị xóa).
+/// [expired] là phiên chết: giữ báo thức, bản lưu và hàng chờ.
+enum AuthStatus { signedIn, signedOut, expired }
 
 final authStorageProvider = Provider<AuthStorage>(
   (ref) => const SecureAuthStorage(),
@@ -26,13 +28,21 @@ class AuthStatusNotifier extends Notifier<AuthStatus> {
 
   void markSignedIn() => state = AuthStatus.signedIn;
 
+  /// Người dùng tự đăng xuất.
   void markSignedOut() => state = AuthStatus.signedOut;
+
+  void markSessionExpired() {
+    // 401 về muộn sau khi đã đăng xuất thì không phải hết phiên
+    if (state == AuthStatus.signedIn) state = AuthStatus.expired;
+  }
 }
 
 Future<AuthStatus> readInitialAuthStatus(AuthStorage storage) async {
   try {
-    final tokens = await storage.read();
-    return tokens == null ? AuthStatus.signedOut : AuthStatus.signedIn;
+    if (await storage.read() != null) return AuthStatus.signedIn;
+    // Đăng xuất thì xóa cả chủ dữ liệu, nên còn chủ nghĩa là phiên đã chết
+    final owner = await storage.readOwner();
+    return owner == null ? AuthStatus.signedOut : AuthStatus.expired;
   } on PlatformException catch (error) {
     // Kho khóa Android hỏng thì cho đăng nhập lại, không để app đứng màn chờ
     debugPrint('Không đọc được kho token: ${error.code}');

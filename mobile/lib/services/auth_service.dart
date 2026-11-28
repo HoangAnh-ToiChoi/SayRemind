@@ -8,9 +8,12 @@ final authServiceProvider = Provider<AuthService>(
   (ref) => ApiAuthService(ref.watch(apiClientProvider)),
 );
 
+/// Cặp token và id người dùng vừa đăng nhập.
+typedef LoginResult = ({AuthTokens tokens, String userId});
+
 abstract interface class AuthService {
   /// Đổi idToken Google lấy cặp token của backend.
-  Future<AuthTokens> loginWithGoogle(String idToken);
+  Future<LoginResult> loginWithGoogle(String idToken);
 }
 
 class ApiAuthService implements AuthService {
@@ -19,13 +22,15 @@ class ApiAuthService implements AuthService {
   final ApiClient _client;
 
   @override
-  Future<AuthTokens> loginWithGoogle(String idToken) async {
+  Future<LoginResult> loginWithGoogle(String idToken) async {
     final data = await _client.post('/auth/google', body: {'idToken': idToken});
     if (data case {
       'accessToken': final String access,
       'refreshToken': final String refresh,
+      'user': {'id': final String userId},
     }) {
-      return AuthTokens(accessToken: access, refreshToken: refresh);
+      final tokens = AuthTokens(accessToken: access, refreshToken: refresh);
+      return (tokens: tokens, userId: userId);
     }
     throw ApiException.invalidResponse;
   }

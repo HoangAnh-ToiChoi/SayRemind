@@ -111,20 +111,11 @@ void main() {
     // Lúc mở app hai chuông này đang kêu, không phải lỡ hẹn
     gateway.ringing.addAll([1, 2]);
 
-    await scheduler.finish(alarmOf(daily, 1, Duration.zero), rearm: true);
-    await scheduler.finish(alarmOf(once, 2, Duration.zero), rearm: true);
+    await scheduler.finish(alarmOf(daily, 1, Duration.zero));
+    await scheduler.finish(alarmOf(once, 2, Duration.zero));
 
     expect(gateway.alarms.keys, [1]);
     expect(gateway.alarms[1]?.at, testNow.add(const Duration(days: 1)));
-  });
-
-  test('hết phiên thì xong chỉ tắt chuông', () async {
-    final daily = reminderAt('a', Duration.zero, repeat: Repeat.daily);
-    final scheduler = build();
-
-    await scheduler.finish(alarmOf(daily, 1, Duration.zero), rearm: false);
-
-    expect(gateway.alarms, isEmpty);
   });
 
   test('lỡ hẹn: quá giờ, không kêu; báo một lần', () async {
@@ -166,23 +157,30 @@ void main() {
     expect(await scheduler.findActive('khong-co'), isNull);
   });
 
-  test('đang có chuông kêu: báo thức tới giờ đang xếp hàng không bị hủy', () async {
-    // Máy xếp hàng b sau a nên b không nằm trong ringingIds
-    final a = reminderAt('a', const Duration(minutes: -5));
-    final b = reminderAt('b', const Duration(minutes: -5), repeat: Repeat.daily);
-    final scheduler = build([
-      alarmOf(a, 1, const Duration(minutes: -5)),
-      alarmOf(b, 2, const Duration(minutes: -5)),
-    ]);
-    gateway.ringing.add(1);
+  test(
+    'đang có chuông kêu: báo thức tới giờ đang xếp hàng không bị hủy',
+    () async {
+      // Máy xếp hàng b sau a nên b không nằm trong ringingIds
+      final a = reminderAt('a', const Duration(minutes: -5));
+      final b = reminderAt(
+        'b',
+        const Duration(minutes: -5),
+        repeat: Repeat.daily,
+      );
+      final scheduler = build([
+        alarmOf(a, 1, const Duration(minutes: -5)),
+        alarmOf(b, 2, const Duration(minutes: -5)),
+      ]);
+      gateway.ringing.add(1);
 
-    final missed = await scheduler.start();
-    await scheduler.syncAll([a, b]);
+      final missed = await scheduler.start();
+      await scheduler.syncAll([a, b]);
 
-    expect(missed, isEmpty);
-    expect(gateway.calls, isEmpty);
-    expect(gateway.alarms[2]?.at, testNow.add(const Duration(minutes: -5)));
-  });
+      expect(missed, isEmpty);
+      expect(gateway.calls, isEmpty);
+      expect(gateway.alarms[2]?.at, testNow.add(const Duration(minutes: -5)));
+    },
+  );
 
   test('hủy hết thì lệnh đồng bộ đang chờ không đặt lại', () async {
     final scheduler = build();

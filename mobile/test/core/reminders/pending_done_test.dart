@@ -41,6 +41,42 @@ void main() {
     expect(await store.pendingDone(), isEmpty);
   });
 
+  for (final status in [401, 429, 502]) {
+    test('xong gặp lỗi tạm $status cũng vào hàng chờ', () async {
+      final service = FakeReminderService([one]);
+      final store = MemoryReminderStore();
+      final container = testContainer(service: service, store: store);
+      container.listen(remindersProvider, (_, _) {});
+      await pumpEventQueue();
+      service.failure = ApiException(
+        message: 'Tạm lỗi',
+        code: 'TEMP',
+        statusCode: status,
+      );
+
+      await container.read(remindersProvider.notifier).markDone('a');
+
+      expect(await store.pendingDone(), ['a']);
+      expect(container.read(remindersProvider).value?.items, isEmpty);
+    });
+  }
+
+  test('server từ chối hẳn thì không vào hàng chờ', () async {
+    final service = FakeReminderService([one]);
+    final store = MemoryReminderStore();
+    final container = testContainer(service: service, store: store);
+    container.listen(remindersProvider, (_, _) {});
+    await pumpEventQueue();
+    const rejected = ApiException(message: 'Sai', code: 'BAD', statusCode: 400);
+    service.failure = rejected;
+
+    await expectLater(
+      container.read(remindersProvider.notifier).markDone('a'),
+      throwsA(rejected),
+    );
+    expect(await store.pendingDone(), isEmpty);
+  });
+
   test('server còn báo lỗi tạm thời thì lịch đã xong vẫn ẩn', () async {
     final service = _DoneFails([one]);
     final store = MemoryReminderStore();

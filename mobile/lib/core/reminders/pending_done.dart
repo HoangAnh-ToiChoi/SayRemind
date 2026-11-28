@@ -14,14 +14,16 @@ Future<void> sendPendingDone(
     try {
       await service.markDone(id);
     } on ApiException catch (error) {
-      if (_isTemporary(error)) return;
+      if (error.isTemporary) return;
     }
     // Gửi được, hoặc server từ chối hẳn (lịch đã xóa…): bỏ khỏi hàng chờ
     await cache.write(generation, (store) => store.removePendingDone(id));
   }
 }
 
-bool _isTemporary(ApiException error) {
-  final status = error.statusCode;
-  return status == null || status == 401 || status == 429 || status >= 500;
-}
+/// Xếp nút Xong vào hàng chờ và bỏ lịch khỏi bản lưu.
+Future<void> queueDone(ReminderCache cache, int generation, String id) =>
+    cache.write(generation, (store) async {
+      await store.addPendingDone(id);
+      await store.delete(id);
+    });

@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sayremind/core/alarm/alarm_providers.dart';
+import 'package:sayremind/core/alarm/scheduled_alarm.dart';
+import 'package:sayremind/core/notifications/notification_providers.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
 import 'package:sayremind/core/google_auth/google_auth_client.dart';
 import 'package:sayremind/core/google_auth/google_auth_providers.dart';
@@ -10,6 +13,8 @@ import 'package:sayremind/screens/login/providers/login_provider.dart';
 import 'package:sayremind/services/api_exception.dart';
 import 'package:sayremind/services/auth_service.dart';
 
+import '../../../../preview/fake_alarm_gateway.dart';
+import '../../../../preview/fake_local_notifier.dart';
 import '../../../../preview/memory_reminder_store.dart';
 import '../../../helpers/fake_auth_storage.dart';
 import '../../../helpers/fake_google_auth.dart';
@@ -21,6 +26,13 @@ void main() {
   late FakeGoogleAuth google;
   late FakeAuthService service;
   late ProviderContainer container;
+  late MemoryAlarmGateway alarms;
+  late FakeLocalNotifier notifier;
+  final ownerAlarm = ScheduledAlarm.forReminder(
+    reminderAt('cuaNguoiTruoc', const Duration(hours: 1)),
+    id: 1,
+    at: testNow.add(const Duration(hours: 1)),
+  );
 
   setUp(() {
     storage = FakeAuthStorage();
@@ -28,6 +40,8 @@ void main() {
     cache = MemoryReminderStore([reminderAt('cuaNguoiTruoc', Duration.zero)]);
     google = FakeGoogleAuth();
     service = FakeAuthService();
+    alarms = MemoryAlarmGateway();
+    notifier = FakeLocalNotifier();
     container = ProviderContainer(
       retry: (retryCount, error) => null,
       overrides: [
@@ -35,6 +49,8 @@ void main() {
         reminderStoreProvider.overrideWithValue(cache),
         googleAuthClientProvider.overrideWithValue(google),
         authServiceProvider.overrideWithValue(service),
+        alarmGatewayProvider.overrideWithValue(alarms),
+        localNotifierProvider.overrideWithValue(notifier),
       ],
     );
     addTearDown(container.dispose);
@@ -44,15 +60,43 @@ void main() {
 
   Future<void> signIn() => container.read(loginProvider.notifier).signIn();
 
-  test('thành công thì lưu token và chuyển sang đã đăng nhập', () async {
+  test('không rõ chủ của dữ liệu cũ thì xóa; thành công thì lưu token và chuyển sang đã đăng nhập', () async {
     await signIn();
 
     expect(service.idTokens, ['google-id-token']);
     expect(await cache.readAll(), isEmpty);
+    expect(await storage.readOwner(), 'user-1');
     expect(storage.tokens?.accessToken, 'a-1');
     expect(storage.tokens?.refreshToken, 'r-1');
     expect(container.read(authStatusProvider), AuthStatus.signedIn);
     expect(container.read(loginProvider).hasError, isFalse);
+  });
+
+  test('đúng chủ cũ đăng nhập lại: giữ bản lưu, hàng chờ, báo thức', () async {
+    await storage.saveOwner('user-1');
+    await cache.addPendingDone('xong-luc-het-phien');
+    alarms.alarms[1] = ownerAlarm;
+
+    await signIn();
+
+    expect(await cache.readAll(), hasLength(1));
+    expect(await cache.pendingDone(), ['xong-luc-het-phien']);
+    expect(alarms.alarms, hasLength(1));
+    expect(notifier.cancels, 0);
+  });
+
+  test('người khác đăng nhập: xóa hết rồi ghi chủ mới', () async {
+    await storage.saveOwner('nguoi-truoc');
+    await cache.addPendingDone('cua-nguoi-truoc');
+    alarms.alarms[1] = ownerAlarm;
+
+    await signIn();
+
+    expect(await cache.readAll(), isEmpty);
+    expect(await cache.pendingDone(), isEmpty);
+    expect(alarms.alarms, isEmpty);
+    expect(notifier.cancels, 1);
+    expect(await storage.readOwner(), 'user-1');
   });
 
   test('người dùng hủy thì không báo lỗi, không gọi server', () async {

@@ -30,6 +30,24 @@ void main() {
     });
   }
 
+  test('chủ dữ liệu lưu riêng, xóa token không xóa chủ', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    const storage = SecureAuthStorage();
+
+    await storage.saveOwner('u');
+    await storage.clear();
+    expect(await storage.readOwner(), 'u');
+    await storage.clearOwner();
+    expect(await storage.readOwner(), isNull);
+  });
+
+  test('mất token mà còn chủ dữ liệu là hết phiên', () async {
+    final storage = FakeAuthStorage();
+    await storage.saveOwner('u');
+
+    expect(await readInitialAuthStatus(storage), AuthStatus.expired);
+  });
+
   test('trạng thái lúc mở app theo token đã lưu', () async {
     const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
 

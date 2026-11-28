@@ -120,8 +120,33 @@ void main() {
     expect(find.byType(RemindersScreen), findsOneWidget);
   });
 
+  testWidgets('hết phiên: Xong lịch lặp vẫn đặt lần kế tiếp', (tester) async {
+    await open(tester, daily, status: AuthStatus.expired);
+    expect(find.byType(RemindersScreen), findsNothing);
+
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    expect(
+      gateway.alarms.values.single.at,
+      testNow.add(const Duration(days: 1)),
+    );
+    expect(await store.pendingDone(), isEmpty);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('hết phiên: Xong lịch một lần vào hàng chờ', (tester) async {
+    await open(tester, once, status: AuthStatus.expired);
+
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    expect(await store.pendingDone(), ['a']);
+    expect(service.calls, isEmpty);
+  });
+
   testWidgets('hết phiên vẫn tắt được chuông, không gọi API', (tester) async {
-    await open(tester, once, status: AuthStatus.signedOut);
+    await open(tester, once, status: AuthStatus.expired);
     expect(find.byType(AlarmScreen), findsOneWidget);
 
     await tester.tap(find.text('Xong'));

@@ -20,4 +20,15 @@ class MemoryAuthStorage implements AuthStorage {
 
   @override
   Future<void> clear() async => _tokens = null;
+
+  String? _owner;
+
+  @override
+  Future<String?> readOwner() async => _owner;
+
+  @override
+  Future<void> saveOwner(String userId) async => _owner = userId;
+
+  @override
+  Future<void> clearOwner() async => _owner = null;
 }
