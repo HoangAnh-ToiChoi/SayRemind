@@ -1,5 +1,7 @@
 // Bản xem thử trên trình duyệt để test giao diện, không phải sản phẩm.
 // Chạy app thật (router, theme, màn hình), chỉ thay phần chạm máy và mạng.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sayremind/app.dart';
@@ -10,6 +12,7 @@ import 'package:sayremind/core/local_db/local_db_providers.dart';
 import 'package:sayremind/core/notifications/notification_providers.dart';
 import 'package:sayremind/core/permissions/app_permission.dart';
 import 'package:sayremind/core/permissions/permissions_provider.dart';
+import 'package:sayremind/core/settings/settings_providers.dart';
 import 'package:sayremind/core/speech/speech_input.dart';
 import 'package:sayremind/core/speech/speech_providers.dart';
 import 'package:sayremind/core/tts/tts_providers.dart';
@@ -21,9 +24,11 @@ import 'fake_auth_storage.dart';
 import 'fake_google_auth_client.dart';
 import 'fake_local_notifier.dart';
 import 'fake_permissions.dart';
+import 'fake_reminders_backend.dart';
 import 'fake_speaker.dart';
 import 'fake_speech_input.dart';
 import 'memory_reminder_store.dart';
+import 'memory_settings_store.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
 import 'speech_panel.dart';
@@ -36,11 +41,17 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final options = PreviewOptions.fromUri(Uri.base);
   // Giữ một backend giả suốt phiên xem thử: lịch đã thêm / sửa / xóa còn đó
-  final backend = PreviewApiAdapter(options.state, ai: options.ai);
+  final backend = PreviewApiAdapter(
+    options.state,
+    ai: options.ai,
+    deleteFails: options.deleteFails,
+  );
   final store = MemoryReminderStore([
     if (options.cached)
       ...sampleReminders(DateTime.now()).map(Reminder.fromJson),
   ]);
+
+  if (options.unsent) unawaited(store.addPendingDone(unsentDoneId));
 
   final alarms = PreviewAlarmGateway(
     alreadyRinging: options.ring ? sampleRingingAlarm(DateTime.now()) : null,
@@ -85,6 +96,7 @@ void main() {
         speakerProvider.overrideWithValue(FakeSpeaker()),
         speechInputProvider.overrideWithValue(speech),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
+        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
         apiClientProvider.overrideWith(
           (ref) => ApiClient(
             storage: ref.watch(authStorageProvider),

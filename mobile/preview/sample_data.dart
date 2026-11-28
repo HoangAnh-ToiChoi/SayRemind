@@ -42,18 +42,6 @@ ScheduledAlarm sampleRingingAlarm(DateTime now) {
   return ScheduledAlarm.forReminder(reminder, id: 999, at: now.toUtc());
 }
 
-Map<String, Object?> sampleSummary(DateTime now) => {
-  'text':
-      'Hôm nay bạn có 2 lịch: uống thuốc huyết áp và họp nhóm đồ án. '
-      'Nhớ mang theo bản vẽ giao diện.',
-  'items': sampleReminders(now).take(2).toList(),
-};
-
-const emptySummary = {
-  'text': 'Hôm nay bạn không có lịch nào.',
-  'items': <Object?>[],
-};
-
 Map<String, Object?> _reminder(
   int id,
   String title,
