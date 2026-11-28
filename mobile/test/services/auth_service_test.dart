@@ -48,4 +48,24 @@ void main() {
       ),
     );
   });
+
+  test('đăng xuất và xóa tài khoản gọi đúng đường dẫn', () async {
+    final adapter = FakeAdapter((_) async => jsonBody(200, {'success': true}));
+
+    await build(adapter).logout();
+    await build(adapter).deleteAccount();
+
+    expect(adapter.requests.map((r) => r.path), ['/auth/logout', '/auth/me']);
+  });
+
+  test('xóa tài khoản lỗi thì ném ApiException', () async {
+    final adapter = FakeAdapter(
+      (_) async => apiError(500, 'INTERNAL_SERVER_ERROR', code: 500),
+    );
+
+    await expectLater(
+      build(adapter).deleteAccount(),
+      throwsA(isA<ApiException>()),
+    );
+  });
 }

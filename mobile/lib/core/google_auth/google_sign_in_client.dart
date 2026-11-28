@@ -37,6 +37,19 @@ class GoogleSignInClient implements GoogleAuthClient {
     }
   }
 
+  @override
+  Future<void> signOut() async {
+    // Chưa cấu hình thì chưa từng đăng nhập Google được
+    if (serverClientId.isEmpty) return;
+    try {
+      await _initialize();
+      await GoogleSignIn.instance.signOut();
+    } on GoogleSignInException catch (error) {
+      debugPrint('Google đăng xuất lỗi: ${error.code.name}');
+      throw const GoogleAuthException('Không đăng xuất được Google.');
+    }
+  }
+
   Future<void> _initialize() async {
     try {
       await (_initialized ??= GoogleSignIn.instance.initialize(

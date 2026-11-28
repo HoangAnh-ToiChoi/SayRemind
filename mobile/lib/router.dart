@@ -15,9 +15,9 @@ import 'screens/alarm/alarm_screen.dart';
 import 'screens/alarm_check/alarm_check_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/permissions/permissions_screen.dart';
-import 'screens/placeholder/placeholder_screen.dart';
 import 'screens/reminder_form/reminder_form_screen.dart';
 import 'screens/reminders/reminders_screen.dart';
+import 'screens/settings/settings_screen.dart';
 import 'screens/summary/summary_screen.dart';
 import 'screens/voice/voice_screen.dart';
 
@@ -88,11 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.settings,
-        builder: (context, state) => PlaceholderScreen(
-          title: 'Cài đặt',
-          actionLabel: 'Kiểm tra báo thức',
-          onAction: () => context.push(Routes.alarmCheck),
-        ),
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: Routes.alarmCheck,

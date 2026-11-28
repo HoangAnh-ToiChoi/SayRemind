@@ -8,6 +8,17 @@ import 'labeled_field.dart';
 // Chọn trước tối đa ngần này năm
 const _yearsAhead = 5;
 
+/// Bộ chọn giờ của hệ thống, luôn dạng 24 giờ.
+Future<TimeOfDay?> pickTime24(BuildContext context, int hour, int minute) =>
+    showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: hour, minute: minute),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child ?? const SizedBox.shrink(),
+      ),
+    );
+
 /// Hai ô ngày và giờ mở bộ chọn của hệ thống; lỗi giờ hiện ngay dưới hai ô.
 class DateTimeFields extends StatelessWidget {
   const DateTimeFields({
@@ -40,14 +51,7 @@ class DateTimeFields extends StatelessWidget {
   }
 
   Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: wall.hour, minute: wall.minute),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child ?? const SizedBox.shrink(),
-      ),
-    );
+    final picked = await pickTime24(context, wall.hour, wall.minute);
     if (picked != null) onTime(picked.hour, picked.minute);
   }
 

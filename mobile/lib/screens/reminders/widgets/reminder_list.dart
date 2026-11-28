@@ -6,9 +6,9 @@ import '../../../constants/routes.dart';
 import '../../../core/clock/clock_providers.dart';
 import '../../../core/format/date_labels.dart';
 import '../../../core/widgets/reminder_card.dart';
+import '../../../core/widgets/section_title.dart';
 import '../../../core/timezone/device_timezone.dart';
 import '../../../core/reminders/reminder.dart';
-import '../../../theme/app_colors.dart';
 import '../../../theme/app_sizes.dart';
 import '../helpers/group_reminders.dart';
 import 'next_up_banner.dart';
@@ -61,31 +61,10 @@ class ReminderList extends ConsumerWidget {
           (groups.lastTitle, groups.repeatingOrMissed),
         ])
           if (entries.isNotEmpty) ...[
-            _SectionTitle(title),
+            SectionTitle(title),
             for (final entry in entries) card(entry),
           ],
       ],
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSizes.s12),
-      child: Semantics(
-        header: true,
-        child: Text(
-          title.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: AppColors.inkMuted),
-        ),
-      ),
     );
   }
 }

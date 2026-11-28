@@ -14,12 +14,28 @@ typedef LoginResult = ({AuthTokens tokens, String userId});
 abstract interface class AuthService {
   /// Đổi idToken Google lấy cặp token của backend.
   Future<LoginResult> loginWithGoogle(String idToken);
+
+  /// Hủy phiên hiện tại ở server.
+  Future<void> logout();
+
+  /// Xóa tài khoản và toàn bộ dữ liệu ở server.
+  Future<void> deleteAccount();
 }
 
 class ApiAuthService implements AuthService {
   ApiAuthService(this._client);
 
   final ApiClient _client;
+
+  @override
+  Future<void> logout() async {
+    await _client.post('/auth/logout');
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _client.delete('/auth/me');
+  }
 
   @override
   Future<LoginResult> loginWithGoogle(String idToken) async {
