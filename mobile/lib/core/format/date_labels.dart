@@ -16,6 +16,9 @@ String _two(int value) => value.toString().padLeft(2, '0');
 
 String timeLabel(DateTime wall) => '${_two(wall.hour)}:${_two(wall.minute)}';
 
+/// "Thứ Bảy"
+String weekdayLabel(DateTime wall) => _longDays[wall.weekday - 1];
+
 String dayMonthLabel(DateTime wall) => '${_two(wall.day)}/${_two(wall.month)}';
 
 /// "29/11/2026"

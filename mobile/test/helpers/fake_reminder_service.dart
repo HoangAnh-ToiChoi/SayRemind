@@ -54,6 +54,16 @@ class FakeReminderService implements ReminderService {
   @override
   Future<Reminder> create(ReminderDraft draft) async {
     await _call('create');
+    return _keep(draft);
+  }
+
+  @override
+  Future<List<Reminder>> createMany(List<ReminderDraft> drafts) async {
+    await _call('createMany');
+    return [for (final draft in drafts) _keep(draft)];
+  }
+
+  Reminder _keep(ReminderDraft draft) {
     created.add(draft);
     final saved = Reminder(
       id: 'new-${created.length}',
