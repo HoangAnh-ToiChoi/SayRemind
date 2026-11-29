@@ -15,11 +15,14 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: const AppLogoPainter());
+      CustomPaint(size: Size.square(size), painter: AppLogoPainter());
 }
 
 class AppLogoPainter extends CustomPainter {
-  const AppLogoPainter();
+  AppLogoPainter() : background = AppColors.brand;
+
+  // Giữ lại để biết khi nào người dùng vừa đổi màu và phải vẽ lại
+  final Color background;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,7 +32,7 @@ class AppLogoPainter extends CustomPainter {
       ..translate(-_visible.left, -_visible.top)
       ..drawRRect(
         RRect.fromRectAndRadius(_visible, _corner),
-        Paint()..color = AppColors.brand,
+        Paint()..color = background,
       );
     final fill = Paint()..color = AppColors.surface;
     canvas
@@ -64,5 +67,6 @@ class AppLogoPainter extends CustomPainter {
     ..relativeCubicTo(3.6, 6.5, 3.6, 13.5, 0, 20);
 
   @override
-  bool shouldRepaint(AppLogoPainter oldDelegate) => false;
+  bool shouldRepaint(AppLogoPainter oldDelegate) =>
+      oldDelegate.background != background;
 }

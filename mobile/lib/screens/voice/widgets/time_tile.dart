@@ -50,7 +50,7 @@ class TimeTile extends StatelessWidget {
               borderRadius: shape,
               side: message == null
                   ? BorderSide.none
-                  : const BorderSide(color: AppColors.danger),
+                  : BorderSide(color: AppColors.danger),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

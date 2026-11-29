@@ -59,7 +59,7 @@ class _AddButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.ink,
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
         fixedSize: const Size.square(AppSizes.addButton),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.rAddButton),

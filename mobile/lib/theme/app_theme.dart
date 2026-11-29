@@ -7,7 +7,7 @@ import 'app_text.dart';
 import 'page_transitions.dart';
 
 abstract final class AppTheme {
-  static const _scheme = ColorScheme.light(
+  static ColorScheme get _scheme => ColorScheme.light(
     primary: AppColors.brand,
     onPrimary: AppColors.surface,
     primaryContainer: AppColors.brandSoft,
@@ -36,7 +36,7 @@ abstract final class AppTheme {
   );
 
   /// Bóng mờ của ô nổi (việc kế tiếp, hộp lớn).
-  static const softShadow = [
+  static List<BoxShadow> get softShadow => [
     BoxShadow(
       color: AppColors.shadow,
       blurRadius: AppSizes.elevationBlur,
@@ -64,7 +64,7 @@ abstract final class AppTheme {
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        shape: const Border(bottom: BorderSide(color: AppColors.headerLine)),
+        shape: Border(bottom: BorderSide(color: AppColors.headerLine)),
         titleTextStyle: AppText.screenTitle.copyWith(color: AppColors.ink),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -78,7 +78,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: _buttonSize,
           shape: _buttonShape,
-          side: const BorderSide(color: AppColors.lineStrong),
+          side: BorderSide(color: AppColors.lineStrong),
           textStyle: AppText.button,
         ),
       ),
@@ -98,7 +98,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppSizes.rField),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         modalBarrierColor: AppColors.scrim,
         shape: RoundedRectangleBorder(
@@ -115,7 +115,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppSizes.rSheet),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.line),
+      dividerTheme: DividerThemeData(color: AppColors.line),
     );
   }
 

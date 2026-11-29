@@ -29,11 +29,7 @@ class AlarmRing extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: AppSizes.s4,
         children: [
-          const Icon(
-            AppIcons.ringing,
-            size: AppSizes.s32,
-            color: AppColors.brand,
-          ),
+          Icon(AppIcons.ringing, size: AppSizes.s32, color: AppColors.brand),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
