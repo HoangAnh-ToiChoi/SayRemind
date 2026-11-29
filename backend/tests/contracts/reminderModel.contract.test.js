@@ -51,6 +51,14 @@ describe('reminder.model luôn lọc theo user', () => {
     assert.equal(stepsOf('insert')[0][0].user_id, USER);
   });
 
+  it('createMany ghi một lệnh, dòng nào cũng mang user_id của người gọi', async () => {
+    await reminderModel.createMany(USER, [{ title: 'x', user_id: 'user-khac' }, { title: 'y' }]);
+    const inserts = stepsOf('insert');
+    assert.equal(inserts.length, 1);
+    assert.deepEqual(inserts[0][0].map(row => row.user_id), [USER, USER]);
+    assert.ok(stepsOf('select').every(([columns]) => columns && !columns.includes('*')));
+  });
+
   it('listPending có order theo remind_at và limit rõ ràng', async () => {
     await reminderModel.listPending(USER);
     assert.deepEqual(stepsOf('order'), [['remind_at']]);
@@ -60,6 +68,6 @@ describe('reminder.model luôn lọc theo user', () => {
 
   it('bộ ca phủ đủ mọi hàm của model', () => {
     const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(reminderModel)).filter(m => m !== 'constructor');
-    assert.deepEqual(methods.sort(), [...Object.keys(cases), 'create'].sort());
+    assert.deepEqual(methods.sort(), [...Object.keys(cases), 'create', 'createMany'].sort());
   });
 });

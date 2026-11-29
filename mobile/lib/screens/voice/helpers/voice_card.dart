@@ -17,6 +17,13 @@ final class CreateCard extends VoiceCard {
   final ReminderDraft draft;
 }
 
+/// Một việc nhắc nhiều thứ trong tuần, mỗi phần tử là một lịch hằng tuần.
+final class CreateManyCard extends VoiceCard {
+  const CreateManyCard(this.drafts);
+
+  final List<ReminderDraft> drafts;
+}
+
 final class UpdateCard extends VoiceCard {
   const UpdateCard(this.original, this.draft);
 
@@ -56,6 +63,8 @@ VoiceCard toVoiceCard(
   switch (proposal.action) {
     case 'create':
       return CreateCard(_newDraft(payload));
+    case 'create_many':
+      return CreateManyCard(_manyDrafts(payload));
     case 'answer':
       return AnswerCard(_required(payload, 'text'));
     case 'update' || 'delete':
@@ -77,6 +86,27 @@ ReminderDraft _newDraft(Map<Object?, Object?> payload) => ReminderDraft(
   repeat: _repeat(_required(payload, 'repeat')),
   note: _note(payload['note']),
 );
+
+// Thẻ này chỉ cho lịch hằng tuần cùng một tên: khác dạng đó thì không nhận
+List<ReminderDraft> _manyDrafts(Map<Object?, Object?> payload) {
+  final items = payload['items'];
+  if (items is! List || items.length < 2) {
+    throw const FormatException('items phải có từ 2 lịch');
+  }
+  final drafts = [
+    for (final item in items)
+      if (item is Map<Object?, Object?>)
+        _newDraft(item)
+      else
+        throw const FormatException('item sai dạng'),
+  ];
+  final sameShape = drafts.every(
+    (draft) =>
+        draft.repeat == Repeat.weekly && draft.title == drafts.first.title,
+  );
+  if (!sameShape) throw const FormatException('items không cùng một việc');
+  return drafts;
+}
 
 /// Trường nào AI không gửi thì giữ như cũ; `note: null` là xóa ghi chú.
 ReminderDraft _changedDraft(Reminder old, Map<Object?, Object?> payload) {

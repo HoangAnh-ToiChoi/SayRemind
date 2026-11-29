@@ -4,6 +4,7 @@ import '../helpers/voice_card.dart';
 import 'answer_sheet.dart';
 import 'confirm_sheet.dart';
 import 'delete_card.dart';
+import 'multi_confirm_sheet.dart';
 
 /// Chọn thẻ theo loại đề xuất.
 class ProposalView extends StatelessWidget {
@@ -34,6 +35,13 @@ class ProposalView extends StatelessWidget {
         seed: (original: null, initial: draft, entry: null),
         onCancel: onClose,
         onSaved: saved,
+      ),
+      final CreateManyCard many => MultiConfirmSheet(
+        key: ObjectKey(card),
+        heard: heard,
+        card: many,
+        onCancel: onClose,
+        onSaved: (count) => onFinished('Đã lưu $count lịch.'),
       ),
       UpdateCard(:final original, :final draft) => ConfirmSheet(
         key: ObjectKey(card),

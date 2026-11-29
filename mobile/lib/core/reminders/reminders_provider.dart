@@ -117,9 +117,8 @@ class RemindersNotifier extends AsyncNotifier<RemindersState>
   bool isStale(ReminderCache cache, int generation) =>
       !ref.mounted || cache.generation != generation;
 
-  /// Thay lịch [id] trên màn bằng [replacement]; null là bỏ đi.
   @override
-  void show(String id, Reminder? replacement) {
+  void replace(Set<String> ids, List<Reminder> added) {
     _changes++;
     final shown = state.value;
     if (shown == null) {
@@ -128,8 +127,8 @@ class RemindersNotifier extends AsyncNotifier<RemindersState>
     }
     final items = [
       for (final item in shown.items)
-        if (item.id != id) item,
-      ?replacement,
+        if (!ids.contains(item.id)) item,
+      ...added,
     ];
     state = AsyncData(
       RemindersState(

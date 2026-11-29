@@ -134,6 +134,22 @@ describe('POST /api/ai/command — 4 action', () => {
     assert.deepEqual(json.data, { action: 'create', payload: args });
   });
 
+  it('create_reminder có slots → create_many, server tính ngày từ giờ của mình', async () => {
+    const slots = [{ weekday: 6, time: '11:00' }, { weekday: 3, time: '07:00' }];
+    toolResult = { name: 'create_reminder', args: { title: 'Đi học', slots } };
+    const { status, json } = await command();
+    assert.equal(status, 200);
+    assert.deepEqual(json.data, {
+      action: 'create_many',
+      payload: {
+        items: [
+          { title: 'Đi học', remind_at: '2026-12-02T07:00:00+07:00', repeat: 'weekly' },
+          { title: 'Đi học', remind_at: '2026-11-28T11:00:00+07:00', repeat: 'weekly' },
+        ],
+      },
+    });
+  });
+
   const current = {
     id: ID_MEET, title: 'Họp nhóm', remind_at: MEET.remind_at, repeat: 'none', next_at: '2026-11-29T01:00:00.000Z',
   };

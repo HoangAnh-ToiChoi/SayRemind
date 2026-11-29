@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { REPEAT_TYPES, TITLE_MAX, NOTE_MAX, MAX_RANGE_DAYS, DAY_MS } from '~/constants/reminder.js';
+import { REPEAT_TYPES, TITLE_MAX, NOTE_MAX, MAX_RANGE_DAYS, MAX_BATCH, DAY_MS } from '~/constants/reminder.js';
 
 // ISO bắt buộc có offset (hoặc Z) để không đoán múi giờ
 const isoTime = (name) => z.iso.datetime({ offset: true, error: `${name} phải là thời điểm ISO có múi giờ` });
@@ -32,6 +32,12 @@ const createReminderSchema = z.object({
   repeat: repeat.default('none'),
 });
 
+const batchCreateSchema = z.object({
+  items: z.array(createReminderSchema, 'items là bắt buộc')
+    .min(1, 'items không được rỗng')
+    .max(MAX_BATCH, `Tối đa ${MAX_BATCH} lịch một lần`),
+});
+
 const updateReminderSchema = z.object({
   title: title.optional(),
   note: note.optional(),
@@ -40,5 +46,5 @@ const updateReminderSchema = z.object({
 }).refine((body) => Object.keys(body).length > 0, { message: 'Cần ít nhất một trường để sửa' });
 
 export {
-  title, note, remindAt, repeat, idParamSchema, listQuerySchema, createReminderSchema, updateReminderSchema,
+  title, note, remindAt, repeat, idParamSchema, listQuerySchema, createReminderSchema, batchCreateSchema, updateReminderSchema,
 };
