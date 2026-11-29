@@ -20,7 +20,7 @@ Tài liệu lệch code thì **code là đúng**.
 - Lịch nhắc: tạo / sửa / xóa / đánh dấu xong; lặp `none | daily | weekly | monthly`.
 - Báo thức toàn màn hình trên máy (package `alarm`): chuông + rung + đọc to tên lịch, đọc lại 10 giây một lần trong 5 phút (người dùng yêu cầu 2026-11-29), Hoãn 10 phút / Xong.
 - Giọng nói → chữ (speech_to_text vi-VN) → `/ai/command` → Gemini chọn 1 trong 4 tool → **thẻ xác nhận**, người dùng bấm mới lưu.
-- Nói một câu chọn nhiều thứ trong tuần ("5:30 sáng thứ 3, 5, 7") → tách thành nhiều lịch hằng tuần, một thẻ xác nhận lưu cả bộ (người dùng yêu cầu 2026-11-29). Thiết kế: `docs/superpowers/specs/2026-11-29-nhieu-thu-design.md`.
+- Nói một câu nhắc một việc vào nhiều thứ, cùng giờ hay mỗi thứ một giờ ("5:30 sáng thứ 3, 5, 7"; "đi học thứ 4 7 giờ, thứ 7 11 giờ") → tách thành nhiều lịch hằng tuần, một thẻ xác nhận lưu cả bộ (người dùng yêu cầu 2026-11-29). Thiết kế: `docs/superpowers/specs/2026-11-29-nhieu-thu-design.md`.
 - Cài đặt riêng của máy: chọn chuông báo thức (mặc định là chuông báo thức của điện thoại) và kiểu báo "Chuông và rung" / "Chỉ chuông" / "Chỉ rung" (người dùng yêu cầu 2026-11-28); chọn giọng đọc trong số giọng tiếng Việt máy có sẵn (người dùng yêu cầu 2026-11-29); chọn màu giao diện "Xanh" (mặc định) hoặc "Đỏ", chỉ đổi màu, không đổi kiểu thiết kế, icon ngoài màn hình chính giữ nguyên (người dùng yêu cầu 2026-11-29).
 - Hỏi lịch bằng giọng, tóm tắt buổi sáng (thông báo cục bộ, chạm vào mở danh sách), đọc to bằng flutter_tts.
 - Bản lưu tạm `sqflite`, hàng chờ cho nút Xong khi mất mạng.

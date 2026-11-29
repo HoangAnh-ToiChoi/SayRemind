@@ -25,9 +25,19 @@ const sameValue = (key, actual, expected) => {
   return Date.parse(actual) === Date.parse(expected);
 };
 
+// Thẻ nhiều lịch: so tập giờ nhắc, không kể thứ tự
+const instants = (list) => list.map((value) => Date.parse(value)).sort().join();
+
+const itemMismatches = (actual, expected) => {
+  const got = actual.map((item) => item.remind_at);
+  if (instants(got) === instants(expected)) return [];
+  return [`giờ nhắc = ${got.join(', ')}, cần ${expected.join(', ')}`];
+};
+
 // Trả danh sách chỗ lệch; rỗng nghĩa là đúng
-const mismatches = (result, { action, not_text: notText, ...fields }) => {
+const mismatches = (result, { action, not_text: notText, items, ...fields }) => {
   if (result.action !== action) return [`action = ${result.action}, cần ${action}`];
+  if (items) return itemMismatches(result.payload.items, items);
   if (notText && result.payload.text === notText) return ['trả câu mặc định trong khi đây là câu về lịch'];
   const wrong = Object.entries(fields).filter(([key, value]) => !sameValue(key, result.payload[key], value));
   return wrong.map(([key, value]) => `${key} = ${result.payload[key]}, cần ${value}`);

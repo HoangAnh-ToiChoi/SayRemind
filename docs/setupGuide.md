@@ -100,6 +100,8 @@ Bắt buộc trước mỗi bản phát hành, trên ít nhất một máy Xiaom
 ### Báo thức
 
 - [ ] Đặt lịch sau 2 phút, khóa màn hình (máy có mã khóa), cài đặt mặc định: màn hình bật, chuông báo thức của điện thoại + rung; sau 3 giây chuông nhỏ lại, máy đọc "Tới giờ: …" nghe rõ (chỉnh âm lượng đa phương tiện), rồi chuông to lại. Cứ 10 giây đọc lại một lần.
+- [ ] Nói "đặt lịch đi học thứ tư 7 giờ sáng, thứ bảy 11 giờ trưa": thẻ hiện đúng 2 dòng, đúng ngày lần đầu; đổi giờ một dòng, bỏ rồi chọn lại một dòng; lưu thì danh sách có đủ và báo thức đặt đúng.
+- [ ] Nói "5 giờ rưỡi sáng thứ 3, 5, 7 nhắc tôi tập thể dục" (3 dòng) và "thứ 4 học toán 7 giờ, thứ 7 học anh 11 giờ" (app bảo nói từng việc).
 - [ ] Cài đặt → Màu giao diện → Đỏ: đổi ngay, không phải mở lại app; xem lại màn chính, màn nói, thẻ xác nhận, hộp xóa, màn báo thức, đăng nhập; tắt hẳn app mở lại vẫn đỏ; đổi về Xanh như cũ.
 - [ ] Cài đặt → Giọng đọc: chạm từng giọng đều nghe thử được và nghe khác nhau; chọn một giọng rồi đặt lịch sau 2 phút, lúc kêu đọc đúng giọng đó (thử cả khi tắt mạng).
 - [ ] Để chuông kêu 1 phút không bấm gì: máy đọc đều khoảng 10 giây một lần, lời đọc rơi đúng lúc chuông nhỏ; bấm Xong hoặc Hoãn là im cả chuông lẫn lời đọc.
