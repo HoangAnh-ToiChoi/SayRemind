@@ -20,6 +20,7 @@ Tài liệu lệch code thì **code là đúng**.
 - Lịch nhắc: tạo / sửa / xóa / đánh dấu xong; lặp `none | daily | weekly | monthly`.
 - Báo thức toàn màn hình trên máy (package `alarm`): chuông + rung + đọc to, Hoãn 10 phút / Xong.
 - Giọng nói → chữ (speech_to_text vi-VN) → `/ai/command` → Gemini chọn 1 trong 4 tool → **thẻ xác nhận**, người dùng bấm mới lưu.
+- Nói một câu chọn nhiều thứ trong tuần ("5:30 sáng thứ 3, 5, 7") → tách thành nhiều lịch hằng tuần, một thẻ xác nhận lưu cả bộ (người dùng yêu cầu 2026-11-29). Thiết kế: `docs/superpowers/specs/2026-11-29-nhieu-thu-design.md`.
 - Cài đặt riêng của máy: chọn chuông báo thức (mặc định là chuông báo thức của điện thoại) và kiểu báo "Chuông và rung" / "Chỉ chuông" / "Chỉ rung" (người dùng yêu cầu 2026-11-28).
 - Hỏi lịch bằng giọng, tóm tắt buổi sáng (thông báo cục bộ, chạm vào mở danh sách), đọc to bằng flutter_tts.
 - Bản lưu tạm `sqflite`, hàng chờ cho nút Xong khi mất mạng.
@@ -31,7 +32,8 @@ Tài liệu lệch code thì **code là đúng**.
 
 - iOS, web, desktop. Giao diện đa ngôn ngữ.
   - Ghi chú: web chỉ dùng cho bản xem thử trong `mobile/preview/` để test giao diện (người dùng yêu cầu 2026-11-28); không phát hành web, không đưa code web vào `lib/`. Plugin native phải nằm sau interface trong `lib/core/` hoặc `lib/services/`, cấp qua Riverpod, để preview và test thay bằng fake.
-- Lặp tùy biến ("thứ 2 và thứ 4"), nhắc trước N phút, nhiều báo thức cho một lịch.
+- Kiểu lặp mới trong database ("cách tuần", ngày kết thúc lặp…), nhắc trước N phút, nhiều báo thức cho một lịch. ("Nhiều thứ trong tuần" đã chuyển sang 0.1, làm bằng nhiều lịch `weekly`.)
+- Quét ảnh thời khóa biểu (hoãn, xem `docs/backlog.md`).
 - Tạo / sửa lịch khi mất mạng (chỉ Xong và Hoãn chạy offline).
 - Đồng bộ Google Calendar, chia sẻ lịch, nhóm, bạn bè.
 - Push notification từ server (FCM), cron backend gửi nhắc.
