@@ -6,7 +6,10 @@ Nguồn hình: bản mẫu giao diện mới được duyệt ngày 2026-11-28 (
 
 Bình tĩnh, rõ, chữ to. Người dùng hay quên và thường mở app lúc vội: mỗi màn chỉ một hành động chính, giờ luôn là thứ nổi nhất. Một màu nhấn (xanh dương `#1D4ED8`), nền sáng trung tính. Toàn app dùng nền sáng, kể cả màn báo thức: giờ cỡ lớn và vòng chuông làm nó khác các màn còn lại. (Đổi ngày 2026-11-28 theo yêu cầu chủ dự án; canvas thiết kế vẫn là bảng màu cũ.)
 
-## Màu — `theme/app_colors.dart`
+## Màu — `theme/app_palette.dart`
+
+Có hai bảng, người dùng chọn trong Cài đặt → Màu giao diện: **Xanh** (mặc định, bảng dưới) và **Đỏ** (mục "Bảng đỏ"). Widget gọi `AppColors.x`, giá trị đổi theo bảng đang chọn.
+
 
 | Token | Mã | Dùng cho | Tương phản |
 |---|---|---|---|
@@ -44,6 +47,22 @@ Bình tĩnh, rõ, chữ to. Người dùng hay quên và thường mở app lúc
 | `alarmOutline` | `#94A3B8` | viền nút Hoãn | trang trí |
 
 Các cặp màu cần phân biệt (xong / chưa bật) khác nhau cả độ sáng lẫn biểu tượng (dấu tích / dấu chấm than), không chỉ khác sắc.
+
+### Bảng đỏ
+
+Chỉ đổi màu, không đổi hình dạng hay bố cục. Màu chính lấy theo yêu cầu chủ dự án (2026-11-29). Token không có ở đây thì giống bảng xanh.
+
+| Token | Đỏ |
+|---|---|
+| `brand` · `brandStrong` · `brandSoft` · `brandRing` | `#CC2C2C` · `#8F1D1D` · `#FCEBEB` · `#F6C6C6` |
+| `background` · `chip` · `skeleton` | `#F7F7F8` · `#F4F4F5` · `#ECECEF` |
+| `line` · `lineStrong` · `headerLine` · `rowLine` · `timelineLine` | `#E4E4E7` · `#D4D4D8` · `#E7E7EA` · `#F0F0F2` · `#E4E4E7` |
+| `ink` · `inkSoft` · `inkMuted` · `timelineDot` | `#1D1D1F` · `#3F3F46` · `#52525B` · `#A1A1AA` |
+| `danger` | `#1D1D1F` (gần đen, để nút Xóa không lẫn với nút chính màu đỏ) |
+| `alarmBg` · `alarmInkMuted` · `alarmOutline` | `#FDF2F2` · `#52525B` · `#A1A1AA` |
+| `backdrop` · `consentScrim` | `#9A9AA3` · `#450E0E` (95%) |
+
+Độ tương phản chữ của cả hai bảng được kiểm trong `mobile/test/theme/app_palette_test.dart`.
 
 ## Chữ — `theme/app_text.dart`
 

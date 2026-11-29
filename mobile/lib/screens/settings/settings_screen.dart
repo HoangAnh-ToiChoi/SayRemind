@@ -5,14 +5,18 @@ import '../../core/widgets/slide_in.dart';
 import '../../theme/app_sizes.dart';
 import 'widgets/account_section.dart';
 import 'widgets/alarm_group.dart';
+import 'widgets/color_row.dart';
 import 'widgets/other_section.dart';
 import 'widgets/permissions_section.dart';
 import 'widgets/profile_card.dart';
 import 'widgets/section_title.dart';
+import 'widgets/settings_group.dart';
 
 const _parts = <Widget>[
   ProfileCard(),
   PermissionsSection(),
+  SectionTitle('Giao diện'),
+  SettingsGroup(children: [ColorRow()]),
   SectionTitle('Báo thức'),
   AlarmGroup(),
   SectionTitle('Khác'),

@@ -26,7 +26,7 @@ class GoogleLoginButton extends StatelessWidget {
         disabledForegroundColor: AppColors.inkMuted,
         minimumSize: const Size.fromHeight(AppSizes.pillButtonHeight),
         padding: const EdgeInsets.all(AppSizes.s8),
-        side: const BorderSide(color: AppColors.lineStrong),
+        side: BorderSide(color: AppColors.lineStrong),
         textStyle: AppText.subtitle,
       ),
       child: Row(
@@ -58,7 +58,7 @@ class _GooglePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ExcludeSemantics(
+    return ExcludeSemantics(
       child: CircleAvatar(
         radius: AppSizes.guideNumber / 2,
         backgroundColor: AppColors.chip,

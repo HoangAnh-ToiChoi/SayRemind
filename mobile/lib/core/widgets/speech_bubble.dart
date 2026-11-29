@@ -19,7 +19,7 @@ class SpeechBubble extends StatelessWidget {
           horizontal: AppSizes.s16,
           vertical: AppSizes.s12,
         ),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.chip,
           borderRadius: BorderRadius.only(
             topLeft: round,

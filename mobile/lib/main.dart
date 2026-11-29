@@ -6,6 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'app.dart';
 import 'core/auth_storage/auth_providers.dart';
 import 'core/auth_storage/secure_auth_storage.dart';
+import 'core/color_choice/color_choice_provider.dart';
+import 'core/color_choice/color_choice_store.dart';
 import 'core/timezone/device_timezone.dart';
 import 'services/api_base_url.dart';
 import 'services/api_client.dart';
@@ -18,6 +20,7 @@ Future<void> main() async {
   const storage = SecureAuthStorage();
   final status = await readInitialAuthStatus(storage);
   final timezone = await readDeviceTimezone();
+  final color = await const SecureColorChoiceStore().read();
 
   runApp(
     ProviderScope(
@@ -28,6 +31,7 @@ Future<void> main() async {
         authStorageProvider.overrideWithValue(storage),
         initialAuthStatusProvider.overrideWithValue(status),
         timezoneProvider.overrideWithValue(timezone),
+        initialColorChoiceProvider.overrideWithValue(color),
       ],
       child: const SayRemindApp(),
     ),

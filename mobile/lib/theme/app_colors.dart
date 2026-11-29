@@ -1,49 +1,59 @@
 import 'package:flutter/painting.dart';
 
-/// Token màu trong docs/design/designSystem.md. Đây là nơi duy nhất có mã màu.
+import 'app_palette.dart';
+
+/// Token màu của bảng đang dùng. Giá trị nằm trong app_palette.dart.
+///
+/// Không phải hằng số vì người dùng đổi được màu lúc app đang chạy; nơi dùng
+/// không được đặt trong biểu thức const.
 abstract final class AppColors {
-  static const background = Color(0xFFF5F7FA);
-  static const surface = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE2E8F0);
+  static AppPalette _palette = AppPalette.blue;
+
+  /// Chỉ gốc app gọi; gọi xong phải dựng lại cả cây widget.
+  static void use(AppPalette palette) => _palette = palette;
+
+  static Color get background => _palette.background;
+  static Color get surface => _palette.surface;
+  static Color get line => _palette.line;
   // Viền nút phụ nền trắng và chấm tiến trình chưa tới
-  static const lineStrong = Color(0xFFCBD5E1);
-  static const headerLine = Color(0xFFE5E9F0);
-  static const rowLine = Color(0xFFEEF2F7);
+  static Color get lineStrong => _palette.lineStrong;
+  static Color get headerLine => _palette.headerLine;
+  static Color get rowLine => _palette.rowLine;
   // Nền chip và nút phụ trong hộp
-  static const chip = Color(0xFFF1F5F9);
-  static const ink = Color(0xFF0F172A);
-  static const inkSoft = Color(0xFF334155);
-  static const inkMuted = Color(0xFF475569);
+  static Color get chip => _palette.chip;
+  static Color get ink => _palette.ink;
+  static Color get inkSoft => _palette.inkSoft;
+  static Color get inkMuted => _palette.inkMuted;
 
-  static const brand = Color(0xFF1D4ED8);
-  static const brandStrong = Color(0xFF1E3A8A);
-  static const brandSoft = Color(0xFFE8EFFF);
-  static const brandRing = Color(0xFFC7D7FE);
+  static Color get brand => _palette.brand;
+  static Color get brandStrong => _palette.brandStrong;
+  static Color get brandSoft => _palette.brandSoft;
+  static Color get brandRing => _palette.brandRing;
 
-  static const timelineLine = Color(0xFFDDE3EC);
-  static const timelineDot = Color(0xFF94A3B8);
+  static Color get timelineLine => _palette.timelineLine;
+  static Color get timelineDot => _palette.timelineDot;
 
-  static const warning = Color(0xFFB54708);
-  static const warningSoft = Color(0xFFFEF3E6);
-  static const warningInk = Color(0xFF7A2E0B);
+  static Color get warning => _palette.warning;
+  static Color get warningSoft => _palette.warningSoft;
+  static Color get warningInk => _palette.warningInk;
 
-  static const danger = Color(0xFFB42318);
-  static const dangerSoft = Color(0xFFFDECEA);
-  static const dangerInk = Color(0xFF7A1A12);
+  static Color get danger => _palette.danger;
+  static Color get dangerSoft => _palette.dangerSoft;
+  static Color get dangerInk => _palette.dangerInk;
 
-  static const success = Color(0xFF067647);
-  static const successSoft = Color(0xFFE3F4EA);
+  static Color get success => _palette.success;
+  static Color get successSoft => _palette.successSoft;
 
-  static const shadow = Color(0x1A0F172A);
+  static Color get shadow => _palette.shadow;
   // Mờ nhẹ để vẫn thấy màn phía sau hộp
-  static const scrim = Color(0x730F172A);
+  static Color get scrim => _palette.scrim;
   // Nền sau thẻ xác nhận: thẻ nằm trên một màn riêng nên cần màu đặc
-  static const backdrop = Color(0xFF8A94A8);
+  static Color get backdrop => _palette.backdrop;
   // Nền sau hộp giải thích đăng nhập
-  static const consentScrim = Color(0xF20F2566);
-  static const skeleton = Color(0xFFE9EDF3);
+  static Color get consentScrim => _palette.consentScrim;
+  static Color get skeleton => _palette.skeleton;
 
-  static const alarmBg = Color(0xFFEFF4FF);
-  static const alarmInkMuted = Color(0xFF475569);
-  static const alarmOutline = Color(0xFF94A3B8);
+  static Color get alarmBg => _palette.alarmBg;
+  static Color get alarmInkMuted => _palette.alarmInkMuted;
+  static Color get alarmOutline => _palette.alarmOutline;
 }

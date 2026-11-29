@@ -40,7 +40,7 @@ class SwipeToDelete extends ConsumerWidget {
           color: AppColors.danger,
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: const Icon(
+        child: Icon(
           AppIcons.delete,
           color: AppColors.surface,
           semanticLabel: 'Xóa',

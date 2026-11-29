@@ -134,7 +134,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
         body: SafeArea(
           child: switch (alarm) {
             _ when _stray => StrayAlarmView(onSilence: _silence),
-            null => const Center(
+            null => Center(
               child: CircularProgressIndicator(
                 color: AppColors.brand,
                 semanticsLabel: 'Đang mở báo thức',

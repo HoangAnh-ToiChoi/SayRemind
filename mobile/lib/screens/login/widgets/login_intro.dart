@@ -21,7 +21,7 @@ class LoginIntro extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: Container(
             padding: const EdgeInsets.all(AppSizes.s16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               boxShadow: AppTheme.softShadow,
               borderRadius: BorderRadius.only(

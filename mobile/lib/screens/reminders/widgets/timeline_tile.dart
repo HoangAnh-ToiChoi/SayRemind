@@ -45,7 +45,7 @@ class TimelineTile extends StatelessWidget {
           bottom: last ? null : 0,
           height: last ? dotTop : null,
           width: 2,
-          child: const ColoredBox(color: AppColors.timelineLine),
+          child: ColoredBox(color: AppColors.timelineLine),
         ),
         Positioned(
           left: width + AppSizes.s8,

@@ -32,16 +32,18 @@ class DemoFrame extends StatelessWidget {
 }
 
 class _Box extends StatelessWidget {
-  const _Box({required this.child, this.color = AppColors.surface});
+  const _Box({required this.child, this.color});
 
   final Widget child;
-  final Color color;
+
+  /// null là nền thẻ.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSizes.s12),
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? AppColors.surface,
       borderRadius: BorderRadius.circular(AppSizes.rField),
     ),
     child: child,

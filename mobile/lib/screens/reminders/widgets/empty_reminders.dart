@@ -16,7 +16,7 @@ class EmptyReminders extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSizes.s16,
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: AppSizes.emptyMarkRadius,
             backgroundColor: AppColors.brandSoft,
             child: Icon(

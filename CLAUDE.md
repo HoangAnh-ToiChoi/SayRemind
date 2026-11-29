@@ -21,7 +21,7 @@ Tài liệu lệch code thì **code là đúng**.
 - Báo thức toàn màn hình trên máy (package `alarm`): chuông + rung + đọc to tên lịch, đọc lại 10 giây một lần trong 5 phút (người dùng yêu cầu 2026-11-29), Hoãn 10 phút / Xong.
 - Giọng nói → chữ (speech_to_text vi-VN) → `/ai/command` → Gemini chọn 1 trong 4 tool → **thẻ xác nhận**, người dùng bấm mới lưu.
 - Nói một câu chọn nhiều thứ trong tuần ("5:30 sáng thứ 3, 5, 7") → tách thành nhiều lịch hằng tuần, một thẻ xác nhận lưu cả bộ (người dùng yêu cầu 2026-11-29). Thiết kế: `docs/superpowers/specs/2026-11-29-nhieu-thu-design.md`.
-- Cài đặt riêng của máy: chọn chuông báo thức (mặc định là chuông báo thức của điện thoại) và kiểu báo "Chuông và rung" / "Chỉ chuông" / "Chỉ rung" (người dùng yêu cầu 2026-11-28); chọn giọng đọc trong số giọng tiếng Việt máy có sẵn (người dùng yêu cầu 2026-11-29).
+- Cài đặt riêng của máy: chọn chuông báo thức (mặc định là chuông báo thức của điện thoại) và kiểu báo "Chuông và rung" / "Chỉ chuông" / "Chỉ rung" (người dùng yêu cầu 2026-11-28); chọn giọng đọc trong số giọng tiếng Việt máy có sẵn (người dùng yêu cầu 2026-11-29); chọn màu giao diện "Xanh" (mặc định) hoặc "Đỏ", chỉ đổi màu, không đổi kiểu thiết kế, icon ngoài màn hình chính giữ nguyên (người dùng yêu cầu 2026-11-29).
 - Hỏi lịch bằng giọng, tóm tắt buổi sáng (thông báo cục bộ, chạm vào mở danh sách), đọc to bằng flutter_tts.
 - Bản lưu tạm `sqflite`, hàng chờ cho nút Xong khi mất mạng.
 - Màn hướng dẫn quyền, màn "Kiểm tra báo thức", xóa tài khoản.
@@ -160,7 +160,7 @@ utils/        hàm thuần dùng ≥ 2 file (recurrence.js)
 mobile/lib/
   main.dart  app.dart          ProviderScope + MaterialApp.router
   router.dart                  go_router; đường dẫn chỉ lấy từ Routes (constants/routes.dart)
-  theme/                       app_colors.dart, app_text.dart, app_sizes.dart, app_theme.dart — nơi DUY NHẤT có mã màu
+  theme/                       app_palette.dart, app_colors.dart, app_text.dart, app_sizes.dart, app_theme.dart — nơi DUY NHẤT có mã màu
   constants/                   routes.dart, hằng số dùng ≥ 2 màn
   services/                    api_client.dart (dio + interceptor token) + <nhóm>_service.dart
   core/                        recurrence/, local_db/, alarm/, speech/, tts/, auth_storage/
@@ -186,6 +186,8 @@ mobile/test/                   gương thư mục lib/
 ### 5.3 Thiết kế
 
 Hệ màu, chữ, kích thước: `docs/design/designSystem.md` (sinh ở task thiết kế). Widget chỉ dùng token trong `theme/`.
+
+- Người dùng đổi được màu lúc app chạy: `AppColors.x` không phải hằng số, không đặt trong biểu thức `const`. Thêm token thì khai ở cả hai bảng trong `app_palette.dart`.
 
 - Font Be Vietnam Pro. Vùng chạm tối thiểu 48dp. Nút mic là hành động chính duy nhất của màn danh sách.
 - Mỗi màn 1 nút chính. Chuyển động 150–250ms, tôn trọng "giảm chuyển động" của hệ thống.

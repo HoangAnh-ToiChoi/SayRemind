@@ -20,7 +20,7 @@ class UserAvatar extends ConsumerWidget {
     final initial = profile?.initial;
     final fallback = Center(
       child: initial == null
-          ? const Icon(AppIcons.person, color: AppColors.brandStrong)
+          ? Icon(AppIcons.person, color: AppColors.brandStrong)
           // Chữ nằm trong vòng tròn cỡ cố định nên không phóng theo cỡ chữ
           : Text(
               initial,
