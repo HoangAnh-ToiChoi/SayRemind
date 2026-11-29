@@ -2,7 +2,7 @@
 
 Ý tưởng nằm ngoài phạm vi v1 (CLAUDE.md mục 0.2). Mỗi ý một dòng: ngày, ý tưởng, lý do chưa làm.
 
-- 2026-11-28 · Chặn access token của session đã logout (middleware auth kiểm session còn tồn tại) · v1 chấp nhận rủi ro token sống tối đa 15 phút sau logout.
+- 2026-11-28 · Chặn access token của session đã logout (middleware auth kiểm session còn tồn tại) · v1 chấp nhận rủi ro token sống tối đa 30 phút sau logout.
 - 2026-11-28 · Phát hiện dùng lại refresh token bị trộm (family_id hoặc bảng token đã dùng) để thu hồi cả chuỗi phiên · v1 chỉ xoay vòng, dùng lại thì 401.
 - 2026-11-28 · aiLimiter đang chặn theo IP, có thể đổi keyGenerator sang user id · v1 đã có quota theo user mỗi ngày; theo IP có thể chặn nhầm nhiều người chung mạng.
 - 2026-11-28 · Không trừ lượt AI khi Gemini lỗi (hoàn lượt khi 502) · v1 trừ trước khi gọi nên lượt hỏng vẫn tính, đổi lại không lách được quota bằng request lỗi.
@@ -30,3 +30,5 @@
 - 2026-11-28 · Gỡ quyền `ACCESS_NOTIFICATION_POLICY` do gói alarm gộp vào nếu không cần · cần build và thử máy.
 - 2026-11-28 · Chuông không kêu được trước lần mở khóa đầu tiên sau khởi động lại (cần receiver directBootAware nhận LOCKED_BOOT_COMPLETED và lưu báo thức, âm báo ở vùng device-protected) · nằm trong gói `alarm`, v1 chấp nhận.
 - 2026-11-28 · Âm báo chỉ được kiểm tra lúc đặt báo thức; gói `alarm` không tự đổi sang âm khác nếu lúc kêu không mở được (ví dụ người dùng đổi chuông mặc định của máy thành "Không có" sau khi đặt) · app đặt lại mỗi lần đồng bộ nên cửa sổ hở là từ lúc đổi tới lần mở app kế tiếp; muốn kín cần sửa gói.
+- 2026-11-29 · Chụp ảnh thời khóa biểu → AI đọc ra danh sách lịch, người dùng sửa / bỏ tick rồi mới lưu (người dùng đề xuất) · hoãn sau tính năng chọn nhiều thứ. Cần giải trước: đổi "tiết" ra giờ; ngày hết học kỳ (lịch tuần đang lặp mãi); nhắc trước giờ học; bước xem lại vì AI có thể đọc sai; ảnh có tên, MSSV gửi sang Google (xin đồng ý, không lưu ảnh, sửa chính sách riêng tư, đọc điều khoản dữ liệu Gemini); body API giới hạn 1 MB; cần gói chọn / chụp ảnh. Nên thử vài ảnh thật trước khi làm giao diện.
+- 2026-11-29 · Gom các lịch tạo cùng một câu "nhiều thứ" thành một nhóm để sửa / xóa một lần · bản đầu lưu thành các lịch tuần riêng, không đổi database.

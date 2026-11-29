@@ -18,7 +18,7 @@ class PermissionWarning extends StatelessWidget {
     final message = Row(
       spacing: AppSizes.s12,
       children: [
-        const Icon(AppIcons.warning, color: AppColors.warning),
+        Icon(AppIcons.warning, color: AppColors.warning),
         Expanded(
           child: Text(
             'Báo thức có thể không kêu đúng. Còn $missing quyền chưa bật.',

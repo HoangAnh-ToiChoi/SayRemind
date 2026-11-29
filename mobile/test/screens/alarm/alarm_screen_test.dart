@@ -74,6 +74,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(speaker.spoken, ['Tới giờ: Uống thuốc']);
+    await closeScreen(tester);
     expect(tester.takeException(), isNull);
   });
 
@@ -93,7 +94,36 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(speaker.spoken, ['Tới giờ: Uống thuốc']);
+    await closeScreen(tester);
   });
+
+  testWidgets('chuông còn kêu thì cứ 10 giây đọc lại một lần', (tester) async {
+    await open(tester, once);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(speaker.spoken, hasLength(1));
+    await tester.pump(const Duration(seconds: 9));
+    expect(speaker.spoken, hasLength(1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(speaker.spoken, hasLength(2));
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(speaker.spoken, List.filled(3, 'Tới giờ: Uống thuốc'));
+    await closeScreen(tester);
+  });
+
+  for (final button in ['Xong', 'Hoãn 10 phút']) {
+    testWidgets('bấm $button thì thôi đọc', (tester) async {
+      await open(tester, once);
+      await tester.pump(const Duration(seconds: 3));
+
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 1));
+
+      expect(speaker.spoken, hasLength(1));
+    });
+  }
 
   testWidgets('Xong lịch một lần: tắt chuông, gọi API done', (tester) async {
     await open(tester, once);

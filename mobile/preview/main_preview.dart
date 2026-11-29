@@ -2,6 +2,7 @@
 // Chạy app thật (router, theme, màn hình), chỉ thay phần chạm máy và mạng.
 import 'dart:async';
 
+import 'package:sayremind/core/color_choice/color_choice_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sayremind/app.dart';
@@ -24,6 +25,7 @@ import 'fake_alarm_sound_device.dart';
 import 'fake_avatar_image.dart';
 import 'memory_profile_store.dart';
 import 'memory_alarm_prefs_store.dart';
+import 'memory_color_choice_store.dart';
 import 'fake_api_adapter.dart';
 import 'fake_auth_storage.dart';
 import 'fake_google_auth_client.dart';
@@ -34,6 +36,7 @@ import 'fake_speaker.dart';
 import 'fake_speech_input.dart';
 import 'memory_reminder_store.dart';
 import 'memory_settings_store.dart';
+import 'memory_voice_store.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
 import 'speech_panel.dart';
@@ -113,6 +116,8 @@ void main() {
         alarmSoundDeviceProvider.overrideWithValue(FakeAlarmSoundDevice()),
         alarmPrefsStoreProvider.overrideWithValue(MemoryAlarmPrefsStore()),
         speakerProvider.overrideWithValue(FakeSpeaker()),
+        colorChoiceStoreProvider.overrideWithValue(MemoryColorChoiceStore()),
+        voiceStoreProvider.overrideWithValue(MemoryVoiceStore()),
         speechInputProvider.overrideWithValue(speech),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
         settingsStoreProvider.overrideWithValue(MemorySettingsStore()),

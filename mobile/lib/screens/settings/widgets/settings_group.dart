@@ -21,7 +21,7 @@ class SettingsGroup extends StatelessWidget {
         children: [
           for (final (index, child) in children.indexed) ...[
             if (index > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 indent: AppSizes.s16,
                 endIndent: AppSizes.s16,
@@ -93,7 +93,7 @@ class SettingsRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   AppIcons.next,
                   size: AppSizes.s20,
                   color: AppColors.inkMuted,

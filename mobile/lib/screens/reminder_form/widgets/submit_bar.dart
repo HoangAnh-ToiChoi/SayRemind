@@ -30,7 +30,7 @@ class SubmitBar extends StatelessWidget {
       null => 'Lưu lịch',
     };
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.headerLine)),
       ),
       child: SafeArea(

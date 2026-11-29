@@ -17,7 +17,7 @@ class LoginPanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = AppColors.inkMuted;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppSizes.rSheet),

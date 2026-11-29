@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sayremind/constants/routes.dart';
+import 'package:sayremind/core/color_choice/color_choice_provider.dart';
+import 'package:sayremind/theme/app_colors.dart';
+import 'package:sayremind/theme/app_palette.dart';
 import 'package:sayremind/app.dart';
 import 'package:sayremind/core/alarm/alarm_providers.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
@@ -28,6 +32,8 @@ import '../../preview/fake_avatar_image.dart';
 import '../../preview/fake_local_notifier.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/fake_speaker.dart';
+import '../../preview/memory_color_choice_store.dart';
+import '../../preview/memory_voice_store.dart';
 import '../../preview/fake_speech_input.dart';
 import '../../preview/memory_reminder_store.dart';
 import '../../preview/memory_settings_store.dart';
@@ -45,6 +51,9 @@ ProviderContainer testContainer({
   FakeAlarmSoundDevice? soundDevice,
   MemoryAlarmPrefsStore? alarmPrefs,
   FakeSpeaker? speaker,
+  MemoryColorChoiceStore? colorStore,
+  AppColorChoice color = AppColorChoice.blue,
+  MemoryVoiceStore? voiceStore,
   FakeLocalNotifier? notifier,
   FakePermissionGateway? permissions,
   MemoryGuideStore? guide,
@@ -93,6 +102,11 @@ ProviderContainer testContainer({
       speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput()),
       aiServiceProvider.overrideWithValue(ai ?? FakeAiService()),
       speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
+      colorChoiceStoreProvider.overrideWithValue(
+        colorStore ?? MemoryColorChoiceStore(),
+      ),
+      initialColorChoiceProvider.overrideWithValue(color),
+      voiceStoreProvider.overrideWithValue(voiceStore ?? MemoryVoiceStore()),
       localNotifierProvider.overrideWithValue(notifier ?? FakeLocalNotifier()),
       clockProvider.overrideWithValue(() => testNow),
       // Giờ đứng yên: bản thật có Timer, test widget không cho Timer treo
@@ -100,6 +114,8 @@ ProviderContainer testContainer({
     ],
   );
   addTearDown(container.dispose);
+  // Bảng màu là biến chung: test đổi màu không được ảnh hưởng test sau
+  addTearDown(() => AppColors.use(AppPalette.blue));
   return container;
 }
 
@@ -127,3 +143,10 @@ Future<void> pumpApp(
 /// Đi tới [location] như một liên kết trong app.
 void goTo(WidgetTester tester, String location) =>
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
+
+/// Rời màn đang mở như người dùng chuyển màn. Màn báo thức hẹn đọc lại tới khi
+/// bị rời đi; rời rồi mà còn hẹn giờ thì test vẫn đỏ.
+Future<void> closeScreen(WidgetTester tester) async {
+  goTo(tester, Routes.home);
+  await tester.pumpAndSettle();
+}

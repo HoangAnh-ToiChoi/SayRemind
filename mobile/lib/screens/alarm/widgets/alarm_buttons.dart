@@ -32,7 +32,7 @@ class AlarmButtons extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             backgroundColor: AppColors.surface,
             foregroundColor: AppColors.ink,
-            side: const BorderSide(color: AppColors.alarmOutline),
+            side: BorderSide(color: AppColors.alarmOutline),
             minimumSize: const Size.fromHeight(AppSizes.alarmSecondaryHeight),
             textStyle: AppText.button,
           ),

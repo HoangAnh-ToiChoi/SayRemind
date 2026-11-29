@@ -80,7 +80,7 @@ class DeleteReminderDialog extends StatelessWidget {
               Row(
                 spacing: AppSizes.s12,
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: AppSizes.s24,
                     backgroundColor: AppColors.dangerSoft,
                     child: Icon(AppIcons.delete, color: AppColors.danger),
