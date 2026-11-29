@@ -3,7 +3,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sayremind/core/alarm/scheduled_alarm.dart';
 import 'package:sayremind/core/reminders/reminder.dart';
-import 'package:sayremind/screens/alarm/providers/alarm_provider.dart';
 
 import '../../preview/fake_alarm_gateway.dart';
 import '../helpers/fake_reminder_service.dart';
@@ -63,7 +62,7 @@ void main() {
       expectFullyVisible(tester, find.text(label));
       expect(find.text(label).hitTestable(), findsOneWidget);
     }
-    await tester.pump(speakDelay);
+    await closeScreen(tester);
   });
 
   testOnPhones('chuông lạc: nút Tắt chuông thấy ngay', (tester, size) async {

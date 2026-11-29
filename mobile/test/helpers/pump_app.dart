@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sayremind/constants/routes.dart';
 import 'package:sayremind/app.dart';
 import 'package:sayremind/core/alarm/alarm_providers.dart';
 import 'package:sayremind/core/auth_storage/auth_providers.dart';
@@ -127,3 +128,10 @@ Future<void> pumpApp(
 /// Đi tới [location] như một liên kết trong app.
 void goTo(WidgetTester tester, String location) =>
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
+
+/// Rời màn đang mở như người dùng chuyển màn. Màn báo thức hẹn đọc lại tới khi
+/// bị rời đi; rời rồi mà còn hẹn giờ thì test vẫn đỏ.
+Future<void> closeScreen(WidgetTester tester) async {
+  goTo(tester, Routes.home);
+  await tester.pumpAndSettle();
+}

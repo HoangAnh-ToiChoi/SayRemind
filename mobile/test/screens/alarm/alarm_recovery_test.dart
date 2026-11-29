@@ -3,7 +3,6 @@ import 'package:sayremind/core/alarm/scheduled_alarm.dart';
 import 'package:sayremind/core/recurrence/next_occurrence.dart';
 import 'package:sayremind/core/reminders/reminder.dart';
 import 'package:sayremind/screens/alarm/alarm_screen.dart';
-import 'package:sayremind/screens/alarm/providers/alarm_provider.dart';
 import 'package:sayremind/screens/reminders/reminders_screen.dart';
 
 import '../../../preview/fake_alarm_gateway.dart';
@@ -51,8 +50,7 @@ void main() {
 
       expect(find.byType(AlarmScreen), findsOneWidget);
       expect(find.text('Họp nhóm'), findsOneWidget);
-      // Chuông mới đang chờ tới giờ đọc
-      await tester.pump(speakDelay);
+      await closeScreen(tester);
     });
   }
 
