@@ -34,6 +34,7 @@ import 'fake_speaker.dart';
 import 'fake_speech_input.dart';
 import 'memory_reminder_store.dart';
 import 'memory_settings_store.dart';
+import 'memory_voice_store.dart';
 import 'preview_options.dart';
 import 'sample_data.dart';
 import 'speech_panel.dart';
@@ -113,6 +114,7 @@ void main() {
         alarmSoundDeviceProvider.overrideWithValue(FakeAlarmSoundDevice()),
         alarmPrefsStoreProvider.overrideWithValue(MemoryAlarmPrefsStore()),
         speakerProvider.overrideWithValue(FakeSpeaker()),
+        voiceStoreProvider.overrideWithValue(MemoryVoiceStore()),
         speechInputProvider.overrideWithValue(speech),
         localNotifierProvider.overrideWithValue(FakeLocalNotifier()),
         settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
