@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { COMMAND_TEXT_MAX } from '~/constants/ai.js';
+import { MAX_BATCH, DAYS_PER_WEEK } from '~/constants/reminder.js';
 import { title, note, remindAt, repeat } from '~/validations/reminder.validation.js';
 import { timezone } from '~/validations/settings.validation.js';
 
@@ -10,13 +11,28 @@ const commandSchema = z.object({
   timezone,
 });
 
+// Một cặp (thứ, giờ) lặp hằng tuần; thứ Hai là 1, Chủ nhật là 7
+const slot = z.object({
+  weekday: z.int().min(1).max(DAYS_PER_WEEK),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+});
+
+// Có slots thì server tự tính ngày; không có thì phải đủ giờ và kiểu lặp
+const hasSchedule = ({ slots, remind_at: at, repeat: kind }) => Boolean(slots?.length || (at && kind));
+
 // Tham số Gemini trả về (khóa là tên tool); giới hạn giống API lịch nhắc để app lưu được
 const id = z.string().min(1);
 
 const hasChange = ({ id: _id, ...changes }) => Object.keys(changes).length > 0;
 
 const toolArgsSchemas = Object.freeze({
-  create_reminder: z.object({ title, note: note.optional(), remind_at: remindAt, repeat }),
+  create_reminder: z.object({
+    title,
+    note: note.optional(),
+    remind_at: remindAt.optional(),
+    repeat: repeat.optional(),
+    slots: z.array(slot).max(MAX_BATCH).optional(),
+  }).refine(hasSchedule),
   update_reminder: z.object({
     id,
     title: title.optional(),

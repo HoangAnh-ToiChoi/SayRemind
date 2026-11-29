@@ -6,6 +6,7 @@ import aiUsageModel from '~/models/aiUsage.model.js';
 import reminderModel from '~/models/reminder.model.js';
 import aiAnswerService from '~/services/aiAnswer.service.js';
 import aiContextService from '~/services/aiContext.service.js';
+import aiWeeklyService from '~/services/aiWeekly.service.js';
 import geminiService from '~/services/gemini.service.js';
 import { toolArgsSchemas } from '~/validations/ai.validation.js';
 import { now } from '~/utils/clock.js';
@@ -57,8 +58,8 @@ class AiService {
   }
 
   // Sửa / xóa chỉ được trỏ vào lịch đã gửi cho model (vốn đã lọc theo user)
-  #toProposal(action, payload, { reminders, rows, timezone }) {
-    if (action === 'create') return { action, payload };
+  #toProposal(action, payload, { reminders, rows, timezone, at }) {
+    if (action === 'create') return this.#toCreate(payload, { timezone, at });
     if (action === 'answer') {
       const text = aiAnswerService.compose(payload, { upcoming: reminders, all: rows ?? reminders, timezone });
       return { action, payload: { text } };
@@ -66,6 +67,11 @@ class AiService {
     const current = reminders.find((entry) => entry.id === payload.id);
     if (!current) return { action: 'answer', payload: { text: CLARIFY_REPLIES.chon_lich } };
     return { action, payload: { ...payload, current } };
+  }
+
+  #toCreate({ slots, ...payload }, context) {
+    if (!slots?.length) return { action: 'create', payload };
+    return aiWeeklyService.toProposal({ ...payload, slots }, context);
   }
 
 }

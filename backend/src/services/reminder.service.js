@@ -16,9 +16,17 @@ class ReminderService {
 
   async create(userId, body) {
     this.#assertNotPast(body);
-    const fields = { ...body, note: body.note ?? null, remind_at: new Date(body.remind_at).toISOString() };
-    const created = await reminderModel.create(userId, fields);
+    const created = await reminderModel.create(userId, this.#newFields(body));
     return this.#withNextAt(created, await this.#timezone(userId));
+  }
+
+  // Kiểm hết rồi mới ghi: một lịch sai thì không lưu lịch nào
+  async createMany(userId, { items }) {
+    items.forEach((item) => this.#assertNotPast(item));
+    const rows = items.map((item) => this.#newFields(item));
+    const created = await reminderModel.createMany(userId, rows);
+    const timezone = await this.#timezone(userId);
+    return created.map((row) => this.#withNextAt(row, timezone));
   }
 
   async update(userId, id, patch) {
@@ -61,6 +69,10 @@ class ReminderService {
   // Lịch không lặp mà giờ đã qua thì vô nghĩa khi tạo / sửa (lịch lặp thì luôn có lần kế tiếp)
   #assertNotPast({ repeat, remind_at: remindAt }) {
     if (repeat === 'none' && new Date(remindAt) <= now()) throw new AppError(reminder.IN_PAST);
+  }
+
+  #newFields(body) {
+    return { ...body, note: body.note ?? null, remind_at: new Date(body.remind_at).toISOString() };
   }
 
   #patchFields(patch, merged) {
