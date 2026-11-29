@@ -38,6 +38,17 @@ class ReminderModel {
     return data;
   }
 
+  // Một lệnh insert nhiều dòng: được hết hoặc không được gì
+  async createMany(userId, rows) {
+    const owned = rows.map((fields) => ({ ...fields, user_id: userId }));
+    const { data, error } = await getSupabase()
+      .from('reminders')
+      .insert(owned)
+      .select(REMINDER_COLUMNS);
+    if (error) throw error;
+    return data;
+  }
+
   // Trả dòng sau khi sửa, hoặc null nếu không có dòng nào khớp (id sai / của user khác)
   async update(id, userId, fields) {
     const { data, error } = await getSupabase()

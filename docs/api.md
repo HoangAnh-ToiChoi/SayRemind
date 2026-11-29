@@ -14,6 +14,7 @@ Viết theo code trong `backend/src/`. Tài liệu lệch code thì code là đ�
 | DELETE | `/api/auth/me` | có | – |
 | GET | `/api/reminders` | có | – |
 | POST | `/api/reminders` | có | – |
+| POST | `/api/reminders/batch` | có | – |
 | PATCH | `/api/reminders/:id/done` | có | – |
 | PATCH | `/api/reminders/:id` | có | – |
 | DELETE | `/api/reminders/:id` | có | – |
@@ -337,6 +338,14 @@ Cần auth. Body: `title` (bắt buộc), `remind_at` (bắt buộc), `note` (t�
 
 Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 400 `REMINDER_IN_PAST` (`repeat = none` và `remind_at` không sau hiện tại) · 400 `INVALID_REFERENCE`.
 
+### POST /api/reminders/batch
+
+Cần auth. Body: `{ "items": [ … ] }`, từ 1 đến 14 phần tử, mỗi phần tử cùng dạng body của `POST /api/reminders`. `user_id` lấy từ token; trường lạ bị bỏ.
+
+Ghi bằng một lệnh insert: **được hết hoặc không được gì**. Một phần tử sai thì không lưu phần tử nào. 201: `data` là mảng lịch đã tạo (có `next_at`), `message` là `"Đã tạo các lịch nhắc"`.
+
+Lỗi: lỗi auth · 400 `VALIDATION_ERROR` · 400 `REMINDER_IN_PAST`.
+
 ### PATCH /api/reminders/:id/done
 
 Cần auth. Không body. Chỉ cho lịch `repeat = none`; gọi lại trên lịch đã xong vẫn 200.
@@ -428,6 +437,7 @@ Giờ hiện tại do server lấy; client gửi `now` cũng bị bỏ qua. Serv
 | `action` | `payload` |
 |---|---|
 | `create` | `title`, `remind_at`, `repeat`, `note` (có thể vắng hoặc `null`) |
+| `create_many` | `items`: 2–14 phần tử dạng của `create`, cùng `title`, `repeat` là `weekly`. Dùng khi một việc nhắc nhiều thứ, mỗi thứ có thể một giờ. Model chỉ chọn thứ và giờ (`slots`), **server tính ngày**. Bảy thứ cùng giờ thì trả `create` lặp `daily` |
 | `update` | `id`, chỉ các trường đổi (`title`, `note`, `remind_at`, `repeat`; ít nhất một), và `current` |
 | `delete` | `id`, `current` |
 | `answer` | `text` do server ghép (câu mẫu hoặc danh sách lịch), cắt ở 1000 ký tự. Không hiểu hoặc ngoài phạm vi: `"Mình chưa nghe rõ lịch của bạn, bạn có thể nói lại với mình không?"` |

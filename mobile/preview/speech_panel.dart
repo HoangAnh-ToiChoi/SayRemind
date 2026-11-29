@@ -15,6 +15,7 @@ const _samples = {
   'Sửa': 'Dời họp nhóm sang ngày mai',
   'Xóa': 'Xóa lịch gọi điện cho mẹ',
   'Hỏi': 'Hôm nay tôi có lịch gì?',
+  'Lịch tuần': 'Đi học thứ Tư 7 giờ sáng, thứ Bảy 11 giờ trưa',
 };
 // Đủ lâu để thấy chữ hiện trên màn Đang nghe trước khi gửi
 const _speaking = Duration(milliseconds: 800);

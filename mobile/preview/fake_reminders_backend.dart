@@ -41,6 +41,7 @@ class FakeRemindersBackend {
     return switch ((method, parts)) {
       ('GET', []) => _ok(openRows),
       ('POST', []) => _create(_fields(body)),
+      ('POST', ['batch']) => _createMany(_fields(body)),
       ('PATCH', [final id]) => _update(id, _fields(body)),
       ('PATCH', [final id, 'done']) => _markDone(id),
       ('DELETE', [final id]) => _delete(id),
@@ -66,6 +67,12 @@ class FakeRemindersBackend {
     };
     _rows.add(row);
     return _ok(row);
+  }
+
+  FakeResult _createMany(Map<String, Object?> body) {
+    final items = body['items'];
+    if (items is! List) return _fail(400, 'VALIDATION_ERROR', 'Thiếu items');
+    return _ok([for (final item in items) _create(_fields(item)).data]);
   }
 
   FakeResult _update(String id, Map<String, Object?> changes) {

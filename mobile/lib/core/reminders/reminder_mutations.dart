@@ -15,12 +15,29 @@ mixin ReminderMutations on AsyncNotifier<RemindersState> {
 
   bool isStale(ReminderCache cache, int generation);
 
+  /// Bỏ các lịch [ids] khỏi màn rồi thêm [added].
+  void replace(Set<String> ids, List<Reminder> added);
+
   /// Thay lịch [id] trên màn bằng [replacement]; null là bỏ đi.
-  void show(String id, Reminder? replacement);
+  void show(String id, Reminder? replacement) => replace({id}, [?replacement]);
 
   Future<void> create(ReminderDraft draft) {
     final service = this.service;
     return _save(() => service.create(draft));
+  }
+
+  Future<void> createMany(List<ReminderDraft> drafts) async {
+    final service = this.service;
+    final cache = this.cache;
+    final generation = cache.generation;
+    final saved = await service.createMany(drafts);
+    await cache.write(generation, (store) async {
+      for (final item in saved) {
+        await store.upsert(item);
+      }
+    });
+    if (isStale(cache, generation)) return;
+    replace({for (final item in saved) item.id}, saved);
   }
 
   Future<void> edit(String id, Map<String, Object?> changes) {

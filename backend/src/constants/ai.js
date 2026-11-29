@@ -42,7 +42,7 @@ const CLARIFY_REPLIES = Object.freeze({
   sang_hay_chieu: 'Bạn muốn nhắc buổi sáng hay chiều tối? Nói lại cả câu kèm buổi nhé.',
   chon_lich: 'Bạn đang nói tới lịch nào vậy? Nói lại kèm tên lịch nhé.',
   nhieu_viec: 'Mỗi lần một việc thôi, bạn nói từng việc nhé.',
-  lap_chua_ho_tro: 'Hiện lịch lặp được hằng ngày, hằng tuần hoặc hằng tháng thôi nhé.',
+  lap_chua_ho_tro: 'Mình lặp được hằng ngày, theo thứ trong tuần hoặc hằng tháng thôi nhé.',
 });
 
 const REPEAT_LABELS = Object.freeze({ none: 'một lần', daily: 'hằng ngày', weekly: 'hằng tuần', monthly: 'hằng tháng' });

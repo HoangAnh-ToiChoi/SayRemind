@@ -16,6 +16,9 @@ abstract interface class ReminderService {
   Future<List<Reminder>> list();
   Future<Reminder> create(ReminderDraft draft);
 
+  /// Lưu cả bộ bằng một lời gọi: được hết hoặc không được gì.
+  Future<List<Reminder>> createMany(List<ReminderDraft> drafts);
+
   /// [changes] chỉ gồm các trường cần sửa.
   Future<Reminder> update(String id, Map<String, Object?> changes);
   Future<void> delete(String id);
@@ -28,11 +31,18 @@ class ApiReminderService implements ReminderService {
   final ApiClient _client;
 
   @override
-  Future<List<Reminder>> list() async {
-    final data = await _client.get(_path);
-    if (data is! List) throw ApiException.invalidResponse;
-    return data.map(_parse).toList();
-  }
+  Future<List<Reminder>> list() async => _parseAll(await _client.get(_path));
+
+  @override
+  Future<List<Reminder>> createMany(List<ReminderDraft> drafts) async =>
+      _parseAll(
+        await _client.post(
+          '$_path/batch',
+          body: {
+            'items': [for (final draft in drafts) draft.toJson()],
+          },
+        ),
+      );
 
   @override
   Future<Reminder> create(ReminderDraft draft) async =>
@@ -52,6 +62,11 @@ class ApiReminderService implements ReminderService {
       _parse(await _client.patch('${_itemPath(id)}/done'));
 
   String _itemPath(String id) => '$_path/${Uri.encodeComponent(id)}';
+
+  List<Reminder> _parseAll(Object? data) {
+    if (data is! List) throw ApiException.invalidResponse;
+    return data.map(_parse).toList();
+  }
 
   Reminder _parse(Object? data) {
     if (data is! Map) throw ApiException.invalidResponse;

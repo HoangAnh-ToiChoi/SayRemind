@@ -12,6 +12,11 @@ class ReminderController {
     return res.created(data, REMINDER_MESSAGES.CREATED);
   }
 
+  async createMany(req, res) {
+    const data = await reminderService.createMany(req.user.id, req.body);
+    return res.created(data, REMINDER_MESSAGES.CREATED_MANY);
+  }
+
   async update(req, res) {
     const data = await reminderService.update(req.user.id, req.params.id, req.body);
     return res.success(data, REMINDER_MESSAGES.UPDATED);

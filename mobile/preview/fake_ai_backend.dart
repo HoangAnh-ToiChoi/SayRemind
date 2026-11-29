@@ -3,6 +3,7 @@
 const _deleteWords = ['xóa', 'xoá', 'hủy', 'huỷ'];
 const _updateWords = ['dời', 'đổi', 'sửa', 'chuyển'];
 const _askWords = ['?', 'lịch gì', 'có gì', 'bao nhiêu'];
+const _weeklyWords = ['thứ tư', 'thứ 4'];
 
 /// Trả `{action, payload}` đúng dạng POST /api/ai/command. [rows] là các lịch
 /// chưa xong.
@@ -14,6 +15,7 @@ Map<String, Object?> fakeAiCommand(
   final said = text.toLowerCase();
   bool has(List<String> words) => words.any(said.contains);
   if (has(_askWords)) return _answer(_summary(rows));
+  if (has(_weeklyWords)) return _weekly(now);
   final removing = has(_deleteWords);
   if (!removing && !has(_updateWords)) return _create(text, said, now);
   if (rows.isEmpty) return _answer('Không tìm thấy lịch phù hợp.');
@@ -36,6 +38,33 @@ Map<String, Object?> fakeAiCommand(
       'id': row['id'],
       'remind_at': moved.toUtc().toIso8601String(),
       'current': current,
+    },
+  };
+}
+
+/// Đi học: thứ Tư 07:00 và thứ Bảy 11:00 sắp tới.
+Map<String, Object?> _weekly(DateTime now) {
+  final local = now.toLocal();
+  String next(int weekday, int hour) {
+    final ahead = (weekday - local.weekday - 1) % DateTime.daysPerWeek + 1;
+    final at = DateTime(local.year, local.month, local.day + ahead, hour);
+    return at.toUtc().toIso8601String();
+  }
+
+  return {
+    'action': 'create_many',
+    'payload': {
+      'items': [
+        for (final (weekday, hour) in [
+          (DateTime.wednesday, 7),
+          (DateTime.saturday, 11),
+        ])
+          {
+            'title': 'Đi học',
+            'remind_at': next(weekday, hour),
+            'repeat': 'weekly',
+          },
+      ],
     },
   };
 }
