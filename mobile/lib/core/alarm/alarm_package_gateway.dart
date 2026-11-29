@@ -5,19 +5,17 @@ import '../notifications/status_bar_icon.dart';
 import 'alarm_audio.dart';
 import 'alarm_gateway.dart';
 import 'scheduled_alarm.dart';
+import 'speech_cycle.dart';
 
 const _fallbackBody = 'Tới giờ. Chạm để mở.';
 const _volume = 0.8;
 const _ducked = 0.12;
 
-// Chuông 3 giây, nhỏ lại cho máy đọc tiêu đề, rồi to trở lại. Gói `alarm`
+// Chuông nhỏ lại theo nhịp cho máy đọc tiêu đề, rồi to trở lại. Gói `alarm`
 // không có lệnh tạm dừng nên hạ tiếng bằng lịch âm lượng chạy ở phía máy
 final _fadeSteps = [
-  VolumeFadeStep(Duration.zero, 1),
-  VolumeFadeStep(const Duration(milliseconds: 2800), 1),
-  VolumeFadeStep(const Duration(seconds: 3), _ducked),
-  VolumeFadeStep(const Duration(seconds: 9), _ducked),
-  VolumeFadeStep(const Duration(milliseconds: 9500), 1),
+  for (final step in ringSteps())
+    VolumeFadeStep(step.at, step.ducked ? _ducked : 1),
 ];
 
 class AlarmPackageGateway implements AlarmGateway {
