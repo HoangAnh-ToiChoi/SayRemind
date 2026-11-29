@@ -29,6 +29,7 @@ import '../../preview/fake_avatar_image.dart';
 import '../../preview/fake_local_notifier.dart';
 import '../../preview/fake_permissions.dart';
 import '../../preview/fake_speaker.dart';
+import '../../preview/memory_voice_store.dart';
 import '../../preview/fake_speech_input.dart';
 import '../../preview/memory_reminder_store.dart';
 import '../../preview/memory_settings_store.dart';
@@ -46,6 +47,7 @@ ProviderContainer testContainer({
   FakeAlarmSoundDevice? soundDevice,
   MemoryAlarmPrefsStore? alarmPrefs,
   FakeSpeaker? speaker,
+  MemoryVoiceStore? voiceStore,
   FakeLocalNotifier? notifier,
   FakePermissionGateway? permissions,
   MemoryGuideStore? guide,
@@ -94,6 +96,7 @@ ProviderContainer testContainer({
       speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput()),
       aiServiceProvider.overrideWithValue(ai ?? FakeAiService()),
       speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
+      voiceStoreProvider.overrideWithValue(voiceStore ?? MemoryVoiceStore()),
       localNotifierProvider.overrideWithValue(notifier ?? FakeLocalNotifier()),
       clockProvider.overrideWithValue(() => testNow),
       // Giờ đứng yên: bản thật có Timer, test widget không cho Timer treo
