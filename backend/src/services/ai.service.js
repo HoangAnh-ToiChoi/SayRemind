@@ -25,9 +25,12 @@ class AiService {
 
   // Tách khỏi quota và DB để script thử prompt gọi được
   async interpret(input) {
-    const call = await geminiService.callTool(this.#commandRequest(input));
-    const args = this.#parseArgs(call);
-    return this.#toProposal(TOOL_ACTIONS[call.name], args, input);
+    const request = this.#commandRequest(input);
+    // Model đôi khi quên tham số (vd lịch hằng tuần thiếu giờ), hỏi lại thường đủ.
+    // Chỉ một lần: hai lượt chờ tối đa vẫn nằm trong 30 giây app chịu đợi
+    const call = await this.#validCall(request) ?? await this.#validCall(request);
+    if (!call) throw new AppError(ai.AI_UNAVAILABLE);
+    return this.#toProposal(TOOL_ACTIONS[call.name], call.args, input);
   }
 
   // Ngày quota cố định theo giờ Việt Nam (reset 00:00), không theo timezone client gửi:
@@ -51,11 +54,12 @@ class AiService {
   }
 
   // Kết quả của model là dữ liệu không tin cậy. Dùng safeParse vì ZodError sẽ thành 400 (đổ lỗi cho app)
-  #parseArgs({ name, args }) {
-    if (!Object.hasOwn(toolArgsSchemas, name)) throw new AppError(ai.AI_UNAVAILABLE);
+  // Trả null khi sai dạng
+  async #validCall(request) {
+    const { name, args } = await geminiService.callTool(request);
+    if (!Object.hasOwn(toolArgsSchemas, name)) return null;
     const parsed = toolArgsSchemas[name].safeParse(args);
-    if (!parsed.success) throw new AppError(ai.AI_UNAVAILABLE);
-    return parsed.data;
+    return parsed.success ? { name, args: parsed.data } : null;
   }
 
   // Sửa / xóa chỉ được trỏ vào lịch đã gửi cho model (vốn đã lọc theo user)

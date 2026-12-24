@@ -1,5 +1,5 @@
-import { ANSWER_KINDS, CLARIFY_REPLIES } from '~/constants/ai.js';
-import { REPEAT_TYPES, TITLE_MAX, NOTE_MAX, MAX_BATCH, DAYS_PER_WEEK } from '~/constants/reminder.js';
+import { ANSWER_KINDS, CLARIFY_REPLIES, WEEKDAY_NAMES } from '~/constants/ai.js';
+import { REPEAT_TYPES, TITLE_MAX, NOTE_MAX, MAX_BATCH } from '~/constants/reminder.js';
 
 // Thẻ bao phần dữ liệu do người dùng tạo ra, tách khỏi hướng dẫn cho model
 const DATA_TAG = 'du_lieu_nguoi_dung';
@@ -45,11 +45,11 @@ Cách hiểu giờ tiếng Việt:
 - Máy nghe giọng nói hay ghi nhầm "mốt" thành "một": "sáng một", "trưa một", "chiều một", "tối một", "ngày một" (không có số giờ hay chữ "tháng" đi liền sau) nghĩa là "mốt", KHÔNG phải ngày mai. Còn "một giờ", "mùng một", "ngày một tháng ..." vẫn là số một.
 - Tuần bắt đầu từ thứ Hai. "thứ 2 tuần sau" = thứ Hai của tuần kế tiếp.
 - "mỗi ngày", "hằng ngày", "mỗi sáng", "mỗi tối": repeat = daily.
-- "hằng tuần", "mỗi tuần", "thứ 6 hằng tuần": repeat = weekly.
+- "hằng tuần", "mỗi tuần" mà không nêu thứ: repeat = weekly. Có nêu thứ thì dùng slots như dưới đây.
 - "hằng tháng", "mỗi tháng": repeat = monthly.
 - Không nói lặp: repeat = none.
-- Một việc lặp vào TỪ HAI THỨ TRỞ LÊN, hoặc nói "thứ ... hằng tuần": gọi create_reminder với title và slots, mỗi phần tử gồm weekday (thứ Hai = 1, thứ Ba = 2, thứ Tư = 3, thứ Năm = 4, thứ Sáu = 5, thứ Bảy = 6, Chủ nhật = 7) và time dạng "HH:mm" 24 giờ. Khi dùng slots thì KHÔNG gửi remind_at và repeat, ngày do ứng dụng tự tính.
-  Ví dụ: "5 rưỡi sáng thứ 3, 5, 7" = [{2,"05:30"},{4,"05:30"},{6,"05:30"}]; "thứ 4 lúc 7 giờ sáng, thứ 7 lúc 11 giờ trưa" = [{3,"07:00"},{6,"11:00"}]; "từ thứ 2 đến thứ 6 lúc 6 giờ sáng" = weekday 1 đến 5; "cuối tuần" = thứ Bảy và Chủ nhật.
+- Một việc lặp vào TỪ HAI THỨ TRỞ LÊN, hoặc nói "thứ ... hằng tuần": gọi create_reminder với title và slots, mỗi phần tử gồm weekday là tên thứ ("thứ 2" = thu_hai, "thứ 3" = thu_ba, "thứ 4" = thu_tu, "thứ 5" = thu_nam, "thứ 6" = thu_sau, "thứ 7" = thu_bay, "chủ nhật" = chu_nhat) và time dạng "HH:mm" 24 giờ. Khi dùng slots thì KHÔNG gửi remind_at và repeat, ngày do ứng dụng tự tính.
+  Ví dụ: "thứ 6 hằng tuần lúc 5 giờ chiều" = [{thu_sau,"17:00"}]; "5 rưỡi sáng thứ 3, 5, 7" = [{thu_ba,"05:30"},{thu_nam,"05:30"},{thu_bay,"05:30"}]; "thứ 4 lúc 7 giờ sáng, thứ 7 lúc 11 giờ trưa" = [{thu_tu,"07:00"},{thu_bay,"11:00"}]; "từ thứ 2 đến thứ 6 lúc 6 giờ sáng" = thu_hai, thu_ba, thu_tu, thu_nam, thu_sau; "cuối tuần" = thu_bay và chu_nhat.
   Mỗi giờ trong slots cũng theo quy tắc giờ ở trên: thiếu chữ chỉ buổi thì hỏi lại "sang_hay_chieu", thứ nào chưa có giờ thì hỏi lại "thieu_gio". Một chữ chỉ buổi nói chung cho cả câu thì áp cho mọi giờ trong câu.
 - Chỉ một thứ mà không nói lặp (ví dụ "thứ 6 này", "thứ 2 tuần sau") là lịch một lần: dùng remind_at, repeat = none.
 - Kiểu lặp khác (cách tuần, "thứ Hai đầu tiên của tháng", lặp đến một ngày nào đó, đổi lịch đã có sang nhiều thứ) chưa hỗ trợ: dùng answer, reason "lap_chua_ho_tro".
@@ -73,7 +73,7 @@ const note = stringSchema(`Ghi chú thêm nếu người dùng có nói, tối �
 const remindAt = stringSchema('Thời điểm nhắc, ISO 8601 có offset');
 const repeat = { type: 'string', enum: [...REPEAT_TYPES], description: 'Kiểu lặp' };
 const slot = objectSchema({
-  weekday: { type: 'integer', minimum: 1, maximum: DAYS_PER_WEEK, description: 'Thứ Hai = 1 … Chủ nhật = 7' },
+  weekday: { type: 'string', enum: [...WEEKDAY_NAMES], description: 'Tên thứ trong tuần' },
   time: stringSchema('Giờ nhắc "HH:mm", kiểu 24 giờ'),
 }, ['weekday', 'time']);
 const slots = {
@@ -86,7 +86,7 @@ const slots = {
 const TOOL_DECLARATIONS = Object.freeze([
   {
     name: 'create_reminder',
-    description: 'Đề xuất tạo lịch nhắc mới. Gửi remind_at và repeat, hoặc gửi slots',
+    description: 'Đề xuất tạo lịch nhắc mới. Bắt buộc có giờ: gửi slots, hoặc gửi cả remind_at và repeat',
     parametersJsonSchema: objectSchema({ title, note, remind_at: remindAt, repeat, slots }, ['title']),
   },
   {

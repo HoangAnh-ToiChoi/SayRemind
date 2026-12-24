@@ -109,3 +109,36 @@ describe('services/ai.service.js — chặn kích thước', () => {
     assert.ok(payload.text.isWellFormed());
   });
 });
+
+describe('services/ai.service.js — Gemini trả thiếu giờ thì hỏi lại một lần', () => {
+  // Lịch hằng tuần mà quên cả slots lẫn remind_at: có thật, gặp ngày 2026-12-24
+  const missingTime = { name: 'create_reminder', args: { title: 'Đổ rác', repeat: 'weekly' } };
+  const complete = { name: 'create_reminder', args: { title: 'Đổ rác', slots: [{ weekday: 'thu_sau', time: '17:00' }] } };
+  const replyWith = (...replies) => {
+    geminiRef.current.callTool = async (input) => { geminiCalls.push(input); return replies.shift(); };
+  };
+
+  it('lần hai đủ giờ → ra lịch, chỉ trừ 1 lượt của người dùng', async () => {
+    replyWith(missingTime, complete);
+    const result = await calls.command();
+    assert.equal(result.action, 'create');
+    assert.equal(Date.parse(result.payload.remind_at), Date.parse('2026-12-04T17:00:00+07:00'));
+    assert.equal(geminiCalls.length, 2);
+    assert.equal(usage.length, 1);
+  });
+
+  it('lần hai vẫn thiếu → 502, không gọi lần ba', async () => {
+    replyWith(missingTime, missingTime, complete);
+    await assert.rejects(calls.command(), (e) => e.code === 'AI_UNAVAILABLE');
+    assert.equal(geminiCalls.length, 2);
+  });
+
+  it('Gemini lỗi mạng hoặc quá giờ → không gọi lại', async () => {
+    geminiRef.current.callTool = async (input) => {
+      geminiCalls.push(input);
+      throw new AppError(ai.AI_UNAVAILABLE);
+    };
+    await assert.rejects(calls.command(), (e) => e.code === 'AI_UNAVAILABLE');
+    assert.equal(geminiCalls.length, 1);
+  });
+});

@@ -135,7 +135,7 @@ describe('POST /api/ai/command — 4 action', () => {
   });
 
   it('create_reminder có slots → create_many, server tính ngày từ giờ của mình', async () => {
-    const slots = [{ weekday: 6, time: '11:00' }, { weekday: 3, time: '07:00' }];
+    const slots = [{ weekday: 'thu_bay', time: '11:00' }, { weekday: 'thu_tu', time: '07:00' }];
     toolResult = { name: 'create_reminder', args: { title: 'Đi học', slots } };
     const { status, json } = await command();
     assert.equal(status, 200);

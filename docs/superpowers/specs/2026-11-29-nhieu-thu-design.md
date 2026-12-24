@@ -21,7 +21,7 @@ câu nói → /ai/command → Gemini gọi create_reminder, kèm weekdays [2,4,6
 
 ## 3. AI (không thêm tool thứ 5)
 
-- `create_reminder` nhận thêm `slots`: mảng `{ weekday: 1–7 (thứ Hai là 1), time: "HH:mm" }`, tối đa 14. Có `slots` thì không cần `remind_at`, `repeat`.
+- `create_reminder` nhận thêm `slots`: mảng `{ weekday: tên thứ (`thu_hai` … `chu_nhat`, đổi từ số ngày 2026-12-24 vì model nhầm thứ Bảy), time: "HH:mm" }`, tối đa 14. Có `slots` thì không cần `remind_at`, `repeat`.
 - **Model chỉ chọn thứ và giờ, server tính ngày** (`aiWeekly.service.js`): lần gần nhất của thứ đó, đúng hoặc trước giờ hiện tại thì sang tuần sau.
 
 | Server nhận | Trả về |
