@@ -12,7 +12,7 @@ const usageRef = mockService(srcUrl('models/aiUsage.model.js'));
 const geminiRef = mockService(srcUrl('services/gemini.service.js'));
 mock.module(srcUrl('utils/clock.js'), { namedExports: { now: () => new Date(NOW) } });
 
-// File này gọi quá 20 lần/phút nên bỏ chặn theo IP, chỉ đếm để biết route có gắn aiLimiter
+// File này gọi quá mức mỗi phút nên bỏ chặn, chỉ đếm để biết route có gắn aiLimiter
 let aiLimiterHits = 0;
 const pass = (req, res, next) => next();
 mock.module(srcUrl('middlewares/rateLimiter.js'), {
