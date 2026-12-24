@@ -41,9 +41,10 @@ class AiService {
   #commandRequest({ text, timezone, reminders, at }) {
     const nowIso = aiContextService.localIso(at, timezone);
     const weekday = aiContextService.weekday(at, timezone);
+    const days = aiContextService.nearDays(at, timezone);
     const lich = reminders.map((entry) => aiContextService.toPromptReminder(entry, timezone));
     return {
-      systemInstruction: commandInstruction({ nowIso, weekday, timezone }),
+      systemInstruction: commandInstruction({ nowIso, weekday, timezone, days }),
       contents: aiContextService.wrapData({ cau_noi: text, lich }),
       declarations: TOOL_DECLARATIONS,
     };
