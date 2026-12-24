@@ -99,7 +99,7 @@ Ví dụ lỗi nghiệp vụ:
 | 400 | `MALFORMED_JSON` | số | Body không phải JSON hợp lệ |
 | 413 | `PAYLOAD_TOO_LARGE` | số | Body vượt 1 MB |
 | 404 | `ROUTE_NOT_FOUND` | số | Không có route (`message`: `Endpoint not found`) |
-| 429 | `TOO_MANY_REQUESTS` | số | Vượt rate limit theo IP |
+| 429 | `TOO_MANY_REQUESTS` | số | Vượt rate limit |
 | 409 | `DUPLICATE_ENTRY` | số | DB trùng khóa duy nhất (SQLSTATE 23505) |
 | 400 | `INVALID_REFERENCE` | số | DB sai khóa ngoại (23503), ví dụ ghi dữ liệu cho tài khoản đã xóa |
 | 400 | `INVALID_DATA_FORMAT` | số | DB sai định dạng dữ liệu (22P02) |
@@ -110,13 +110,13 @@ Ví dụ lỗi nghiệp vụ:
 
 Đường dẫn lạ dưới `/api/reminders`, `/api/settings`, `/api/ai` mà không có token sẽ nhận 401 chứ không phải 404, vì auth gắn cho cả nhóm.
 
-### Rate limit (theo IP)
+### Rate limit (theo IP, riêng ai theo tài khoản)
 
 | Tên | Giới hạn | Áp cho |
 |---|---|---|
 | chung | 100 request / 60 giây | mọi request `/api/*`, kể cả health |
 | auth | 10 request / 15 phút | `/auth/google` và `/auth/refresh`, **dùng chung một bộ đếm** |
-| ai | 20 request / 60 giây | `/ai/command`; chỉ đếm request đã qua auth |
+| ai | 6 request / 60 giây **mỗi tài khoản** | `/ai/command`; chỉ đếm request đã qua auth. Bị chặn thì không trừ vào 50 lượt trong ngày |
 
 Các mức cộng dồn. Response kèm header `RateLimit-Policy`, `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`; khi bị chặn có thêm `Retry-After`. Server tin 1 lớp proxy (`trust proxy = 1`) để lấy IP thật.
 
