@@ -17,7 +17,7 @@ class AlarmView extends StatelessWidget {
 
   final ScheduledAlarm alarm;
 
-  /// Giờ treo tường của lúc kêu.
+  /// Giờ treo tường hiện tại, chạy theo đồng hồ.
   final DateTime wall;
   final bool readsAloud;
   final VoidCallback onDone;

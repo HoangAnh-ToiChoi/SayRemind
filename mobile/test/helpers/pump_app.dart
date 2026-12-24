@@ -66,6 +66,7 @@ ProviderContainer testContainer({
   FakeGoogleAuth? google,
   MemoryProfileStore? profile,
   ImageProvider Function(String url)? avatarImage,
+  DateTime Function()? clock,
 }) {
   final container = ProviderContainer(
     retry: (retryCount, error) => null,
@@ -108,7 +109,7 @@ ProviderContainer testContainer({
       initialColorChoiceProvider.overrideWithValue(color),
       voiceStoreProvider.overrideWithValue(voiceStore ?? MemoryVoiceStore()),
       localNotifierProvider.overrideWithValue(notifier ?? FakeLocalNotifier()),
-      clockProvider.overrideWithValue(() => testNow),
+      clockProvider.overrideWithValue(clock ?? () => testNow),
       // Giờ đứng yên: bản thật có Timer, test widget không cho Timer treo
       nowProvider.overrideWithBuild((ref, notifier) => testNow),
     ],

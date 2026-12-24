@@ -127,6 +127,8 @@ Font đích là **Be Vietnam Pro**; hiện app vẫn dùng font hệ thống vì
 | `SettingsGroup` / `SettingsRow` | thẻ trắng bo 28 gom các dòng | Cài đặt |
 | `AlarmStyleDialog` | 3 dòng chọn một + "Đóng"; chạm là chọn | Cài đặt |
 
+Giờ trên màn báo thức là giờ hiện tại, chạy theo đồng hồ, không phải giờ hẹn.
+
 Kiểu "Chỉ rung": màn báo thức không hiện dòng "Đang đọc" và máy không đọc to. Chọn chuông dùng bộ chọn chuông của Android, app không vẽ màn riêng.
 
 ## Danh sách màn
