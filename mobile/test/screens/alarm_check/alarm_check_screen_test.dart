@@ -97,5 +97,6 @@ void main() {
     expect(find.text('Thử báo thức'), findsOneWidget);
     // Cho hẹn giờ đọc to chạy xong
     await tester.pump(const Duration(seconds: 3));
+    await closeScreen(tester);
   });
 }

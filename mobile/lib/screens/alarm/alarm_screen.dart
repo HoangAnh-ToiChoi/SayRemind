@@ -11,6 +11,7 @@ import '../../core/alarm/alarm_scheduler.dart';
 import '../../core/timezone/device_timezone.dart';
 import '../../theme/app_colors.dart';
 import 'helpers/snooze_message.dart';
+import 'providers/alarm_now_provider.dart';
 import 'providers/alarm_provider.dart';
 import 'widgets/alarm_view.dart';
 import 'widgets/stray_alarm_view.dart';
@@ -142,7 +143,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
             ),
             _ => AlarmView(
               alarm: alarm,
-              wall: wallClock.wallTimeOf(alarm.at),
+              wall: wallClock.wallTimeOf(ref.watch(alarmNowProvider)),
               readsAloud: readsAloud,
               onDone: () => _run(done),
               onSnooze: () => _run(snooze),
