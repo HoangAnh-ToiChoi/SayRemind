@@ -36,6 +36,8 @@
     { "text": "Thứ 2 tuần sau 9 giờ sáng nộp báo cáo", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-30T09:00:00+07:00" } },
     { "text": "Mỗi sáng 6 giờ rưỡi nhắc tôi tập thể dục", "expect": { "action": "create", "repeat": "daily", "remind_at": "2026-11-29T06:30:00+07:00" } },
     { "text": "Thứ 6 hằng tuần lúc 5 giờ chiều nhắc tôi đổ rác", "expect": { "action": "create", "repeat": "weekly", "remind_at": "2026-12-04T17:00:00+07:00" } },
+    { "text": "Mỗi thứ hai 8 giờ sáng nhắc tui họp giao ban", "expect": { "action": "create", "repeat": "weekly", "remind_at": "2026-11-30T08:00:00+07:00" } },
+    { "text": "Thứ 6 hằng tuần nhắc tui đổ rác", "expect": { "action": "answer", "text": "Bạn muốn được nhắc lúc mấy giờ? Nói lại cả câu giúp nhé." } },
     { "text": "Hằng tháng ngày 10 lúc 8 giờ sáng nhắc tôi đóng tiền điện", "expect": { "action": "create", "repeat": "monthly", "remind_at": "2026-12-10T08:00:00+07:00" } },
     { "text": "30 phút nữa nhắc tôi tắt bếp", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-28T09:30:00+07:00" } },
     { "text": "Ngày kia 12 giờ trưa nhắc tôi ăn trưa với Lan", "expect": { "action": "create", "repeat": "none", "remind_at": "2026-11-30T12:00:00+07:00" } },

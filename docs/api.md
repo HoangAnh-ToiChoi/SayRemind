@@ -92,7 +92,7 @@ Ví dụ lỗi nghiệp vụ:
 | 404 | `REMINDER_NOT_FOUND` | chuỗi | Lịch không tồn tại hoặc của người khác |
 | 400 | `REMINDER_IN_PAST` | chuỗi | Lịch không lặp có giờ nhắc không ở tương lai |
 | 400 | `REMINDER_REPEATING_CANNOT_DONE` | chuỗi | Đánh dấu xong lịch lặp |
-| 502 | `AI_UNAVAILABLE` | chuỗi | Gemini lỗi, quá 10 giây hoặc trả sai dạng |
+| 502 | `AI_UNAVAILABLE` | chuỗi | Gemini lỗi, quá 10 giây hoặc trả sai dạng hai lần liền |
 | 429 | `AI_QUOTA_EXCEEDED` | chuỗi | Hết 50 lượt AI trong ngày |
 | 500 | `INTERNAL_SERVER_ERROR` | số | Lỗi không nhận diện được (DB, thiếu cấu hình…) |
 | 400 | `VALIDATION_ERROR` | số | Body / query / params không qua zod |

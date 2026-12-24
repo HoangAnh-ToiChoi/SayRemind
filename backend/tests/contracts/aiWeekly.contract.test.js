@@ -85,7 +85,14 @@ describe('validations/ai: create_reminder nhận slots', () => {
   const parse = (args) => toolArgsSchemas.create_reminder.safeParse({ title: 'a', ...args }).success;
 
   it('có slots thì không cần remind_at và repeat', () => {
-    assert.ok(parse({ slots: [slot(3, '07:00')] }));
+    assert.ok(parse({ slots: [slot('thu_tu', '07:00')] }));
+  });
+
+  it('tên thứ đổi thành số từ thứ Hai = 1 tới Chủ nhật = 7', () => {
+    const names = ['thu_hai', 'thu_ba', 'thu_tu', 'thu_nam', 'thu_sau', 'thu_bay', 'chu_nhat'];
+    const slots = names.map((name) => slot(name, '07:00'));
+    const { data } = toolArgsSchemas.create_reminder.safeParse({ title: 'a', slots });
+    assert.deepEqual(data.slots.map(({ weekday }) => weekday), [1, 2, 3, 4, 5, 6, 7]);
   });
 
   it('không có slots (hoặc rỗng) thì vẫn bắt buộc remind_at và repeat', () => {
@@ -95,13 +102,12 @@ describe('validations/ai: create_reminder nhận slots', () => {
   });
 
   const bad = {
-    'thứ 0': [slot(0, '07:00')],
-    'thứ 8': [slot(8, '07:00')],
-    'thứ là chữ': [slot('3', '07:00')],
-    'giờ 24:00': [slot(1, '24:00')],
-    'giờ thiếu số 0': [slot(1, '7:00')],
-    'phút 60': [slot(1, '07:60')],
-    'quá 14 cặp': Array.from({ length: 15 }, () => slot(1, '07:00')),
+    'thứ là số': [slot(3, '07:00')],
+    'tên thứ lạ': [slot('thu_tam', '07:00')],
+    'giờ 24:00': [slot('thu_hai', '24:00')],
+    'giờ thiếu số 0': [slot('thu_hai', '7:00')],
+    'phút 60': [slot('thu_hai', '07:60')],
+    'quá 14 cặp': Array.from({ length: 15 }, () => slot('thu_hai', '07:00')),
   };
   for (const [name, slots] of Object.entries(bad)) {
     it(`${name} bị từ chối`, () => {

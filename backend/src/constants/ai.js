@@ -45,6 +45,10 @@ const CLARIFY_REPLIES = Object.freeze({
   lap_chua_ho_tro: 'Mình lặp được hằng ngày, theo thứ trong tuần hoặc hằng tháng thôi nhé.',
 });
 
+// Tên thứ model được chọn, xếp từ thứ Hai. Dùng tên vì cho chọn số thì model lẫn
+// "thứ 6" với số 6 và đặt nhầm "thứ bảy" sang Chủ nhật
+const WEEKDAY_NAMES = Object.freeze(['thu_hai', 'thu_ba', 'thu_tu', 'thu_nam', 'thu_sau', 'thu_bay', 'chu_nhat']);
+
 const REPEAT_LABELS = Object.freeze({ none: 'một lần', daily: 'hằng ngày', weekly: 'hằng tuần', monthly: 'hằng tháng' });
 
 // Câu trả lời để đọc to: giới hạn số lịch và số ngày
@@ -54,5 +58,5 @@ const ANSWER_MAX_DAYS = 7;
 export {
   AI_DAILY_LIMIT, AI_TIMEOUT_MS, UPCOMING_DAYS, MISSED_DAYS, MAX_CONTEXT_REMINDERS, COMMAND_TEXT_MAX,
   ANSWER_MAX_CHARS, MAX_OUTPUT_TOKENS, TOOL_ACTIONS, AI_REPLIES,
-  ANSWER_KINDS, CLARIFY_REPLIES, REPEAT_LABELS, ANSWER_LIST_MAX, ANSWER_MAX_DAYS,
+  ANSWER_KINDS, CLARIFY_REPLIES, REPEAT_LABELS, WEEKDAY_NAMES, ANSWER_LIST_MAX, ANSWER_MAX_DAYS,
 };
