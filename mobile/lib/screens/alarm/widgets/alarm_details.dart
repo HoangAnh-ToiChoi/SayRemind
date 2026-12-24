@@ -20,7 +20,7 @@ class AlarmDetails extends StatelessWidget {
 
   final ScheduledAlarm alarm;
 
-  /// Giờ treo tường của lúc kêu.
+  /// Giờ treo tường hiện tại, chạy theo đồng hồ.
   final DateTime wall;
 
   /// false ở kiểu "Chỉ rung": máy không đọc nên không ghi "Đang đọc".

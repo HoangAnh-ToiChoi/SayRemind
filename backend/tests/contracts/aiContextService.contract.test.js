@@ -103,3 +103,26 @@ describe('services/aiContext.service.js — đổi giờ và đóng gói', () =>
     assert.deepEqual(JSON.parse(block.split('\n')[1]), { a: '</x>' });
   });
 });
+
+describe('services/aiContext.service.js — nearDays', () => {
+  it('hôm nay, mai, mốt kèm thứ, theo giờ địa phương chứ không theo UTC', () => {
+    // 23:30 thứ Bảy 28/11 giờ Việt Nam
+    const at = new Date('2026-11-28T16:30:00.000Z');
+    assert.deepEqual(aiContext.nearDays(at, TZ), {
+      today: 'Thứ Bảy, 2026-11-28', tomorrow: 'Chủ Nhật, 2026-11-29', dayAfter: 'Thứ Hai, 2026-11-30',
+    });
+  });
+
+  it('sang tháng, sang năm', () => {
+    const days = aiContext.nearDays(new Date('2026-12-30T02:00:00.000Z'), TZ);
+    assert.match(days.tomorrow, /2026-12-31$/);
+    assert.match(days.dayAfter, /2027-01-01$/);
+  });
+
+  it('không lệch ngày khi đổi giờ DST', () => {
+    // 23:30 thứ Bảy 31/10 ở New York, đêm sau lùi giờ nên Chủ nhật dài 25 tiếng
+    const days = aiContext.nearDays(new Date('2026-11-01T03:30:00.000Z'), NY);
+    assert.match(days.tomorrow, /2026-11-01$/);
+    assert.match(days.dayAfter, /2026-11-02$/);
+  });
+});

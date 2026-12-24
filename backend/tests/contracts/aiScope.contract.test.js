@@ -105,9 +105,21 @@ describe('khai báo gửi cho Gemini', () => {
   });
 
   it('prompt nêu phạm vi và chống chèn lệnh', () => {
-    const prompt = commandInstruction({ nowIso: 'n', weekday: 'w', timezone: 't' });
+    const days = aiContextService.nearDays(NOW, TZ);
+    const prompt = commandInstruction({ nowIso: 'n', weekday: 'w', timezone: 't', days });
     assert.match(prompt, /PHẠM VI/);
     assert.match(prompt, /ngoai_pham_vi/);
     assert.match(prompt, /chèn/);
+  });
+
+  it('prompt gửi đi ghi sẵn ngày của "mai" và "mốt"', async () => {
+    let request;
+    geminiRef.current = { callTool: async (input) => {
+      request = input;
+      return { name: 'answer', args: { kind: 'ngoai_pham_vi' } };
+    } };
+    await ask();
+    assert.match(request.systemInstruction, /"mai" = Chủ Nhật, 2026-11-29/);
+    assert.match(request.systemInstruction, /"mốt" = Thứ Hai, 2026-11-30/);
   });
 });

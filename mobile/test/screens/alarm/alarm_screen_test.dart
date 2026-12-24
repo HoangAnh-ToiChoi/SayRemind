@@ -85,6 +85,7 @@ void main() {
     expect(find.text('Uống thuốc'), findsOneWidget);
     expect(find.textContaining('Đang đọc'), findsNothing);
     expect(speaker.spoken, isEmpty);
+    await closeScreen(tester);
   });
 
   testWidgets('chỉ chuông: vẫn đọc to', (tester) async {

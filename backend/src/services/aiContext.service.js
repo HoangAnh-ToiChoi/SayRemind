@@ -37,6 +37,12 @@ class AiContextService {
     return new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: timezone }).format(date);
   }
 
+  // Tính sẵn ngày cho "mai", "mốt" để model khỏi tự cộng ngày
+  nearDays(at, timezone) {
+    const [today, tomorrow, dayAfter] = [0, 1, 2].map((days) => this.#dayLabel(at, timezone, days));
+    return { today, tomorrow, dayAfter };
+  }
+
   // Quá nhiều thì giữ lịch gần hiện tại nhất, rồi xếp lại theo thời gian
   selectUpcoming(rows, timezone, at) {
     const entries = rows.map((row) => this.#entry(row, timezone, at));
@@ -62,6 +68,13 @@ class AiContextService {
   wrapData(data) {
     const json = JSON.stringify(data).replaceAll('<', '\\u003c');
     return `<${DATA_TAG}>\n${json}\n</${DATA_TAG}>`;
+  }
+
+  // Cộng theo ngày trên lịch (coi như UTC) nên ngày đổi giờ DST không bị lệch
+  #dayLabel(at, timezone, days) {
+    const day = new Date(`${this.localDate(at, timezone)}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + days);
+    return `${this.weekday(day, 'UTC')}, ${this.localDate(day, 'UTC')}`;
   }
 
   #offsetText(offset) {
